@@ -1,0 +1,14 @@
+# Alleen index.php, install.php en import-supabase.php zijn bereikbaar.
+Options -Indexes
+
+<FilesMatch "\.(sql|json|md|sample\.php)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(config|lib)\.php$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set Cache-Control "no-store"
+</IfModule>

@@ -654,7 +654,7 @@ async function saveList() {
         } catch (err) {
             console.error('Online opslaan mislukt, lokaal opgeslagen.', err);
             saveData();
-            alert('Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Controleer je RLS policies.');
+            alert('Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Probeer het later opnieuw.');
         }
     } else {
         saveData();
@@ -1371,7 +1371,7 @@ async function loadRemoteLists() {
 
     if (error) {
         console.error('Load lists failed', error);
-        alert('Online lijsten laden is mislukt. Controleer je Supabase RLS policies.');
+        alert('Online lijsten laden is mislukt. Probeer het later opnieuw.');
         return;
     }
 
@@ -1586,22 +1586,15 @@ const subsiteRegistry = [
     },
     {
         title: 'English Learning Hub',
-        description: 'Engels leren: grammatica en woordenschat',
+        description: 'Engelse oefeningen',
         url: 'en/',
         icon: 'fa-flag-usa',
-        tags: ['engels', 'english', 'grammar', 'vocabulary', 'hub']
-    },
-    {
-        title: 'English Grammar Practice',
-        description: 'Oefen Engelse werkwoordstijden (tenses)',
-        url: 'english_verbs/',
-        icon: 'fa-flag-usa',
-        tags: ['engels', 'english', 'grammar', 'verbs', 'tenses', 'werkwoorden', 'present simple', 'past simple', 'present perfect', 'continuous']
+        tags: ['engels', 'english', 'vocabulary', 'hub']
     },
     {
         title: 'Engels Woorden Leren',
-        description: 'Leer Engelse woorden met flashcards en spelling',
-        url: 'english_words/',
+        description: 'Engelse woorden op B2+ niveau: betekenis en spelling',
+        url: 'en/words/',
         icon: 'fa-flag-usa',
         tags: ['engels', 'english', 'woorden', 'words', 'vocabulary', 'woordenschat', 'flashcards', 'spelling']
     },

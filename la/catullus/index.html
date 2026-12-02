@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catullus · Carmina Selecta</title>
+<style>
+  :root{
+    --bg:#faf8f4;
+    --surface:#ffffff;
+    --ink:#1f1d1a;
+    --muted:#6f675b;
+    --line:#e8e1d5;
+    --accent:#a64b2a;
+    --accent-soft:#f6e7df;
+    --green:#4a6b52;
+    --green-soft:#e7eee8;
+    --serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --radius:14px;
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent)}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,248,244,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 1.5rem}
+  .bar{display:flex;align-items:center;gap:2rem;height:64px}
+  .brand{display:flex;align-items:baseline;gap:.6rem;white-space:nowrap}
+  .brand h1{font-family:var(--serif);font-size:1.35rem;margin:0;font-weight:600;letter-spacing:.01em}
+  .brand .sub{font-size:.72rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  nav{display:flex;gap:.2rem;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:.9rem;padding:.5rem .8rem;border-radius:999px;
+    cursor:pointer;white-space:nowrap;transition:.18s;
+  }
+  nav button:hover{color:var(--ink);background:#efe9de}
+  nav button.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
+
+  /* ---------- layout ---------- */
+  main{max-width:var(--max);margin:0 auto;padding:2.5rem 1.5rem 5rem}
+  .panel[hidden]{display:none}
+  .eyebrow{
+    font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:.4rem;
+  }
+  h2.page-title{
+    font-family:var(--serif);font-size:clamp(1.7rem,4vw,2.3rem);
+    margin:0 0 .4rem;font-weight:600;letter-spacing:-.01em;
+  }
+  p.lead{color:var(--muted);font-size:1.02rem;max-width:62ch;margin:0 0 1.2rem}
+
+  .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
+  .tags span{
+    font-size:.74rem;color:var(--green);background:var(--green-soft);
+    padding:.2rem .55rem;border-radius:999px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:1.5rem;
+  }
+  .card h3{
+    font-family:var(--serif);font-size:1.15rem;margin:0 0 .9rem;font-weight:600;
+  }
+
+  .message{
+    border-left:3px solid var(--accent);
+    background:linear-gradient(180deg,#fffdfb,#fdf7f2);
+  }
+  .message h3{color:var(--accent)}
+  .message p{margin:0;color:#4a443c;font-size:.98rem;max-width:75ch}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+  @media (max-width:880px){.grid-2{grid-template-columns:1fr}}
+
+  /* ---------- reading ---------- */
+  .reading-card{padding:1.4rem 1.4rem}
+  .col-head{
+    display:grid;grid-template-columns:2.4rem 1fr 1fr;gap:1.25rem;
+    font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);padding:0 0 .7rem;border-bottom:1px solid var(--line);
+    margin-bottom:.6rem;
+  }
+  .line{
+    display:grid;grid-template-columns:2.4rem 1fr 1fr;gap:1.25rem;
+    padding:.32rem .5rem;margin:0 -.5rem;border-radius:8px;
+    transition:background .15s;
+  }
+  .line:hover{background:#fdfbf7}
+  .line .n{color:#b3aa9c;font-size:.78rem;text-align:right;padding-top:.28rem}
+  .line .lat{font-family:var(--serif);font-size:1.04rem;line-height:1.5}
+  .line .trans{color:var(--muted);font-size:.94rem}
+
+  @media (max-width:760px){
+    .line{grid-template-columns:1.9rem 1fr;gap:.6rem;padding:.4rem .4rem}
+    .line .trans{grid-column:2;font-size:.9rem;margin-top:-.15rem}
+    .col-head{display:none}
+  }
+
+  /* ---------- items ---------- */
+  .item{padding:.9rem 0;border-top:1px solid var(--line)}
+  .item:first-of-type{border-top:0;padding-top:0}
+  .item .term{
+    font-weight:600;font-size:.94rem;display:flex;align-items:baseline;
+    gap:.5rem;flex-wrap:wrap;
+  }
+  .item .tag{
+    font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);
+    padding:.12rem .42rem;border-radius:6px;
+  }
+  .item .desc{color:var(--muted);font-size:.9rem;margin-top:.28rem}
+  .item .ex{
+    font-family:var(--serif);font-size:.92rem;color:#3b352d;
+    background:#f7f2ea;border-radius:8px;padding:.35rem .6rem;
+    margin-top:.45rem;display:inline-block;
+  }
+
+  /* ---------- overview ---------- */
+  .poem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+  .poem-card{
+    cursor:pointer;transition:.18s;display:flex;flex-direction:column;
+    gap:.35rem;min-height:158px;
+  }
+  .poem-card:hover{
+    border-color:var(--accent);transform:translateY(-2px);
+    box-shadow:0 10px 26px rgba(0,0,0,.06);
+  }
+  .poem-card .num{
+    font-size:.72rem;color:var(--accent);letter-spacing:.12em;
+    text-transform:uppercase;font-weight:600;
+  }
+  .poem-card .first{font-family:var(--serif);font-size:1.06rem;line-height:1.35}
+  .poem-card .theme{color:var(--muted);font-size:.84rem}
+  .poem-card .go{
+    font-size:.8rem;color:var(--accent);font-weight:600;margin-top:auto;
+  }
+
+  /* ---------- glossary ---------- */
+  .glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+  .gloss{padding:1.1rem 1.2rem}
+  .gloss h3{font-size:1rem;margin:0 0 .35rem;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+  .gloss p{margin:0;color:var(--muted);font-size:.87rem}
+  .gloss .ex{
+    font-family:var(--serif);font-size:.86rem;color:#3b352d;
+    background:#f7f2ea;border-radius:7px;padding:.3rem .55rem;
+    margin-top:.55rem;display:inline-block;
+  }
+
+  /* ---------- grammar ---------- */
+  .gram-section{margin-bottom:1.5rem}
+  .gram-section > h3{
+    font-family:var(--serif);font-size:1.25rem;margin:0 0 .8rem;font-weight:600;
+  }
+  .gram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+  .gram-card{padding:1.1rem 1.2rem}
+  .gram-card h4{
+    margin:0 0 .3rem;font-size:.98rem;font-family:var(--serif);font-weight:600;
+  }
+  .gram-card p{margin:0;color:var(--muted);font-size:.88rem}
+  .gram-card .ex{
+    font-family:var(--serif);font-size:.86rem;color:#3b352d;
+    background:#f7f2ea;border-radius:7px;padding:.3rem .55rem;
+    margin-top:.55rem;display:inline-block;
+  }
+
+  footer{border-top:1px solid var(--line);margin-top:3rem}
+  footer .wrap{padding-top:1.5rem;padding-bottom:1.5rem}
+  footer p{margin:0;color:var(--muted);font-size:.82rem}
+</style>
+<script data-goatcounter="https://tailscale.meteor-muskellunge.ts.net/count"
+        async src="//tailscale.meteor-muskellunge.ts.net/count.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <h1>Catullus</h1>
+      <span class="sub">Carmina Selecta</span>
+    </div>
+    <nav>
+      <button data-tab="overzicht" class="active">Overzicht</button>
+      <button data-tab="carmen51">Carmen 51</button>
+      <button data-tab="carmen2">Carmen 2</button>
+      <button data-tab="carmen3">Carmen 3</button>
+      <button data-tab="carmen92">Carmen 92</button>
+      <button data-tab="stijl">Stijlmiddelen</button>
+      <button data-tab="grammatica">Grammatica</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= OVERZICHT ================= -->
+<section class="panel" data-panel="overzicht">
+  <div class="eyebrow">Een kleine bloemlezing</div>
+  <h2 class="page-title">Vier gedichten van Catullus</h2>
+  <p class="lead">Liefde, jaloezie, verdriet en spot — Catullus schrijft over zijn Lesbia met een directheid die na tweeduizend jaar nog steeds raakt. Kies een gedicht voor de tekst, de vertaling, de boodschap en de analyse van grammatica en stijl.</p>
+
+  <div class="poem-grid">
+    <div class="card poem-card" data-goto="carmen51">
+      <div class="num">Carmen 51</div>
+      <div class="first">Ille mi par esse deo videtur</div>
+      <div class="theme">De verlammende liefde · otium</div>
+      <div class="go">Openen →</div>
+    </div>
+    <div class="card poem-card" data-goto="carmen2">
+      <div class="num">Carmen 2</div>
+      <div class="first">Passer, deliciae meae puellae</div>
+      <div class="theme">Verlangen naar nabijheid</div>
+      <div class="go">Openen →</div>
+    </div>
+    <div class="card poem-card" data-goto="carmen3">
+      <div class="num">Carmen 3</div>
+      <div class="first">Lugete, o Veneres Cupidinesque</div>
+      <div class="theme">Rouw om het musje</div>
+      <div class="go">Openen →</div>
+    </div>
+    <div class="card poem-card" data-goto="carmen92">
+      <div class="num">Carmen 92</div>
+      <div class="first">Lesbia mi dicit semper male</div>
+      <div class="theme">Liefde en haat</div>
+      <div class="go">Openen →</div>
+    </div>
+  </div>
+
+  <div class="card message" style="margin-top:2rem">
+    <h3>Over deze site</h3>
+    <p>Bij elk gedicht vind je de Latijnse tekst met een vertaling per regel, een korte duiding van de boodschap, de belangrijkste grammaticale verschijnselen en de stilistische middelen met voorbeelden. Onder <strong>Stijlmiddelen</strong> staat een glossarium van alle begrippen; onder <strong>Grammatica</strong> een overzicht van naamvallen, werkwoordsvormen en zinsconstructies.</p>
+  </div>
+</section>
+
+<!-- ================= CARMEN 51 ================= -->
+<section class="panel" data-panel="carmen51" hidden>
+  <div class="eyebrow">Carmen 51 · Ad Lesbiam</div>
+  <h2 class="page-title">Ille mi par esse deo videtur</h2>
+  <p class="lead">Catullus beschrijft de verlammende uitwerking van de liefde — en waarschuwt zichzelf aan het slot voor de gevaren van <em>otium</em>.</p>
+  <div class="tags"><span>liefde</span><span>jaloezie</span><span>otium</span><span>Sappho</span></div>
+
+  <div class="card message" style="margin-top:1.5rem">
+    <h3>Boodschap</h3>
+    <p>Zodra Catullus Lesbia ziet, verliest hij zijn stem, trilt zijn lichaam, suizen zijn oren en wordt het zwart voor zijn ogen. Wie naast haar zit en naar haar lach luistert, lijkt hem gelijk aan een god. In de laatste strofe slaat de toon om: hij waarschuwt zichzelf dat <em>otium</em> — ledigheid, nietsdoen — gevaarlijk is. Het heeft al koningen en bloeiende steden verwoest. De liefde als ledigheid leidt tot ondergang. Het gedicht is een bewerking van Sappho fr. 31.</p>
+  </div>
+
+  <div class="card reading-card" style="margin-top:1.25rem">
+    <div class="col-head"><span></span><span>Latijn</span><span>Vertaling</span></div>
+    <div class="line"><span class="n">1</span><span class="lat">Ille mi par esse deo videtur,</span><span class="trans">Hij schijnt mij gelijk aan een god te zijn,</span></div>
+    <div class="line"><span class="n">2</span><span class="lat">ille, si fas est, superare divos,</span><span class="trans">hij schijnt, als het geoorloofd is, de goden te overtreffen,</span></div>
+    <div class="line"><span class="n">3</span><span class="lat">qui sedens adversus identidem te</span><span class="trans">die tegenover jou gezeten steeds weer</span></div>
+    <div class="line"><span class="n">4</span><span class="lat">spectat et audit</span><span class="trans">naar je kijkt en luistert</span></div>
+    <div class="line"><span class="n">5</span><span class="lat">dulce ridentem, misero quod omnes</span><span class="trans">terwijl je lief lacht, wat mij ongelukkige alle</span></div>
+    <div class="line"><span class="n">6</span><span class="lat">eripit sensus mihi: nam simul te,</span><span class="trans">zinnen berooft: want zodra ik jou,</span></div>
+    <div class="line"><span class="n">7</span><span class="lat">Lesbia, aspexi, nihil est super mi</span><span class="trans">Lesbia, heb aangezien, is er voor mij niets meer</span></div>
+    <div class="line"><span class="n">8</span><span class="lat">vocis in ore,</span><span class="trans">aan stem in mijn mond over,</span></div>
+    <div class="line"><span class="n">9</span><span class="lat">lingua sed torpet, tenuis sub artus</span><span class="trans">maar mijn tong verstijft, een fijn vuur</span></div>
+    <div class="line"><span class="n">10</span><span class="lat">flamma demanat, sonitu suopte</span><span class="trans">vloeit door mijn ledematen, met hun eigen geluid</span></div>
+    <div class="line"><span class="n">11</span><span class="lat">tintinnant aures, gemina teguntur</span><span class="trans">tintelen mijn oren, door dubbele</span></div>
+    <div class="line"><span class="n">12</span><span class="lat">lumina nocte.</span><span class="trans">nacht worden mijn ogen bedekt.</span></div>
+    <div class="line"><span class="n">13</span><span class="lat">Otium, Catulle, tibi molestum est:</span><span class="trans">Ledigheid, Catullus, is jou schadelijk:</span></div>
+    <div class="line"><span class="n">14</span><span class="lat">otio exsultas nimiumque gestis:</span><span class="trans">door ledigheid juich je en je bent al te uitgelaten:</span></div>
+    <div class="line"><span class="n">15</span><span class="lat">otium et reges prius et beatas</span><span class="trans">ledigheid heeft vroeger zowel koningen als</span></div>
+    <div class="line"><span class="n">16</span><span class="lat">perdidit urbes.</span><span class="trans">bloeiende steden te gronde gericht.</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="card">
+      <h3>Grammatica</h3>
+      <div class="item">
+        <div class="term">Dativus</div>
+        <div class="desc"><em>par esse deo</em> (dativus bij <em>par</em>); <em>mihi … eripit</em> (dativus van belanghebbende); <em>mi</em> = <em>mihi</em>.</div>
+        <div class="ex">par esse deo · mihi eripit</div>
+      </div>
+      <div class="item">
+        <div class="term">Conditionele bijzin</div>
+        <div class="desc"><em>si fas est</em>: <em>si</em> + indicativus.</div>
+        <div class="ex">si fas est</div>
+      </div>
+      <div class="item">
+        <div class="term">Participium praesens</div>
+        <div class="desc"><em>sedens</em> (bij <em>qui</em>), <em>ridentem</em> (bij <em>te</em>), <em>misero</em> (bij <em>mihi</em>).</div>
+        <div class="ex">sedens · ridentem · misero</div>
+      </div>
+      <div class="item">
+        <div class="term">Betrekkelijke bijzin</div>
+        <div class="desc"><em>qui … spectat et audit</em>: indicativus, omdat het een feit is.</div>
+        <div class="ex">qui … spectat et audit</div>
+      </div>
+      <div class="item">
+        <div class="term">Genitivus partitivus</div>
+        <div class="desc"><em>nihil … vocis</em>: "niets aan stem".</div>
+        <div class="ex">nihil … vocis</div>
+      </div>
+      <div class="item">
+        <div class="term">Ablativus instrumenti</div>
+        <div class="desc"><em>sonitu suopte</em> en <em>gemina … nocte</em>: middel/oorzaak.</div>
+        <div class="ex">sonitu suopte · gemina nocte</div>
+      </div>
+      <div class="item">
+        <div class="term">Vocativus</div>
+        <div class="desc">Aanspreking: <em>Catulle</em>, <em>Lesbia</em>.</div>
+        <div class="ex">Catulle · Lesbia</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips / samentrekking</div>
+        <div class="desc"><em>nihil est super mi</em> = <em>nihil superest mihi</em> (<em>est super</em> = <em>superest</em>).</div>
+        <div class="ex">nihil est super mi</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stilistische middelen</h3>
+      <div class="item">
+        <div class="term">Hyperbaton <span class="tag">woordorde</span></div>
+        <div class="desc"><em>tenuis</em> hoort bij <em>flamma</em>, maar staat er ver vandaan. Ook: <em>gemina</em> hoort bij <em>nocte</em>.</div>
+        <div class="ex">tenuis sub artus / flamma demanat</div>
+      </div>
+      <div class="item">
+        <div class="term">Anafoor <span class="tag">herhaling</span></div>
+        <div class="desc">Herhaling van <em>ille</em> aan het begin van de verzen 1–2; <em>otium … otio … otium</em> in de slotstrofe.</div>
+        <div class="ex">ille … ille · otium … otio … otium</div>
+      </div>
+      <div class="item">
+        <div class="term">Polysyndeton <span class="tag">zinsbouw</span></div>
+        <div class="desc">Twee keer <em>et</em> in één zin.</div>
+        <div class="ex">otium et reges prius et beatas / perdidit urbes</div>
+      </div>
+      <div class="item">
+        <div class="term">Asyndeton <span class="tag">zinsbouw</span></div>
+        <div class="desc">De symptomen worden zonder voegwoorden opgesomd.</div>
+        <div class="ex">lingua sed torpet, tenuis sub artus / flamma demanat, sonitu suopte / tintinnant aures</div>
+      </div>
+      <div class="item">
+        <div class="term">Trikolon <span class="tag">opsomming</span></div>
+        <div class="desc">Drie symptomen naast elkaar: tong, vuur, oren.</div>
+        <div class="ex">lingua torpet — flamma demanat — aures tintinnant</div>
+      </div>
+      <div class="item">
+        <div class="term">Metafoor <span class="tag">beeldspraak</span></div>
+        <div class="desc"><em>flamma</em>: het vuur van de liefde. <em>gemina … nocte</em>: de duisternis die over zijn ogen valt.</div>
+        <div class="ex">flamma · gemina nocte</div>
+      </div>
+      <div class="item">
+        <div class="term">Hyperbool <span class="tag">overdrijving</span></div>
+        <div class="desc">Wie naast haar zit, overtreft zelfs de goden.</div>
+        <div class="ex">superare divos</div>
+      </div>
+      <div class="item">
+        <div class="term">Alliteratie <span class="tag">klank</span></div>
+        <div class="desc">Opeenvolgende woorden met dezelfde beginletter.</div>
+        <div class="ex">sonitu suopte · tintinnant … teguntur</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips <span class="tag">weglating</span></div>
+        <div class="desc"><em>est super</em> = <em>superest</em>: het werkwoord is samengevoegd/weggelaten.</div>
+        <div class="ex">nihil est super mi / vocis in ore</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARMEN 2 ================= -->
+<section class="panel" data-panel="carmen2" hidden>
+  <div class="eyebrow">Carmen 2</div>
+  <h2 class="page-title">Passer, deliciae meae puellae</h2>
+  <p class="lead">Catullus is jaloers op het musje van Lesbia — het mag bij haar zijn, hij niet.</p>
+  <div class="tags"><span>verlangen</span><span>jaloezie</span><span>het musje</span></div>
+
+  <div class="card message" style="margin-top:1.5rem">
+    <h3>Boodschap</h3>
+    <p>Het musje van Lesbia mag met haar spelen, in haar schoot zitten en aan haar vinger pikken. Catullus verlangt ernaar om net als het vogeltje met haar te kunnen spelen en zo zijn liefdesverdriet te verlichten. Het musje is een symbool van haar genegenheid — en van alles wat hij zelf mist.</p>
+  </div>
+
+  <div class="card reading-card" style="margin-top:1.25rem">
+    <div class="col-head"><span></span><span>Latijn</span><span>Vertaling</span></div>
+    <div class="line"><span class="n">1</span><span class="lat">Passer, deliciae meae puellae,</span><span class="trans">Musje, lievelingetje van mijn meisje,</span></div>
+    <div class="line"><span class="n">2</span><span class="lat">quicum ludere, quem in sinu tenere,</span><span class="trans">met wie zij speelt, dat zij in haar schoot houdt,</span></div>
+    <div class="line"><span class="n">3</span><span class="lat">cui primum digitum dare appetenti</span><span class="trans">aan wie zij haar vingertopje geeft wanneer het ernaar pikt</span></div>
+    <div class="line"><span class="n">4</span><span class="lat">et acres solet incitare morsus,</span><span class="trans">en felle beetjes pleegt uit te lokken,</span></div>
+    <div class="line"><span class="n">5</span><span class="lat">cum desiderio meo nitenti</span><span class="trans">wanneer het mijn stralende lieveling</span></div>
+    <div class="line"><span class="n">6</span><span class="lat">carum nescio quid lubet iocari,</span><span class="trans">behaagt een of ander lief grapje te maken,</span></div>
+    <div class="line"><span class="n">7</span><span class="lat">et solaciolum sui doloris,</span><span class="trans">en — als een klein vertroostinkje voor haar verdriet,</span></div>
+    <div class="line"><span class="n">8</span><span class="lat">credo, ut tum gravis acquiescat ardor:</span><span class="trans">geloof ik — opdat dan haar zware hartstocht tot rust komt:</span></div>
+    <div class="line"><span class="n">9</span><span class="lat">tecum ludere sicut ipsa possem</span><span class="trans">kon ik maar met jou spelen zoals zijzelf</span></div>
+    <div class="line"><span class="n">10</span><span class="lat">et tristes animi levare curas!</span><span class="trans">en de droevige zorgen van mijn geest verlichten!</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="card">
+      <h3>Grammatica</h3>
+      <div class="item">
+        <div class="term">Vocativus</div>
+        <div class="desc"><em>Passer</em>: aanspreking van het musje.</div>
+        <div class="ex">Passer</div>
+      </div>
+      <div class="item">
+        <div class="term">Betrekkelijk voornaamwoord in verschillende naamvallen</div>
+        <div class="desc"><em>quicum</em> (abl.), <em>quem</em> (acc.), <em>cui</em> (dat.): de naamval hangt af van de functie in de bijzin.</div>
+        <div class="ex">quicum · quem · cui</div>
+      </div>
+      <div class="item">
+        <div class="term">Dativus</div>
+        <div class="desc"><em>cui … dare</em>; <em>lubet</em> + dativus (<em>desiderio meo nitenti</em>).</div>
+        <div class="ex">cui dare · lubet desiderio meo</div>
+      </div>
+      <div class="item">
+        <div class="term">Infinitivus bij <em>solet</em></div>
+        <div class="desc"><em>solet</em> + <em>ludere, tenere, dare, incitare</em>: een persoonlijk werkwoord met infinitieven.</div>
+        <div class="ex">solet ludere … tenere … dare … incitare</div>
+      </div>
+      <div class="item">
+        <div class="term">Participium praesens</div>
+        <div class="desc"><em>appetenti</em> (dat. bij <em>cui</em>), <em>nitenti</em> (dat. bij <em>desiderio</em>).</div>
+        <div class="ex">appetenti · nitenti</div>
+      </div>
+      <div class="item">
+        <div class="term">Cum + indicativus</div>
+        <div class="desc"><em>cum … lubet</em>: temporaal ("wanneer").</div>
+        <div class="ex">cum … lubet</div>
+      </div>
+      <div class="item">
+        <div class="term">Ut + conjunctivus</div>
+        <div class="desc"><em>ut … acquiescat</em>: doelzin ("opdat").</div>
+        <div class="ex">ut … acquiescat</div>
+      </div>
+      <div class="item">
+        <div class="term">Conjunctivus irrealis</div>
+        <div class="desc"><em>possem</em>: "kon ik maar" — de si-bijzin is weggelaten (ellips).</div>
+        <div class="ex">tecum ludere … possem</div>
+      </div>
+      <div class="item">
+        <div class="term">Genitivus</div>
+        <div class="desc"><em>sui doloris</em> (gen. obiectivus), <em>animi</em> (gen. bij <em>curas</em>).</div>
+        <div class="ex">sui doloris · animi … curas</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stilistische middelen</h3>
+      <div class="item">
+        <div class="term">Alliteratie <span class="tag">klank</span></div>
+        <div class="desc">Opeenvolgende woorden met dezelfde beginletter.</div>
+        <div class="ex">Passer … puellae · primum digitum dare</div>
+      </div>
+      <div class="item">
+        <div class="term">Asyndeton <span class="tag">zinsbouw</span></div>
+        <div class="desc">De infinitieven staan zonder voegwoorden naast elkaar.</div>
+        <div class="ex">ludere, quem in sinu tenere, / cui primum digitum dare</div>
+      </div>
+      <div class="item">
+        <div class="term">Trikolon <span class="tag">opsomming</span></div>
+        <div class="desc">Drie infinitieven naast elkaar.</div>
+        <div class="ex">ludere — tenere — dare</div>
+      </div>
+      <div class="item">
+        <div class="term">Hyperbaton <span class="tag">woordorde</span></div>
+        <div class="desc"><em>quem</em> hoort bij <em>tenere</em>; <em>tristes</em> hoort bij <em>curas</em>.</div>
+        <div class="ex">quem in sinu tenere · tristes animi levare curas</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips <span class="tag">weglating</span></div>
+        <div class="desc">De voorwaarde <em>si possem</em> is weggelaten; <em>credo</em> staat als parenthese.</div>
+        <div class="ex">tecum ludere sicut ipsa possem</div>
+      </div>
+      <div class="item">
+        <div class="term">Metafoor <span class="tag">beeldspraak</span></div>
+        <div class="desc"><em>gravis ardor</em>: de hartstocht als een zwaar brandend vuur.</div>
+        <div class="ex">gravis … ardor</div>
+      </div>
+      <div class="item">
+        <div class="term">Litotes <span class="tag">ontkenning</span></div>
+        <div class="desc"><em>nescio quid</em>: "ik weet niet wat" = iets onbenoembaars.</div>
+        <div class="ex">carum nescio quid</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARMEN 3 ================= -->
+<section class="panel" data-panel="carmen3" hidden>
+  <div class="eyebrow">Carmen 3</div>
+  <h2 class="page-title">Lugete, o Veneres Cupidinesque</h2>
+  <p class="lead">Het musje van Lesbia is dood. Catullus rouwt — en troost haar.</p>
+  <div class="tags"><span>rouw</span><span>dood</span><span>troost</span><span>parodie</span></div>
+
+  <div class="card message" style="margin-top:1.5rem">
+    <h3>Boodschap</h3>
+    <p>Catullus roept iedereen op te treuren om de dood van Lesbia's musje. Hij verwijt de duisternis van de onderwereld dat zij alles wat mooi is verslindt. Het verdriet van Lesbia is zichtbaar: haar oogjes zijn rood en gezwollen van het huilen. Het gedicht is tegelijk een parodie op een plechtige rouwrede en een oprechte troost voor haar verdriet.</p>
+  </div>
+
+  <div class="card reading-card" style="margin-top:1.25rem">
+    <div class="col-head"><span></span><span>Latijn</span><span>Vertaling</span></div>
+    <div class="line"><span class="n">1</span><span class="lat">Lugete, o Veneres Cupidinesque,</span><span class="trans">Treurt, o Venussen en Cupido's,</span></div>
+    <div class="line"><span class="n">2</span><span class="lat">et quantum est hominum venustiorum:</span><span class="trans">en zoveel als er mensen met gevoel voor charme zijn:</span></div>
+    <div class="line"><span class="n">3</span><span class="lat">passer mortuus est meae puellae,</span><span class="trans">het musje van mijn meisje is dood,</span></div>
+    <div class="line"><span class="n">4</span><span class="lat">passer, deliciae meae puellae,</span><span class="trans">het musje, lievelingetje van mijn meisje,</span></div>
+    <div class="line"><span class="n">5</span><span class="lat">quem plus illa oculis suis amabat.</span><span class="trans">dat zij meer dan haar eigen ogen liefhad.</span></div>
+    <div class="line"><span class="n">6</span><span class="lat">Nam mellitus erat suamque norat</span><span class="trans">Want het was honingzoet en het kende zijn eigen</span></div>
+    <div class="line"><span class="n">7</span><span class="lat">ipsam tam bene quam puella matrem,</span><span class="trans">meesteresje zo goed als een meisje haar moeder,</span></div>
+    <div class="line"><span class="n">8</span><span class="lat">nec sese a gremio illius movebat,</span><span class="trans">en het verwijderde zich niet van haar schoot,</span></div>
+    <div class="line"><span class="n">9</span><span class="lat">sed circumsiliens modo huc modo illuc</span><span class="trans">maar rondhippend nu eens hier dan weer daar</span></div>
+    <div class="line"><span class="n">10</span><span class="lat">ad solam dominam usque pipiabat;</span><span class="trans">piepte het aan één stuk door naar zijn enige meesteres;</span></div>
+    <div class="line"><span class="n">11</span><span class="lat">qui nunc it per iter tenebricosum</span><span class="trans">het gaat nu over een duister pad</span></div>
+    <div class="line"><span class="n">12</span><span class="lat">illuc, unde negant redire quemquam.</span><span class="trans">daarheen, vanwaar zij zeggen dat niemand terugkeert.</span></div>
+    <div class="line"><span class="n">13</span><span class="lat">At vobis male sit, malae tenebrae</span><span class="trans">Maar jullie moeten het slecht vergaan, slechte duisternissen</span></div>
+    <div class="line"><span class="n">14</span><span class="lat">Orci, quae omnia bella devoratis:</span><span class="trans">van de Onderwereld, jullie die alle mooie dingen verslinden:</span></div>
+    <div class="line"><span class="n">15</span><span class="lat">tam bellum mihi passerem abstulistis.</span><span class="trans">zo'n mooi musje hebben jullie mij ontnomen.</span></div>
+    <div class="line"><span class="n">16</span><span class="lat">O factum male! O miselle passer!</span><span class="trans">O slechte daad! O zielig musje!</span></div>
+    <div class="line"><span class="n">17</span><span class="lat">Tua nunc opera meae puellae</span><span class="trans">Door jouw schuld zijn nu van mijn meisje</span></div>
+    <div class="line"><span class="n">18</span><span class="lat">flendo turgiduli rubent ocelli.</span><span class="trans">de oogjes rood en gezwollen van het huilen.</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="card">
+      <h3>Grammatica</h3>
+      <div class="item">
+        <div class="term">Imperativus</div>
+        <div class="desc"><em>Lugete</em>: bevel / aansporing.</div>
+        <div class="ex">Lugete</div>
+      </div>
+      <div class="item">
+        <div class="term">Vocativus</div>
+        <div class="desc"><em>Veneres Cupidinesque</em>, <em>passer</em>, <em>malae tenebrae Orci</em>, <em>miselle passer</em>.</div>
+        <div class="ex">o Veneres Cupidinesque · miselle passer</div>
+      </div>
+      <div class="item">
+        <div class="term">Genitivus partitivus</div>
+        <div class="desc"><em>quantum … hominum venustiorum</em>: "zoveel als er mensen zijn".</div>
+        <div class="ex">quantum est hominum venustiorum</div>
+      </div>
+      <div class="item">
+        <div class="term">Genitivus possessivus</div>
+        <div class="desc"><em>meae puellae</em>; <em>meae puellae … ocelli</em>.</div>
+        <div class="ex">meae puellae … ocelli</div>
+      </div>
+      <div class="item">
+        <div class="term">Comparativus + ablativus</div>
+        <div class="desc"><em>plus … oculis suis amabat</em>: "meer dan haar eigen ogen".</div>
+        <div class="ex">plus illa oculis suis amabat</div>
+      </div>
+      <div class="item">
+        <div class="term">Vergelijking met ellips</div>
+        <div class="desc"><em>tam bene quam puella matrem</em>: <em>novit</em> is weggelaten.</div>
+        <div class="ex">tam bene quam puella matrem</div>
+      </div>
+      <div class="item">
+        <div class="term">Perfectum / imperfectum</div>
+        <div class="desc"><em>mortuus est</em>, <em>abstulistis</em> (pf.); <em>amabat</em>, <em>norat</em>, <em>movebat</em>, <em>pipiabat</em> (impf.).</div>
+        <div class="ex">mortuus est · pipiabat</div>
+      </div>
+      <div class="item">
+        <div class="term">Participium praesens</div>
+        <div class="desc"><em>circumsiliens</em>: "rondhippend".</div>
+        <div class="ex">circumsiliens</div>
+      </div>
+      <div class="item">
+        <div class="term">AcI — accusativus cum infinitivo</div>
+        <div class="desc"><em>negant redire quemquam</em>: <em>nego</em> + AcI ("zij zeggen dat niemand terugkeert").</div>
+        <div class="ex">negant redire quemquam</div>
+      </div>
+      <div class="item">
+        <div class="term">Conjunctivus optativus</div>
+        <div class="desc"><em>male sit</em>: "moge het slecht gaan".</div>
+        <div class="ex">vobis male sit</div>
+      </div>
+      <div class="item">
+        <div class="term">Betrekkelijke bijzin</div>
+        <div class="desc"><em>quae … devoratis</em> (2e pers.), <em>qui nunc it</em>.</div>
+        <div class="ex">quae omnia bella devoratis</div>
+      </div>
+      <div class="item">
+        <div class="term">Gerundium</div>
+        <div class="desc"><em>flendo</em>: ablativus van het gerundium ("door te huilen").</div>
+        <div class="ex">flendo</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips</div>
+        <div class="desc"><em>O factum male</em>: <em>est</em> is weggelaten.</div>
+        <div class="ex">O factum male</div>
+      </div>
+      <div class="item">
+        <div class="term">Dativus</div>
+        <div class="desc"><em>vobis</em> (bij <em>male sit</em>), <em>mihi</em> (bij <em>abstulistis</em>).</div>
+        <div class="ex">vobis male sit · mihi abstulistis</div>
+      </div>
+      <div class="item">
+        <div class="term">Ablativus causae</div>
+        <div class="desc"><em>tua … opera</em>: "door jouw schuld".</div>
+        <div class="ex">tua … opera</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stilistische middelen</h3>
+      <div class="item">
+        <div class="term">Anafoor <span class="tag">herhaling</span></div>
+        <div class="desc"><em>passer … passer</em> aan het begin van de verzen 3–4; <em>O … O</em> in vers 16.</div>
+        <div class="ex">passer … passer · O … O</div>
+      </div>
+      <div class="item">
+        <div class="term">Alliteratie <span class="tag">klank</span></div>
+        <div class="desc">Opeenvolgende woorden met dezelfde beginletter.</div>
+        <div class="ex">passer … puellae · sed circumsiliens … solam</div>
+      </div>
+      <div class="item">
+        <div class="term">Hyperbaton <span class="tag">woordorde</span></div>
+        <div class="desc"><em>passer</em> hoort bij <em>meae puellae</em>; <em>tam bellum</em> hoort bij <em>passerem</em>; <em>meae puellae</em> hoort bij <em>ocelli</em>.</div>
+        <div class="ex">meae puellae / passer · tam bellum … passerem · meae puellae … ocelli</div>
+      </div>
+      <div class="item">
+        <div class="term">Metafoor <span class="tag">beeldspraak</span></div>
+        <div class="desc"><em>iter tenebricosum</em>: de donkere weg = de dood. <em>malae tenebrae Orci</em>: de duisternis van de onderwereld = de dood.</div>
+        <div class="ex">iter tenebricosum · malae tenebrae Orci</div>
+      </div>
+      <div class="item">
+        <div class="term">Metonymia <span class="tag">beeldspraak</span></div>
+        <div class="desc"><em>Veneres Cupidinesque</em>: de goden staan voor de liefde en de verliefden. <em>Orci</em>: de onderwereld staat voor de dood.</div>
+        <div class="ex">Veneres Cupidinesque · Orci</div>
+      </div>
+      <div class="item">
+        <div class="term">Hyperbool <span class="tag">overdrijving</span></div>
+        <div class="desc">Meer dan haar eigen ogen; alles wat mooi is verslinden.</div>
+        <div class="ex">plus illa oculis suis amabat · omnia bella devoratis</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips <span class="tag">weglating</span></div>
+        <div class="desc"><em>tam bene quam puella matrem</em> (ellips van <em>novit</em>); <em>O factum male</em> (ellips van <em>est</em>).</div>
+        <div class="ex">tam bene quam puella matrem · O factum male</div>
+      </div>
+      <div class="item">
+        <div class="term">Asyndeton <span class="tag">zinsbouw</span></div>
+        <div class="desc">Twee uitroepen zonder voegwoord.</div>
+        <div class="ex">O factum male! O miselle passer!</div>
+      </div>
+      <div class="item">
+        <div class="term">Antithese <span class="tag">contrast</span></div>
+        <div class="desc">Nu eens hier, dan weer daar.</div>
+        <div class="ex">modo huc modo illuc</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CARMEN 92 ================= -->
+<section class="panel" data-panel="carmen92" hidden>
+  <div class="eyebrow">Carmen 92</div>
+  <h2 class="page-title">Lesbia mi dicit semper male</h2>
+  <p class="lead">Gescheld als liefdesbewijs — Catullus doorziet haar (en zichzelf).</p>
+  <div class="tags"><span>liefde</span><span>haat</span><span>spot</span></div>
+
+  <div class="card message" style="margin-top:1.5rem">
+    <h3>Boodschap</h3>
+    <p>Lesbia zegt altijd slechte dingen over Catullus en zwijgt nooit over hem — en toch gelooft hij dat ze van hem houdt. Waarom? Omdat hij precies hetzelfde doet: hij vervloekt haar voortdurend, maar houdt toch van haar. Liefde en haat liggen bij hen beiden dicht bij elkaar. Het gedicht is een speelse, zelfverzekerde liefdesverklaring.</p>
+  </div>
+
+  <div class="card reading-card" style="margin-top:1.25rem">
+    <div class="col-head"><span></span><span>Latijn</span><span>Vertaling</span></div>
+    <div class="line"><span class="n">1</span><span class="lat">Lesbia mi dicit semper male nec tacet umquam</span><span class="trans">Lesbia spreekt altijd slecht over mij en zwijgt nooit</span></div>
+    <div class="line"><span class="n">2</span><span class="lat">de me: Lesbia me, dispeream, nisi amat.</span><span class="trans">over mij: moge ik sterven, als Lesbia niet van mij houdt.</span></div>
+    <div class="line"><span class="n">3</span><span class="lat">Quo signo? Quia sunt totidem mea: deprecor illam</span><span class="trans">Waardoor blijkt dat? Omdat het mijne evenzo is: ik vervloek haar</span></div>
+    <div class="line"><span class="n">4</span><span class="lat">assidue, verum dispeream, nisi amo.</span><span class="trans">voortdurend, maar moge ik sterven, als ik niet van haar houd.</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="card">
+      <h3>Grammatica</h3>
+      <div class="item">
+        <div class="term">Dativus</div>
+        <div class="desc"><em>mi</em> (= <em>mihi</em>) bij <em>dicit male</em>: "slecht spreken over iemand".</div>
+        <div class="ex">mi dicit … male</div>
+      </div>
+      <div class="item">
+        <div class="term">Conjunctivus optativus</div>
+        <div class="desc"><em>dispeream</em>: "moge ik sterven" — een wens/vervloeking.</div>
+        <div class="ex">dispeream</div>
+      </div>
+      <div class="item">
+        <div class="term">Conditionele bijzin</div>
+        <div class="desc"><em>nisi amat</em>: <em>nisi</em> + indicativus.</div>
+        <div class="ex">nisi amat</div>
+      </div>
+      <div class="item">
+        <div class="term">Ablativus</div>
+        <div class="desc"><em>quo signo</em>: ablativus van middel/oorzaak ("waardoor?").</div>
+        <div class="ex">Quo signo?</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips</div>
+        <div class="desc"><em>mea</em> = <em>mea signa</em>; <em>nisi amat</em> = <em>nisi me amat</em>.</div>
+        <div class="ex">sunt totidem mea · nisi amat</div>
+      </div>
+      <div class="item">
+        <div class="term">Bijwoorden</div>
+        <div class="desc"><em>semper</em>, <em>umquam</em>, <em>assidue</em>: tijds-/graadbepalingen.</div>
+        <div class="ex">semper · umquam · assidue</div>
+      </div>
+      <div class="item">
+        <div class="term">Retorische vraag</div>
+        <div class="desc"><em>Quo signo?</em>: een vraag waarop geen antwoord verwacht wordt — Catullus geeft zelf het antwoord.</div>
+        <div class="ex">Quo signo?</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Stilistische middelen</h3>
+      <div class="item">
+        <div class="term">Anafoor <span class="tag">herhaling</span></div>
+        <div class="desc"><em>Lesbia … Lesbia</em> (r. 1–2); <em>dispeream … dispeream</em> (r. 2 en 4).</div>
+        <div class="ex">Lesbia … Lesbia · dispeream … dispeream</div>
+      </div>
+      <div class="item">
+        <div class="term">Alliteratie <span class="tag">klank</span></div>
+        <div class="desc">Opeenvolgende woorden met dezelfde beginletter.</div>
+        <div class="ex">dicit … de · tacet … totidem</div>
+      </div>
+      <div class="item">
+        <div class="term">Antithese <span class="tag">contrast</span></div>
+        <div class="desc"><em>dicit</em> vs. <em>tacet</em>; <em>male dicit</em> vs. <em>amat</em>; <em>deprecor</em> vs. <em>amo</em>.</div>
+        <div class="ex">dicit — tacet · deprecor — amo</div>
+      </div>
+      <div class="item">
+        <div class="term">Retorische vraag <span class="tag">vraag</span></div>
+        <div class="desc">Een vraag waarop je geen antwoord verwacht.</div>
+        <div class="ex">Quo signo?</div>
+      </div>
+      <div class="item">
+        <div class="term">Litotes <span class="tag">ontkenning</span></div>
+        <div class="desc"><em>nec tacet umquam</em>: "en zij zwijgt nooit" = zij spreekt altijd.</div>
+        <div class="ex">nec tacet umquam</div>
+      </div>
+      <div class="item">
+        <div class="term">Hyperbool <span class="tag">overdrijving</span></div>
+        <div class="desc"><em>semper … umquam</em>; <em>dispeream</em> ("moge ik sterven").</div>
+        <div class="ex">semper · dispeream</div>
+      </div>
+      <div class="item">
+        <div class="term">Ellips <span class="tag">weglating</span></div>
+        <div class="desc"><em>mea</em> = <em>mea signa</em>; <em>nisi amat</em> = <em>nisi me amat</em>.</div>
+        <div class="ex">totidem mea · nisi amat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STIJLMIDDELEN ================= -->
+<section class="panel" data-panel="stijl" hidden>
+  <div class="eyebrow">Glossarium</div>
+  <h2 class="page-title">Stilistische middelen</h2>
+  <p class="lead">Alle begrippen die in de analyses voorkomen, kort uitgelegd — met een voorbeeld uit de gedichten.</p>
+
+  <div class="glossary">
+    <div class="card gloss">
+      <h3>Alliteratie <span class="tag">klank</span></h3>
+      <p>2 of meer opeenvolgende woorden die met dezelfde letter beginnen.</p>
+      <div class="ex">sonitu suopte</div>
+    </div>
+    <div class="card gloss">
+      <h3>Anafoor <span class="tag">herhaling</span></h3>
+      <p>Herhaling van 2 dezelfde woorden aan het begin van een zinsdeel (niet <em>et</em>, <em>cum</em>, <em>sed</em>).</p>
+      <div class="ex">passer … passer</div>
+    </div>
+    <div class="card gloss">
+      <h3>Antithese <span class="tag">contrast</span></h3>
+      <p>Tegenstelling: 2 woorden die het omgekeerde betekenen (bijv. zwart–wit).</p>
+      <div class="ex">dicit — tacet</div>
+    </div>
+    <div class="card gloss">
+      <h3>Asyndeton <span class="tag">zinsbouw</span></h3>
+      <p>Het ontbreken van een voegwoord tussen 2 zinsdelen (meestal staat er een komma).</p>
+      <div class="ex">lingua torpet, flamma demanat, aures tintinnant</div>
+    </div>
+    <div class="card gloss">
+      <h3>Chiasme <span class="tag">woordorde</span></h3>
+      <p>ABBA-kruisstelling: 4 woorden in 1 zin (waar een komma in kan staan); grammaticale eenheden staan om en om.</p>
+      <div class="ex">A B B A</div>
+    </div>
+    <div class="card gloss">
+      <h3>Ellips <span class="tag">weglating</span></h3>
+      <p>Weglating van een woord, meestal een vorm van <em>esse</em> of een eerder gebruikt werkwoord.</p>
+      <div class="ex">O factum male (est)</div>
+    </div>
+    <div class="card gloss">
+      <h3>Hyperbaton <span class="tag">woordorde</span></h3>
+      <p>Een bijvoeglijk naamwoord dat bij een zelfstandig naamwoord hoort, maar er ver vandaan staat (min. 1 woord ertussen).</p>
+      <div class="ex">tenuis sub artus / flamma demanat</div>
+    </div>
+    <div class="card gloss">
+      <h3>Hyperbool <span class="tag">overdrijving</span></h3>
+      <p>Overdrijving.</p>
+      <div class="ex">superare divos</div>
+    </div>
+    <div class="card gloss">
+      <h3>Litotes <span class="tag">ontkenning</span></h3>
+      <p>Twee opeenvolgende ontkennende woorden die elkaar opheffen.</p>
+      <div class="ex">nec tacet umquam</div>
+    </div>
+    <div class="card gloss">
+      <h3>Metonymia <span class="tag">beeldspraak</span></h3>
+      <p>Een ander woord gebruiken dan je bedoelt.</p>
+      <div class="ex">Veneres Cupidinesque</div>
+    </div>
+    <div class="card gloss">
+      <h3>Polysyndeton <span class="tag">zinsbouw</span></h3>
+      <p>Een zin met 2 of meer nevenschikkende voegwoorden.</p>
+      <div class="ex">et reges … et beatas urbes</div>
+    </div>
+    <div class="card gloss">
+      <h3>Retorische vraag <span class="tag">vraag</span></h3>
+      <p>Een vraag waarop je geen antwoord verwacht.</p>
+      <div class="ex">Quo signo?</div>
+    </div>
+    <div class="card gloss">
+      <h3>Trikolon <span class="tag">opsomming</span></h3>
+      <p>Een opsomming van 3 dezelfde woordsoorten (zn, ww of bvnw).</p>
+      <div class="ex">ludere — tenere — dare</div>
+    </div>
+    <div class="card gloss">
+      <h3>Metafoor <span class="tag">beeldspraak</span></h3>
+      <p>Beeldspraak: je gebruikt een woord in een figuurlijke betekenis.</p>
+      <div class="ex">iter tenebricosum</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GRAMMATICA ================= -->
+<section class="panel" data-panel="grammatica" hidden>
+  <div class="eyebrow">Overzicht</div>
+  <h2 class="page-title">Grammatica</h2>
+  <p class="lead">De belangrijkste naamvallen, werkwoordsvormen en zinsconstructies uit de vier gedichten — kort en met voorbeelden.</p>
+
+  <div class="gram-section">
+    <h3>Naamvallen</h3>
+    <div class="gram-grid">
+      <div class="card gram-card">
+        <h4>Nominativus</h4>
+        <p>Onderwerp en naamwoordelijk deel van het gezegde.</p>
+        <div class="ex">passer mortuus est</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Genitivus</h4>
+        <p>Bezit, partitief, objectief/subjectief.</p>
+        <div class="ex">deliciae meae puellae · nihil vocis</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Dativus</h4>
+        <p>Meewerkend voorwerp; bij werkwoorden als <em>par</em>, <em>lubet</em>, <em>male est</em>.</p>
+        <div class="ex">par deo · mihi eripit</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Accusativus</h4>
+        <p>Lijdend voorwerp, na voorzetsels, in de AcI.</p>
+        <div class="ex">te spectat · quem amabat</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Ablativus</h4>
+        <p>Middel, oorzaak, wijze, tijd, vergelijking.</p>
+        <div class="ex">sonitu suopte · plus oculis · quo signo</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Vocativus</h4>
+        <p>Aanspreking.</p>
+        <div class="ex">Catulle · passer · Lesbia</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gram-section">
+    <h3>Werkwoordsvormen</h3>
+    <div class="gram-grid">
+      <div class="card gram-card">
+        <h4>Indicativus</h4>
+        <p>Feit, werkelijkheid.</p>
+        <div class="ex">spectat · amat</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Conjunctivus</h4>
+        <p>Wens, doel, irrealis; na <em>ut</em>, <em>cum</em>, <em>nisi</em>.</p>
+        <div class="ex">acquiescat · possem · dispeream</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Imperativus</h4>
+        <p>Bevel, aansporing.</p>
+        <div class="ex">Lugete</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Infinitivus</h4>
+        <p>In de AcI, bij <em>solet</em> en <em>posse</em>.</p>
+        <div class="ex">superare · ludere · redire</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Participium</h4>
+        <p>Praesens (gelijktijdig), perfectum (voorafgaand).</p>
+        <div class="ex">sedens · ridentem · circumsiliens</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Gerundium</h4>
+        <p>Werkwoord als zelfstandig naamwoord.</p>
+        <div class="ex">flendo ("door te huilen")</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gram-section">
+    <h3>Zinsconstructies</h3>
+    <div class="gram-grid">
+      <div class="card gram-card">
+        <h4>AcI — accusativus cum infinitivo</h4>
+        <p>Na werkwoorden van zeggen/weten.</p>
+        <div class="ex">negant redire quemquam</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Betrekkelijke bijzin</h4>
+        <p>Met <em>qui, quae, quod</em>.</p>
+        <div class="ex">qui spectat et audit</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Cum + indicativus/conjunctivus</h4>
+        <p>Temporaal ("wanneer"), causaal ("omdat"), concessief ("hoewel").</p>
+        <div class="ex">cum … lubet</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Ut + conjunctivus</h4>
+        <p>Doelzin ("opdat").</p>
+        <div class="ex">ut … acquiescat</div>
+      </div>
+      <div class="card gram-card">
+        <h4>Si / nisi + indicativus</h4>
+        <p>Voorwaarde.</p>
+        <div class="ex">si fas est · nisi amat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Catullus · Carmina 2, 3, 51 &amp; 92 · Tekst, vertaling en analyse</p>
+  </div>
+</footer>
+
+<script>
+  const tabs = [...document.querySelectorAll('[data-tab]')];
+  const panels = [...document.querySelectorAll('[data-panel]')];
+
+  function go(id){
+    if (!panels.some(p => p.dataset.panel === id)) id = 'overzicht';
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+    panels.forEach(p => { p.hidden = p.dataset.panel !== id; });
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach(el =>
+    el.addEventListener('click', () => go(el.dataset.goto))
+  );
+
+  go(location.hash.slice(1) || 'overzicht');
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Loek expressies</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f3ea;margin:16px;color:#222}h2{margin:24px 0 8px;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+figure{margin:0;background:#fff;border-radius:12px;padding:6px;text-align:center;font-size:12px}img{width:100%;display:block}
+select{font-size:16px;padding:4px}</style>
+<h1>Loek – gezichtsuitdrukkingen</h1>
+<label>Kleur: <select id="k"></select></label> <label><input type="checkbox" id="all"> alle kleuren</label>
+<div id="out"></div>
+<script>
+const m={"colors":["geel","oranje","rood","roze","paars","blauw","turquoise","groen","limoen","grijs"],"expressions":{"blij":"Blij","lachen":"Lachen","knipoog":"Knipoog","verliefd":"Verliefd","wauw":"Wauw","verrast":"Verrast","geschrokken":"Geschrokken","verdrietig":"Verdrietig","huilen":"Huilen","boos":"Boos","woedend":"Woedend","denken":"Denken","idee":"Idee!","verward":"Verward","slapen":"Slapen","moe":"Moe","cool":"Cool","trots":"Trots","tong-uit":"Tong uit","duizelig":"Duizelig","verlegen":"Verlegen","bang":"Bang","vastberaden":"Vastberaden","oeps":"Oeps","sceptisch":"Sceptisch","kusje":"Kusje","ziek":"Ziek","feest":"Feest","geslaagd":"Geslaagd","neutraal":"Neutraal","ontroerd":"Ontroerd","ondeugend":"Ondeugend","x-ogen":"K.O.","gefocust":"Gefocust"}};
+const k=document.getElementById('k'),all=document.getElementById('all'),out=document.getElementById('out');
+for(const c of m.colors)k.add(new Option(c,c));
+const render=()=>{out.innerHTML='';for(const c of all.checked?m.colors:[k.value]){
+ out.insertAdjacentHTML('beforeend','<h2>'+c+'</h2><div class="grid">'+Object.entries(m.expressions).map(([e,l])=>'<figure><img src="svg/'+c+'/loek-'+e+'.svg" alt="'+l+'"><figcaption>'+l+'</figcaption></figure>').join('')+'</div>');}};
+k.onchange=all.onchange=render;render();
+</script>

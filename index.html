@@ -535,7 +535,7 @@
                                     <i class="fas fa-clipboard-check"></i>
                                 </div>
                                 <h4 data-i18n="mode_exam_title">Toets</h4>
-                                <p data-i18n="mode_exam_desc">Geen directe feedback, fouten duidelijk op het einde</p>
+                                <p data-i18n="mode_exam_desc">Geen directe feedback, fouten zie je aan het eind</p>
                             </div>
                             <div class="mode-card" onclick="startStudyMode('connect')">
                                 <div class="mode-icon">
@@ -673,7 +673,7 @@
                                         <span class="toggle-switch"><span class="toggle-slider"></span></span>
                                         <span class="toggle-text">
                                             <strong data-i18n="ignore_punctuation_label">Leestekens negeren</strong>
-                                            <span class="toggle-hint" data-i18n="ignore_punctuation_hint">Negeert pitten, komma's e.d. (. ? , !)</span>
+                                            <span class="toggle-hint" data-i18n="ignore_punctuation_hint">Negeert punten, komma's e.d. (. ? , !)</span>
                                         </span>
                                     </label>
                                 </div>
@@ -1140,24 +1140,6 @@
     <audio id="correct-sound" preload="auto"></audio>
     <audio id="complete-sound" preload="auto"></audio>
 
-    <script>
-        // Laad Supabase async zodat het de rest van de app niet blokkeert
-        (function() {
-            var s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-            s.crossOrigin = 'anonymous';
-            s.async = true;
-            s.onload = function() {
-                // Supabase is nu beschikbaar, herinitialiseer cloud features
-                if (typeof applyCloudState === 'function') applyCloudState();
-                if (typeof applyImportFromUrl === 'function') applyImportFromUrl();
-            };
-            s.onerror = function() {
-                console.warn('Supabase CDN kon niet geladen worden. Cloud functies zijn niet beschikbaar.');
-            };
-            document.head.appendChild(s);
-        })();
-    </script>
     <script src="confetti.js"></script>
     <script src="app.js"></script>
     <script>

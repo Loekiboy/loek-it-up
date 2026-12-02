@@ -30,14 +30,14 @@
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 
     # Content Security Policy — conservatief
-    # Staat toe: eigen domein, Tailwind, Font Awesome (CDN), Supabase, QR code API
+    # Staat toe: eigen domein, Tailwind, Font Awesome (CDN), QR code API
     Header always set Content-Security-Policy "\
         default-src 'self'; \
         script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com 'unsafe-inline' 'unsafe-eval'; \
         style-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline'; \
         font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com; \
-        img-src 'self' data: https://api.qrserver.com https://*.supabase.co; \
-        connect-src 'self' https://*.supabase.co https://api.resend.com; \
+        img-src 'self' data: https://api.qrserver.com; \
+        connect-src 'self'; \
         media-src 'self'; \
         object-src 'none'; \
         base-uri 'self'; \
