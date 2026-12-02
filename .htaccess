@@ -30,14 +30,14 @@
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 
     # Content Security Policy — conservatief
-    # Staat toe: eigen domein, Tailwind, Font Awesome (CDN), QR code API
+    # Staat toe: eigen domein, Tailwind, Font Awesome (CDN), QR code API, GoatCounter (tailscale)
     Header always set Content-Security-Policy "\
         default-src 'self'; \
-        script-src 'self' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com 'unsafe-inline' 'unsafe-eval'; \
+        script-src 'self' https://tailscale.meteor-muskellunge.ts.net https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com 'unsafe-inline' 'unsafe-eval'; \
         style-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com 'unsafe-inline'; \
         font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com; \
-        img-src 'self' data: https://api.qrserver.com; \
-        connect-src 'self'; \
+        img-src 'self' data: https://api.qrserver.com https://tailscale.meteor-muskellunge.ts.net; \
+        connect-src 'self' https://tailscale.meteor-muskellunge.ts.net; \
         media-src 'self'; \
         object-src 'none'; \
         base-uri 'self'; \
