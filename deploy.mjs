@@ -94,19 +94,40 @@ try {
         ...(env.FTP_INSECURE === 'true' ? ['insecure'] : []),
     ];
 
-    const BATCH = 40;
-    let done = 0;
-    for (let i = 0; i < changed.length; i += BATCH) {
-        const batch = changed.slice(i, i + BATCH);
+    // Webreus weigert soms (FTP 451) als er meerdere uploads over één verbinding gaan.
+    // Daarom: batch proberen; lukt dat niet, dan elk bestand los (eigen verbinding), met retries.
+    const BATCH = 10;
+    const RETRIES = 3;
+    const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    const cfgFile = join(tmp, 'curl.cfg');
+    const runCurl = files => {
         const cfg = [...common];
-        for (const f of batch) {
+        for (const f of files) {
             cfg.push(`upload-file = ${cfgQuote(f)}`);
             cfg.push(`url = ${cfgQuote(base + encPath(f))}`);
         }
-        const cfgFile = join(tmp, 'curl.cfg');
         writeFileSync(cfgFile, cfg.join('\n') + '\n', { mode: 0o600 });
-        const r = spawnSync('curl', ['-K', cfgFile], { stdio: ['ignore', 'inherit', 'inherit'] });
+        return spawnSync('curl', ['-K', cfgFile], { stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8' });
+    };
+    let done = 0;
+    for (let i = 0; i < changed.length; i += BATCH) {
+        const batch = changed.slice(i, i + BATCH);
+        let r = runCurl(batch);
         if (r.status !== 0) {
+            for (const f of batch) {
+                for (let attempt = 1; attempt <= RETRIES; attempt++) {
+                    r = runCurl([f]);
+                    if (r.status === 0) break;
+                    if (attempt < RETRIES) sleep(5000 * attempt);
+                }
+                if (r.status !== 0) {
+                    console.error(`  ✗ ${f}`);
+                    break;
+                }
+            }
+        }
+        if (r.status !== 0) {
+            process.stderr.write(r.stderr || '');
             console.error(`\nUpload mislukt (curl exit ${r.status}). Bestanden tot nu toe zijn opgeslagen in ${STATE_FILE}.`);
             if (r.status === 35 || r.status === 60) console.error('Tip: TLS-probleem. Probeer FTP_INSECURE=true of het servernaam-adres van Webreus als FTP_HOST.');
             if (r.status === 67) console.error('Tip: inloggen geweigerd, controleer FTP_USER/FTP_PASS.');
