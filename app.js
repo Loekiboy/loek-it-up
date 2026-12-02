@@ -265,6 +265,7 @@ const TRANSLATIONS = {
         study_start_btn: 'Start',
         // App settings modal
         app_settings_title: 'App Instellingen',
+        general_accordion: 'Taal & vakken',
         appearance_accordion: 'Uiterlijk',
         dark_mode_label: 'Dark mode',
         dark_mode_hint: 'Donker thema voor de hele app',
@@ -617,6 +618,7 @@ const TRANSLATIONS = {
         study_start_btn: 'Start',
         // App settings modal
         app_settings_title: 'App Settings',
+        general_accordion: 'Language & subjects',
         appearance_accordion: 'Appearance',
         dark_mode_label: 'Dark mode',
         dark_mode_hint: 'Dark theme for the entire app',
@@ -2963,7 +2965,7 @@ function openAppSettings() {
                 <label class="settings-subject-checkbox">
                     <input type="checkbox" value="${sub.key}" ${isChecked ? 'checked' : ''} onchange="toggleVisibleSubject(this)">
                     <span class="subject-checkbox-icon">${flag}</span>
-                    <span class="subject-checkbox-label">${t(sub.i18n)}</span>
+                    <span class="subject-checkbox-label" data-i18n="${sub.i18n}">${t(sub.i18n)}</span>
                 </label>
             `;
         }).join('');

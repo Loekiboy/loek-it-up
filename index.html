@@ -785,7 +785,7 @@
                                 <div id="preset-colors" class="preset-colors-grid"></div>
                                 <div class="color-picker-row">
                                     <input type="color" id="accent-color-picker" value="#FFD93D" data-i18n-aria-label="accent_color_picker_aria" aria-label="Accentkleur kiezen">
-                                    <input type="text" id="accent-color-input" value="#FFD93D" maxlength="7" data-i18n-aria-label="accent_color_hex_aria" aria-label="Accentkleur hex">
+                                    <input type="text" id="accent-color-input" class="settings-input" value="#FFD93D" maxlength="7" data-i18n-aria-label="accent_color_hex_aria" aria-label="Accentkleur hex">
                                     <button class="btn btn-secondary btn-small" onclick="resetAccentColor()" data-i18n="accent_color_reset">Standaard</button>
                                 </div>
                                 <p class="setting-hint" data-i18n="accent_color_hint">Kies een kleur om het uiterlijk aan te passen.</p>
@@ -812,19 +812,25 @@
                             </div>
                         </div>
 
-                        <!-- Language selector -->
-                        <div class="settings-item-row" style="margin-top:1rem">
-                            <label class="settings-label" for="app-language-select" data-i18n="settings_language_label">Taal / Language</label>
-                            <select id="app-language-select" onchange="setLanguage(this.value)" style="margin-top:.35rem">
-                                <option value="nl">Nederlands</option>
-                                <option value="en">English</option>
-                            </select>
-                        </div>
-                        
-                        <div class="settings-section-label" data-i18n="settings_home_subjects" style="margin-top: 1.5rem; font-weight: 600; color: var(--text-color);">Vakken op thuisscherm</div>
-                        <p class="setting-hint" data-i18n="settings_home_subjects_hint">Kies welke vakken (talen) je als snelle filterknoppen wilt vastzetten.</p>
-                        <div id="settings-subjects-container" style="margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 8px;">
-                            <!-- Checkboxes via JS -->
+                        <!-- Accordion: Taal & vakken -->
+                        <div class="settings-accordion open" id="acc-general">
+                            <button class="accordion-header" onclick="toggleAccordion('acc-general')">
+                                <span><i class="fas fa-sliders-h"></i> <span data-i18n="general_accordion">Taal &amp; vakken</span></span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <label class="settings-section-label" for="app-language-select" data-i18n="settings_language_label">Taal / Language</label>
+                                <select id="app-language-select" class="settings-select" onchange="setLanguage(this.value)">
+                                    <option value="nl">Nederlands</option>
+                                    <option value="en">English</option>
+                                </select>
+
+                                <div class="settings-section-label settings-section-spaced" data-i18n="settings_home_subjects">Vakken op thuisscherm</div>
+                                <p class="setting-hint setting-hint-tight" data-i18n="settings_home_subjects_hint">Kies welke vakken (talen) je als snelle filterknoppen wilt vastzetten.</p>
+                                <div id="settings-subjects-container" class="settings-subjects-grid">
+                                    <!-- Checkboxes via JS -->
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -1127,11 +1133,11 @@
             </button>
             <button class="mobile-nav-btn" onclick="openAppSettings()" data-view="settings" aria-label="Instellingen">
                 <i class="fas fa-cog"></i>
-                <span data-i18n="mobile_nav_settings">Inst.</span>
+                <span data-i18n="mobile_nav_settings_short">Inst.</span>
             </button>
             <button id="mobile-nav-search-btn" class="mobile-nav-btn" onclick="showSearchView()" data-view="search" data-i18n-aria-label="mobile_nav_search_aria" aria-label="Zoeken">
                 <i class="fas fa-search"></i>
-                <span data-i18n="mobile_nav_search">Zoek</span>
+                <span data-i18n="mobile_nav_search_short">Zoek</span>
             </button>
         </nav>
     </div>
