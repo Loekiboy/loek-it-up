@@ -1,24 +1,38 @@
-// "Eye lock"-video: Loeks ogen (glazen + pupillen) staan vast op het scherm,
-// het hoofd eromheen wisselt van kleur op de beat en schuift steeds naar links.
+// "Eye lock"-trend met Loek (zoals de Alight Motion-tutorial van @sesang0074):
+// extreme close-up, alleen de pupillen staan vast op het scherm. Het hele hoofd (bril, ooglid,
+// wenkbrauw, haar) schuift er op elke beat met een S-curve (snel - stilstand - snel) naar links langs.
 // Gebruik: node eyelock.js <framesmap>     (schrijft f0000.svg ... als 1080x1920 frames)
 const fs = require('fs');
 const path = require('path');
-const { P, base, COLORS, MOUTH, BROWS, recolor, L, R } = require('../generate.js');
+const { base, COLORS, MOUTH, BROWS, recolor, L, R } = require('../generate.js');
 
 const OUT = process.argv[2] || path.join(__dirname, 'frames');
 fs.mkdirSync(OUT, { recursive: true });
 
-const W = 1080, H = 1920, FPS = 30, DUR = 11.04;
-const EYE = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2 }; // midden tussen de ogen (logo-eenheden)
+// 120 subframes per seconde; render.sh mengt er telkens 2 tot 60 fps met lichte motion blur.
+const W = 1080, H = 1920, FPS = 120, DUR = 11.04;
+// Vaste pupillen (wereldcoördinaten = logo-eenheden). Het rechteroog staat midden in beeld.
+const PUP = [{ x: L.x + 2, y: L.y - 2.5 }, { x: R.x + 2, y: R.y - 2.5 }];
+const FOCUS = PUP[1];
+const PUPIL_R = 6.6, LENS_IN = 17.2;
 
-// Beats gemeten uit het geluid: eerste drop op 3.76 s, daarna elke ~0.4645 s (~129 BPM)
+// Beats gemeten uit het geluid: drop op 3.76 s, daarna elke ~0.4645 s (~129 BPM)
 const BEAT0 = 3.76, BEAT = 0.4645;
 const beat = k => BEAT0 + k * BEAT;
+// [kleur, wenkbrauwen, ooglid (0-1), scheefstand ooglid, mond]
 const SEGMENTS = [
-  ['blauw', 'normaal', 'smile'], ['rood', 'hoog', 'lach'], ['limoen', 'sceptisch', 'scheef'],
-  ['paars', 'ontspannen', 'open'], ['oranje', 'hoog', 'o'], ['turquoise', 'normaal', 'grijns'],
-  ['roze', 'zorgen', 'golf'], ['groen', 'hoog', 'groteO'], ['grijs', 'ontspannen', 'kat'],
-  ['paars', 'normaal', 'tong'], ['blauw', 'recht', 'recht'], ['oranje', 'hoog', 'lach'],
+  ['blauw', 'normaal', 0, 0, 'smile'],
+  ['rood', 'hoog', 0, 0, 'o'],
+  ['limoen', 'sceptisch', 0.3, 0, 'scheef'],
+  ['paars', 'ontspannen', 0.45, 0, 'grijns'],
+  ['oranje', 'boos', 0.32, 5, 'recht'],
+  ['turquoise', 'zorgen', 0.18, -4, 'golf'],
+  ['roze', 'hoog', 0, 0, 'lach'],
+  ['groen', 'recht', 0.5, 0, 'recht'],
+  ['rood', 'boos', 0.36, 6, 'tanden'],
+  ['blauw', 'hoog', 0, 0, 'groteO'],
+  ['grijs', 'ontspannen', 0.55, 0, 'klein'],
+  ['oranje', 'hoog', 0, 0, 'lach'],
 ];
 const FINAL = beat(SEGMENTS.length); // ~9.33 s: uitzoomen naar de gele Loek
 
@@ -27,95 +41,79 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const ramp = (t, t0, t1, f = easeIO) => f(clamp((t - t0) / (t1 - t0)));
-const mix = (a, b, t) => {
-  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const A = p(a), B = p(b);
-  return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join('');
-};
+// S-curve zoals in de tutorial: vlot erin, rustig in het midden, vlot eruit (zacht genoeg om niet te haperen)
+const sCurve = u => { const v = 2 * u - 1; return 0.5 + 0.5 * Math.sign(v) * Math.pow(Math.abs(v), 1.7); };
 
-// ---------- ogen (vast op het scherm) ----------
-function eyes({ look = [2, -2.5], lidCov = 0, lidCol = '#000', pupilR = 6.6, happy = false, intro = false }) {
-  let s = '';
-  if (!intro) s += base.bridge;
-  for (const e of [L, R]) {
-    s += `<circle cx="${e.x}" cy="${e.y}" r="21.44" fill="#fcfcfc" stroke="#000" stroke-width="8.5"/>`;
-    if (happy) {
-      s += `<path d="M${e.x - 10},${e.y + 5} Q${e.x},${e.y - 10} ${e.x + 10},${e.y + 5}" fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round"/>`;
-      continue;
-    }
-    s += `<circle cx="${e.x + look[0]}" cy="${e.y + look[1]}" r="${pupilR}" fill="#000"/>`;
-    if (lidCov > 0.001) {
-      const y = e.y - 17.2 + lidCov * 34.6;
-      s += `<g clip-path="url(#clip${e.id})"><rect x="${e.x - 20}" y="${e.y - 20}" width="40" height="${y - e.y + 20}" fill="${lidCol}"/>` +
-        (lidCov < 0.99 ? `<path d="M${e.x - 20},${y} L${e.x + 20},${y}" stroke="#000" stroke-width="5.5"/>` : '') + '</g>';
-    }
+// Eén frame van Loek. fx = horizontale verschuiving van het hoofd t.o.v. de vaste pupillen.
+function loek(c, { fx = 0, brows = "normaal", mouth = "smile", lid = 0, tilt = 0, happy = false, free = false, alpha = 1 }) {
+  const lenses = [L, R].map(e => `<circle cx="${e.x}" cy="${e.y}" r="21.44" fill="#fcfcfc" stroke="#000" stroke-width="8.5"/>`).join('');
+  const faceA = recolor(base.page, c) + recolor(base.cover, c) + base.templeL + recolor(base.nose, c) + base.bridge + lenses + base.templeR;
+  // pupillen: vast in de wereld, maar alleen zichtbaar binnen het (bewegende) glas
+  const pupils = happy ? '' : PUP.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${PUPIL_R}" fill="#000"${free ? "" : ` clip-path="url(#w${i})"`}/>`).join('');
+  let lids = '';
+  if (happy) {
+    lids = [L, R].map(e => `<path d="M${e.x - 10},${e.y + 5} Q${e.x},${e.y - 10} ${e.x + 10},${e.y + 5}" fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round"/>`).join('');
+  } else if (lid > 0.001) {
+    lids = [L, R].map((e, i) => {
+      const t = i ? tilt : -tilt, y = e.y - LENS_IN + lid * 34.4;
+      return `<g clip-path="url(#f${i})"><path d="M${e.x - 20},${e.y - 20} L${e.x + 20},${e.y - 20} L${e.x + 20},${y - t} L${e.x - 20},${y + t}Z" fill="${c.cover}"/>` +
+        (lid < 0.99 ? `<path d="M${e.x - 20},${y + t} L${e.x + 20},${y - t}" stroke="#000" stroke-width="5.5" stroke-linecap="round"/>` : '') + '</g>';
+    }).join('');
   }
-  return s;
+  const faceB = lids + MOUTH[mouth] + BROWS[brows] + base.hair;
+  const clips = [L, R].map((e, i) =>
+    `<clipPath id="w${i}"><circle cx="${e.x + fx}" cy="${e.y}" r="${LENS_IN}"/></clipPath><clipPath id="f${i}"><circle cx="${e.x}" cy="${e.y}" r="${LENS_IN}"/></clipPath>`).join('');
+  const tr = `translate(${fx},0)`, op = alpha < 1 ? ` opacity="${alpha.toFixed(3)}"` : '';
+  return { clips, body: `<g transform="${tr}"${op}>${faceA}</g>${pupils}<g transform="${tr}"${op}>${faceB}</g>` };
 }
-
-// ---------- hoofd (beweegt) ----------
-function head(c, brows, mouth, hx, hy, pop) {
-  const inner = recolor(base.page, c) + recolor(base.cover, c) + recolor(base.nose, c) + MOUTH[mouth] + BROWS[brows] + base.hair;
-  const tr = `translate(${EYE.x + hx},${EYE.y + hy}) scale(${pop}) translate(${-EYE.x},${-EYE.y})`;
-  // pootjes van de bril: van het (bewegende) hoofd naar het (vaste) glas
-  const pt = (x, y) => [EYE.x + hx + (x - EYE.x) * pop, EYE.y + hy + (y - EYE.y) * pop];
-  const [lx, ly] = pt(165, 191.1), [rx, ry] = pt(309.7, 190.5);
-  const temples = `<path d="M${lx},${ly} L190.45,198.23 M${rx},${ry} L288.43,196.44" stroke="#000" stroke-width="10.5" stroke-linecap="round" fill="none"/>`;
-  return `<g transform="${tr}">${inner}</g>${temples}`;
-}
-
-const defs = `<defs>${[L, R].map(e => `<clipPath id="clip${e.id}"><circle cx="${e.x}" cy="${e.y}" r="17.2"/></clipPath>`).join('')}</defs>`;
-const bg = (c, id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.page}"/><stop offset="1" stop-color="${mix(c.page, c.cover, 0.55)}"/></linearGradient>`;
 
 function frame(t) {
-  let scale = 8, ax = 540, ay = 1020; // waar de ogen op het scherm staan
-  let body = '', background = '#000', grad = '', text = '';
+  let scale = 12, cx = FOCUS.x, cy = FOCUS.y + 6; // camera: wereldpunt dat in het midden van het scherm staat
+  let c = COLORS.geel, opts = {}, text = '';
 
   if (t < BEAT0) {
-    // Intro: alleen de ogen op zwart. Openen, rondkijken, knipperen, achterdochtig toeknijpen.
-    let look = [0, 0], cov = 0;
-    cov = 1 - ramp(t, 0.35, 0.75);
-    if (t > 1.15) look = [lerp(0, -8, ramp(t, 1.15, 1.35)), 0];
-    if (t > 1.85) look = [lerp(-8, 8, ramp(t, 1.85, 2.1)), 0];
-    if (t > 2.45) look = [lerp(8, 0, ramp(t, 2.45, 2.6)), lerp(0, -2, ramp(t, 2.45, 2.6))];
-    if (t > 2.6 && t < 2.9) cov = Math.sin(((t - 2.6) / 0.3) * Math.PI);
-    if (t >= 3.0) cov = lerp(0, 0.42, ramp(t, 3.0, 3.6));
-    const pupilR = t >= 3.08 ? lerp(6.6, 5.2, ramp(t, 3.08, 3.6)) : 6.6;
-    body = eyes({ look, lidCov: cov, lidCol: '#000', pupilR, intro: true });
+    // Intro: eerst alleen de pupil, dan fadet de rest van Loek erbij; knipperen; achterdochtig toeknijpen.
+    const alpha = ramp(t, 0.8, 1.9);
+    let lid = 0;
+    if (t > 2.55 && t < 2.85) lid = Math.sin(((t - 2.55) / 0.3) * Math.PI);
+    if (t >= 3.0) lid = lerp(0, 0.45, ramp(t, 3.0, 3.65));
+    opts = { alpha, lid, free: alpha < 1, brows: t >= 3.0 ? 'recht' : (t > 1.9 && t < 2.5 ? 'hoog' : 'normaal'), mouth: t >= 3.0 ? 'recht' : 'smile' };
   } else if (t < FINAL) {
     const k = Math.floor((t - BEAT0) / BEAT);
-    const [cname, brows, mouth] = SEGMENTS[k];
-    const c = COLORS[cname];
-    const u = (t - beat(k)) / BEAT; // 0..1 binnen deze beat
-    const hx = lerp(18, -18, easeOut(u)); // hoofd schuift naar links
-    const hy = Math.sin(u * Math.PI) * -2;
-    const pop = 1 + 0.05 * (1 - ramp(u, 0, 0.3, easeOut));
-    grad = bg(c, 'bg'); background = 'url(#bg)';
-    body = head(c, brows, mouth, hx, hy, pop) + eyes({});
+    const [cname, brows, lid, tilt, mouth] = SEGMENTS[k];
+    const u = (t - beat(k)) / BEAT;
+    c = COLORS[cname];
+    opts = { fx: lerp(10, -10, sCurve(u)), brows, mouth, lid, tilt };
   } else {
-    // Slot: uitzoomen naar de hele gele Loek; ogen schuiven terug op hun plek.
-    const c = COLORS.geel;
-    const z = ramp(t, FINAL, FINAL + 0.55);
-    scale = lerp(8, 4.6, z);
-    ax = lerp(540, 540 + (EYE.x - 247) * 4.6, z);
-    ay = lerp(1020, 780 + (EYE.y - 172) * 4.6, z);
-    const hx = lerp(-18, 0, easeOut(clamp((t - FINAL) / 0.4)));
+    // Slot: hoofd komt tot stilstand en de camera zoomt uit naar de hele gele Loek
+    const z = ramp(t, FINAL, FINAL + 0.6);
+    scale = lerp(12, 4.6, z);
+    cx = lerp(FOCUS.x, 247, z);
     const happy = t >= beat(SEGMENTS.length + 2);
-    grad = bg(c, 'bg'); background = 'url(#bg)';
-    body = head(c, happy ? 'hoog' : 'normaal', happy ? 'lach' : 'smile', hx, 0, 1) + eyes({ happy });
+    opts = { fx: lerp(-10, 0, ramp(t, FINAL, FINAL + 0.4)), brows: happy ? 'hoog' : 'normaal', mouth: happy ? 'lach' : 'smile', happy };
     const a = ramp(t, beat(SEGMENTS.length + 1), beat(SEGMENTS.length + 1) + 0.3, easeOut);
     if (a > 0) {
-      text = `<g opacity="${a}" transform="translate(0,${(1 - a) * 40})" font-family="'Segoe UI Black','Arial Black','Segoe UI',sans-serif" text-anchor="middle" fill="#2b2418">` +
-        `<text x="540" y="1440" font-size="132" font-weight="900">Loek-it-up</text>` +
-        `<text x="540" y="1520" font-size="50" font-weight="600" fill="#5a4a2a">welke kleur ben jij?</text></g>`;
+      text = `<g opacity="${a.toFixed(3)}" font-family="'Segoe UI Black','Arial Black','Segoe UI',sans-serif" text-anchor="middle" fill="#2b2418">` +
+        `<text x="540" y="1520" font-size="132" font-weight="900">Loek-it-up</text>` +
+        `<text x="540" y="1600" font-size="50" font-weight="600" fill="#5a4a2a">welke kleur ben jij?</text></g>`;
     }
   }
 
-  const world = `<g transform="translate(${ax},${ay}) scale(${scale}) translate(${-EYE.x},${-EYE.y})">${body}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
-    `${defs.replace('</defs>', grad + '</defs>')}<rect width="${W}" height="${H}" fill="${background}"/>${world}${text}</svg>\n`;
+  const { clips, body } = loek(c, opts);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<defs>${clips}</defs>` +
+    `<rect width="${W}" height="${H}" fill="${c.page}"/>` +
+    `<g transform="translate(${W / 2},${H / 2}) scale(${scale}) translate(${-cx},${-cy})">${body}</g>${text}</svg>\n`;
+  return svg;
 }
 
 const N = Math.round(DUR * FPS);
-for (let i = 0; i < N; i++) fs.writeFileSync(path.join(OUT, `f${String(i).padStart(4, '0')}.svg`), frame(i / FPS));
+// render.sh mengt subframe 2n-1 met 2n. Valt daartussen een cut, dan gebruiken we 2x hetzelfde beeld
+// zodat er geen spookbeeld van twee hoofden ontstaat.
+const segOf = t => (t < BEAT0 ? -1 : t >= FINAL ? 99 : Math.floor((t - BEAT0) / BEAT));
+for (let i = 0; i < N; i++) {
+  let t = i / FPS;
+  if (i % 2 === 1 && segOf(t) !== segOf((i + 1) / FPS)) t = (i + 1) / FPS;
+  fs.writeFileSync(path.join(OUT, `f${String(i).padStart(4, '0')}.svg`), frame(t));
+}
 console.log(`${N} frames -> ${OUT}`);

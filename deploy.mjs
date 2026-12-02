@@ -19,13 +19,15 @@ import { join } from 'node:path';
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry');
 const ALL = args.has('--all');
+// --only=api/,app.js  → alleen bestanden die met een van deze paden beginnen
+const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const STATE_FILE = '.deploy-state.json';
 
 // Bestanden/mappen die NIET naar de server gaan
 const EXCLUDE = [
     /^\.git/, /^\.claude\//, /^\.deploy/, /^\.vscode\//, /^node_modules\//,
     /^flutter\//, /^supabase\//, /^supabase-.*\.sql$/, /^tools\//,
-    /^extension\//, /^fix_.*\.(js|py)$/, /^inject_helper\.js$/,
+    /^extension\//, /^examples\//, /^fix_.*\.(js|py)$/, /^inject_helper\.js$/,
     /^deploy\.mjs$/, /^package(-lock)?\.json$/, /(^|\/)README\.md$/i,
     /^api\/config\.sample\.php$/, /^api\/supabase-export\.json$/, /^CLAUDE\.md$/,
 ];
@@ -51,7 +53,10 @@ function listFiles() {
     const files = out.split('\0').filter(Boolean).filter(f => existsSync(f));
     // config.php staat in .gitignore maar moet wél mee
     if (existsSync('api/config.php')) files.push('api/config.php');
-    return [...new Set(files)].filter(f => !EXCLUDE.some(rx => rx.test(f))).sort();
+    return [...new Set(files)]
+        .filter(f => !EXCLUDE.some(rx => rx.test(f)))
+        .filter(f => ONLY.length === 0 || ONLY.some(p => f === p || f.startsWith(p)))
+        .sort();
 }
 
 const hashFile = f => createHash('sha1').update(readFileSync(f)).digest('hex');
