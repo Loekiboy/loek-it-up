@@ -66,8 +66,8 @@ self.addEventListener('fetch', event => {
   const isFontAwesome = FA_WEBFONT_PATTERN.test(url.href);
   const isNavigationRequest = event.request.mode === 'navigate';
 
-  // Skip non-GET requests and Supabase API calls
-  if (event.request.method !== 'GET' || url.hostname.includes('supabase.co')) {
+  // Skip non-GET requests and API calls
+  if (event.request.method !== 'GET' || url.pathname.includes('/api/')) {
     return;
   }
 

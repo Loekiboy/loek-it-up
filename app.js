@@ -228,7 +228,7 @@ const TRANSLATIONS = {
         mode_cram_title: 'Noodstop',
         mode_cram_desc: 'Top 10 moeilijkste woorden, supersnel stampen',
         mode_exam_title: 'Toets',
-        mode_exam_desc: 'Geen directe feedback, fouten duidelijk op het einde',
+        mode_exam_desc: 'Geen directe feedback, fouten zie je aan het eind',
         mode_connect_title: 'Koppelrace',
         mode_connect_desc: 'Verbind vertaling en betekenis tegen de klok',
         resume_text: 'Je hebt een sessie openstaan.',
@@ -330,7 +330,7 @@ const TRANSLATIONS = {
         alert_save_title: 'Voer een titel in voor je woordenlijst',
         alert_save_langs: 'Kies beide talen voor je woordenlijst',
         alert_save_words: 'Voeg minimaal één woord toe',
-        alert_save_cloud_fail: 'Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Controleer je RLS policies.',
+        alert_save_cloud_fail: 'Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Probeer het later opnieuw.',
         alert_import_no_pairs: 'Geen woordparen gevonden. Controleer of je de juiste tekst hebt geplakt.',
         alert_delete_none: 'Geen woordenlijst geselecteerd om te verwijderen.',
         confirm_delete: 'Weet je zeker dat je deze woordenlijst wilt verwijderen?',
@@ -345,7 +345,7 @@ const TRANSLATIONS = {
         alert_no_words: 'Geen woorden gevonden met je huidige selectie/filters.',
         alert_min_learn_stages: 'Kies minimaal 1 onderdeel voor Leren-modus.',
         merge_count_btn: '{count} lijst{s} samenvoegen',
-        online_load_fail: 'Online lijsten laden is mislukt. Controleer je Supabase RLS policies.',
+        online_load_fail: 'Online lijsten laden is mislukt. Probeer het later opnieuw.',
         // Bulk import status/errors
         bulk_enter_json: 'Voer JSON in om te importeren.',
         bulk_invalid_json: 'Ongeldige JSON: {msg}',
@@ -412,7 +412,7 @@ const TRANSLATIONS = {
         exam_type_label: 'Toets',
         exam_input_placeholder: 'Type je antwoord...',
         exam_next_btn: 'Volgende',
-        exam_hint_text: 'Feedback krijg je pas op het einde.',
+        exam_hint_text: 'Feedback krijg je pas aan het eind.',
         exam_perfect: 'Perfect: geen fouten gemaakt in de toets.',
         exam_errors_heading: 'Jouw fouten ({count})',
         exam_answer_row: 'Jij: {user} • Juist: {correct}',
@@ -683,7 +683,7 @@ const TRANSLATIONS = {
         alert_save_title: 'Please enter a title for your word list',
         alert_save_langs: 'Please choose both languages for your word list',
         alert_save_words: 'Add at least one word',
-        alert_save_cloud_fail: 'Failed to save online. Your list was saved locally. Check your RLS policies.',
+        alert_save_cloud_fail: 'Failed to save online. Your list was saved locally. Please try again later.',
         alert_import_no_pairs: 'No word pairs found. Check if you pasted the correct text.',
         alert_delete_none: 'No word list selected to delete.',
         confirm_delete: 'Are you sure you want to delete this word list?',
@@ -698,7 +698,7 @@ const TRANSLATIONS = {
         alert_no_words: 'No words found with your current selection/filters.',
         alert_min_learn_stages: 'Choose at least 1 stage for Learn mode.',
         merge_count_btn: 'Merge {count} list{s}',
-        online_load_fail: 'Failed to load online lists. Check your Supabase RLS policies.',
+        online_load_fail: 'Failed to load online lists. Please try again later.',
         // Bulk import status/errors
         bulk_enter_json: 'Enter JSON to import.',
         bulk_invalid_json: 'Invalid JSON: {msg}',
@@ -1025,8 +1025,32 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// Supabase auth
-let supabaseClient = null;
+// ===== Cloud API (eigen PHP-backend in /api, vervangt Supabase) =====
+const CLOUD_API_URL = new URL('api/', document.baseURI).href;
+
+async function cloudApi(action, { body, query } = {}) {
+    const url = new URL(CLOUD_API_URL);
+    url.searchParams.set('action', action);
+    if (query) Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
+    const opts = { credentials: 'same-origin', headers: {} };
+    if (body !== undefined) {
+        opts.method = 'POST';
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+    }
+    const resp = await fetch(url.href, opts);
+    let data = null;
+    try { data = await resp.json(); } catch (e) { /* geen JSON */ }
+    if (!resp.ok) {
+        const err = new Error((data && data.error) || `Serverfout (${resp.status})`);
+        err.status = resp.status;
+        throw err;
+    }
+    return data || {};
+}
+
+// Cloud auth
+let cloudClient = null; // truthy zodra cloud actief is
 let authUser = null;
 let authMode = 'login';
 let publicSearchTimer = null;
@@ -1309,7 +1333,7 @@ function calculateListProgress(list) {
 }
 
 function syncProgressToRemote(listId) {
-    if (!supabaseClient || !authUser || !isCloudEnabled()) return;
+    if (!cloudClient || !authUser || !isCloudEnabled()) return;
     saveListToRemote(listId).catch(err => {
         console.error('Progress sync failed:', err);
     });
@@ -2348,7 +2372,7 @@ async function executeBulkImport() {
         wordLists.push(newList);
         importedIds.push(newList.id);
 
-        if (authUser && supabaseClient) {
+        if (authUser && cloudClient) {
             try {
                 statusText.textContent = t('bulk_progress_saving', {num: i + 1, total, title: l.title});
                 await saveListToRemote(newList.id);
@@ -2360,7 +2384,7 @@ async function executeBulkImport() {
     }
 
     progressFill.style.width = '100%';
-    const cloudMsg = (authUser && supabaseClient && cloudFailed === 0)
+    const cloudMsg = (authUser && cloudClient && cloudFailed === 0)
         ? t('bulk_cloud_saved')
         : (cloudFailed > 0 ? t('bulk_cloud_error', {count: cloudFailed, s: cloudFailed !== 1 ? 's' : ''}) : '');
     statusText.textContent = t('bulk_done', {count: total, s: total !== 1 ? 's' : '', extra: cloudMsg});
@@ -2403,7 +2427,7 @@ async function undoLastBulkImport() {
 
     for (const id of ids) {
         wordLists = wordLists.filter(l => l.id !== id);
-        if (authUser && supabaseClient) {
+        if (authUser && cloudClient) {
             try {
                 await deleteListFromRemote(id);
             } catch (err) {
@@ -2506,14 +2530,14 @@ async function saveList() {
         wordLists.push(newList);
     }
 
-    if (authUser && supabaseClient) {
+    if (authUser && cloudClient) {
         try {
             await saveListToRemote(editingListId || wordLists[wordLists.length - 1].id);
             await loadRemoteLists();
         } catch (err) {
             console.error('Online opslaan mislukt, lokaal opgeslagen.', err);
             saveData();
-            alert('Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Controleer je RLS policies.');
+            alert('Online opslaan mislukt. Je lijst is wel lokaal opgeslagen. Probeer het later opnieuw.');
         }
     } else {
         saveData();
@@ -2584,7 +2608,7 @@ async function deleteCurrentList() {
         return;
     }
 
-    if (authUser && supabaseClient) {
+    if (authUser && cloudClient) {
         await deleteListFromRemote(id);
         await loadRemoteLists();
     } else {
@@ -2735,7 +2759,7 @@ async function exportCurrentList() {
     }
 }
 
-// Bouw een korte share-URL via Supabase 'shares' tabel, met fallback naar query-params
+// Bouw een korte share-URL via de eigen server (api/?action=share_create), met fallback naar query-params
 async function buildShareUrlForList(list) {
     const baseUrl = `${window.location.origin}${window.location.pathname}`;
     const shareData = {
@@ -2745,21 +2769,12 @@ async function buildShareUrlForList(list) {
         words: (list.words || []).map(w => ({ term: w.term, definition: w.definition }))
     };
 
-    // Probeer via Supabase korte link te maken
-    if (supabaseClient) {
-        try {
-            const { data, error } = await supabaseClient
-                .from('shares')
-                .insert([{ data: shareData }])
-                .select('id')
-                .single();
-            if (!error && data) {
-                return `${baseUrl}?share=${data.id}`;
-            }
-            console.warn('Share insert mislukt, fallback naar query-params:', error);
-        } catch (e) {
-            console.warn('Share via Supabase mislukt, fallback:', e);
-        }
+    // Probeer via de server een korte link te maken (werkt ook zonder cloud-account)
+    try {
+        const { id } = await cloudApi('share_create', { body: { data: shareData } });
+        if (id) return `${baseUrl}?share=${id}`;
+    } catch (e) {
+        console.warn('Korte deellink mislukt, fallback naar query-params:', e);
     }
 
     // Fallback: oude methode via query-params
@@ -2773,7 +2788,7 @@ async function buildShareUrlForList(list) {
     });
     const fullUrl = `${baseUrl}?${params.toString()}`;
     if (fullUrl.length > 2000) {
-        alert('Waarschuwing: deze deellink is erg lang en werkt mogelijk niet in alle browsers. Gebruik bij voorkeur een kleiner woordenlijst.');
+        alert('Waarschuwing: deze deellink is erg lang en werkt mogelijk niet in alle browsers. Gebruik bij voorkeur een kleinere woordenlijst.');
     }
     return fullUrl;
 }
@@ -2812,52 +2827,30 @@ async function copyQrShareLink() {
     alert('Deellink gekopieerd!');
 }
 
-// ===== Supabase Auth & Sync =====
-function initSupabase() {
-    if (!isCloudEnabled()) return;
-    if (!window.supabase) return;
-
-    const SUPABASE_URL = 'https://sngiduythwiuthrtzmch.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNuZ2lkdXl0aHdpdXRocnR6bWNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwNDY5MzUsImV4cCI6MjA4NTYyMjkzNX0.xNecbmT6VRPPhBVnW5WQv-QdJp4o2MDZq4tV-jsJXLI';
-
-    // Basic sanity-checks to avoid accidental DNS errors with placeholder values
-    if (SUPABASE_URL.includes('YOUR_PROJECT') || SUPABASE_ANON_KEY.includes('YOUR_ANON_KEY')) {
-        console.error('Supabase niet geconfigureerd — voeg SUPABASE_URL en SUPABASE_ANON_KEY toe in app.js');
-        document.getElementById('auth-login-btn')?.classList.add('hidden');
-        document.getElementById('auth-signup-btn')?.classList.add('hidden');
-        return;
-    }
-
-    // Create or reuse the client to avoid multiple GoTrue instances
-    if (window.__loek_supabase_client) {
-        supabaseClient = window.__loek_supabase_client;
-        console.info('Reusing existing Supabase client instance.');
+// ===== Cloud Auth & Sync =====
+function setAuthUser(user) {
+    authUser = user || null;
+    updateAuthUI();
+    if (authUser) {
+        loadRemoteLists();
     } else {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        window.__loek_supabase_client = supabaseClient;
-        // Expose config for debug helpers
-        window.__LOEK_SUPABASE_CONFIG = { url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY };
-        console.info('Supabase client initialized. Ensure you have created RLS policies (see README/SQL) to protect user data.');
+        wordLists = JSON.parse(localStorage.getItem('wordLists')) || [];
+        renderWordLists();
     }
+}
 
-    supabaseClient.auth.getSession().then(({ data }) => {
-        authUser = data.session?.user || null;
-        updateAuthUI();
-        if (authUser) {
-            loadRemoteLists();
-        }
-    });
+function initCloud() {
+    if (!isCloudEnabled()) return;
+    if (cloudClient) return;
+    cloudClient = { ready: true };
 
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-        authUser = session?.user || null;
-        updateAuthUI();
-        if (authUser) {
-            loadRemoteLists();
-        } else {
-            wordLists = JSON.parse(localStorage.getItem('wordLists')) || [];
-            renderWordLists();
-        }
-    });
+    cloudApi('session')
+        .then(({ user }) => {
+            authUser = user || null;
+            updateAuthUI();
+            if (authUser) loadRemoteLists();
+        })
+        .catch(err => console.warn('Cloud sessie ophalen mislukt:', err));
 }
 
 function updateAuthUI() {
@@ -3277,7 +3270,7 @@ function applyCloudState() {
 
     if (!enabled) {
         // Reset cloud state
-        supabaseClient = null;
+        cloudClient = null;
         authUser = null;
         closeAuthMenu();
         updateAuthUI();
@@ -3287,13 +3280,13 @@ function applyCloudState() {
         if (publicInput) publicInput.value = '';
         if (publicResults) publicResults.innerHTML = '';
     } else {
-        initSupabase();
+        initCloud();
     }
 }
 
 async function submitAuth() {
     if (!isCloudEnabled()) return;
-    if (!supabaseClient) return;
+    if (!cloudClient) return;
     const email = document.getElementById('auth-email').value.trim();
     const password = document.getElementById('auth-password').value.trim();
     const errorEl = document.getElementById('auth-error');
@@ -3312,17 +3305,14 @@ async function submitAuth() {
 
     try {
         let result;
-        if (authMode === 'signup') {
-            result = await supabaseClient.auth.signUp({ email, password });
-        } else {
-            result = await supabaseClient.auth.signInWithPassword({ email, password });
-        }
-
-        if (result.error) {
-            errorEl.textContent = result.error.message;
+        try {
+            result = await cloudApi(authMode === 'signup' ? 'signup' : 'login', { body: { email, password } });
+        } catch (apiErr) {
+            errorEl.textContent = apiErr.message;
             errorEl.classList.remove('hidden');
             return;
         }
+        setAuthUser(result.user);
 
         showToast(authMode === 'signup' ? 'Account aangemaakt!' : 'Ingelogd!', 'success');
         closeAuthModal();
@@ -3340,21 +3330,24 @@ async function submitAuth() {
 
 async function logout() {
     if (!isCloudEnabled()) return;
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut();
+    if (!cloudClient) return;
+    try {
+        await cloudApi('logout', { body: {} });
+    } catch (e) {
+        console.warn('Uitloggen op server mislukt:', e);
+    }
+    setAuthUser(null);
 }
 
 async function loadRemoteLists() {
-    if (!supabaseClient || !authUser) return;
-    const { data, error } = await supabaseClient
-        .from('word_lists')
-        .select('*')
-        .eq('user_id', authUser.id)
-        .order('created_at', { ascending: false });
-
-    if (error) {
+    if (!cloudClient || !authUser) return;
+    let data;
+    try {
+        data = (await cloudApi('lists')).lists;
+    } catch (error) {
         console.error('Load lists failed', error);
-        alert('Online lijsten laden is mislukt. Controleer je Supabase RLS policies.');
+        if (error.status === 401) { setAuthUser(null); return; }
+        alert(t('online_load_fail'));
         return;
     }
 
@@ -3384,16 +3377,13 @@ function isValidUUID(str) {
 }
 
 async function saveListToRemote(listId) {
-    if (!supabaseClient || !authUser) return;
+    if (!cloudClient || !authUser) return;
     const list = wordLists.find(l => l.id === listId);
     if (!list) return;
 
     const searchText = list.words.map(w => `${w.term} ${w.definition}`).join(' ').slice(0, 2000);
-
-    // Build payload and omit id if it's not a valid UUID so Postgres can generate one
     const progress = calculateListProgress(list);
     const payload = {
-        user_id: authUser.id,
         title: list.title,
         lang_from: list.langFrom,
         lang_to: list.langTo,
@@ -3402,129 +3392,33 @@ async function saveListToRemote(listId) {
         words: list.words,
         is_public: !!list.isPublic,
         search_text: searchText,
-        updated_at: new Date().toISOString(),
         status: progress.status,
         progress_pct: progress.progressPct,
         total_correct: progress.totalCorrect,
         total_wrong: progress.totalWrong,
         last_studied: list.lastStudied ? new Date(list.lastStudied).toISOString() : null
     };
+    // Geen geldige UUID? Dan maakt de server een nieuwe id aan.
     if (isValidUUID(list.id)) payload.id = list.id;
 
     try {
-        // Log session/token presence to help debug auth related 400s
-        try {
-            const sess = await supabaseClient.auth.getSession();
-            console.debug('Supabase session present:', !!sess?.data?.session);
-        } catch (e) {
-            console.debug('Could not read session prior to save:', e?.message || e);
-        }
-
-        // Request returning rows so we can capture generated UUIDs
-        const resp = await supabaseClient
-            .from('word_lists')
-            .upsert(payload, { onConflict: 'id' })
-            .select('*');
-
-        if (resp.error) {
-            // Log detailed response for debugging
-            console.error('Save list failed (detailed):', {
-                status: resp.status || 'unknown',
-                error: resp.error,
-                data: resp.data
-            });
-
-            // Attempt a manual REST call to capture full response body for debugging
-            try {
-                await debugRestSave(list);
-            } catch (e) {
-                console.error('Manual REST debug save also failed:', e);
-            }
-
-            throw resp.error;
-        }
-
-        // If DB generated an id (when we omitted id), update local list id with returned value
-        if (resp.data && resp.data[0] && resp.data[0].id && !isValidUUID(list.id)) {
-            list.id = resp.data[0].id;
+        const { list: saved } = await cloudApi('list_save', { body: payload });
+        if (saved && saved.id && saved.id !== list.id) {
+            list.id = saved.id;
             saveData();
             renderWordLists();
         }
-
-        return resp.data;
+        return saved ? [saved] : [];
     } catch (err) {
-        console.error('Save list exception:', err);
+        console.error('Save list failed:', err);
+        if (err.status === 401) setAuthUser(null);
         throw err;
     }
 }
 
 async function deleteListFromRemote(listId) {
-    if (!supabaseClient || !authUser) return;
-    await supabaseClient
-        .from('word_lists')
-        .delete()
-        .eq('id', listId)
-        .eq('user_id', authUser.id);
-}
-
-// Debug helper: perform manual REST request to Supabase to capture full response body
-async function debugRestSave(list) {
-    const cfg = window.__LOEK_SUPABASE_CONFIG;
-    if (!cfg || !cfg.url) {
-        console.warn('Supabase config not exposed on window; cannot run debug REST save.');
-        return;
-    }
-
-    // Try to get a user access token
-    let token = null;
-    try {
-        const sess = await supabaseClient.auth.getSession();
-        token = sess?.data?.session?.access_token || null;
-    } catch (e) {
-        console.debug('Could not read access token for debug saving:', e?.message || e);
-    }
-
-    // Build REST payload, omit id if it's not a valid UUID
-    const restPayload = [{
-        user_id: list.userId || list.user_id || (authUser && authUser.id),
-        title: list.title,
-        lang_from: list.langFrom,
-        lang_to: list.langTo,
-        subject: list.subject,
-        icon: list.icon,
-        words: list.words,
-        is_public: !!list.isPublic,
-        search_text: (list.words || []).map(w => `${w.term} ${w.definition}`).join(' ').slice(0,2000),
-        updated_at: new Date().toISOString()
-    }];
-    if (isValidUUID(list.id)) restPayload[0].id = list.id;
-
-    const url = `${cfg.url.replace(/\/$/, '')}/rest/v1/word_lists?on_conflict=id`;
-    const headers = {
-        'Content-Type': 'application/json',
-        apikey: cfg.anonKey
-    };
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    console.debug('Debug REST save request url:', url);
-    console.debug('Debug REST save request headers:', Object.keys(headers));
-    console.debug('Debug REST save payload sample:', restPayload[0]);
-
-    const resp = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(restPayload)
-    });
-
-    const text = await resp.text();
-    console.error('Debug REST save response status:', resp.status, resp.statusText);
-    console.error('Debug REST save response body:', text);
-    if (!resp.ok) throw new Error(`Debug REST save failed: ${resp.status}`);
-    try {
-        return JSON.parse(text);
-    } catch (e) {
-        return text;
-    }
+    if (!cloudClient || !authUser) return;
+    await cloudApi('list_delete', { body: { id: listId } });
 }
 
 function debouncedPublicSearch() {
@@ -3580,22 +3474,15 @@ const subsiteRegistry = [
     },
     {
         title: 'English Learning Hub',
-        description: 'Engels leren: grammatica en woordenschat',
+        description: 'Engelse oefeningen',
         url: 'en/',
         icon: 'fa-flag-usa',
-        tags: ['engels', 'english', 'grammar', 'vocabulary', 'hub']
-    },
-    {
-        title: 'English Grammar Practice',
-        description: 'Oefen Engelse werkwoordstijden (tenses)',
-        url: 'english_verbs/',
-        icon: 'fa-flag-usa',
-        tags: ['engels', 'english', 'grammar', 'verbs', 'tenses', 'werkwoorden', 'present simple', 'past simple', 'present perfect', 'continuous']
+        tags: ['engels', 'english', 'vocabulary', 'hub']
     },
     {
         title: 'Engels Woorden Leren',
-        description: 'Leer Engelse woorden met flashcards en spelling',
-        url: 'english_words/',
+        description: 'Engelse woorden op B2+ niveau: betekenis en spelling',
+        url: 'en/words/',
         icon: 'fa-flag-usa',
         tags: ['engels', 'english', 'woorden', 'words', 'vocabulary', 'woordenschat', 'flashcards', 'spelling']
     },
@@ -3734,17 +3621,11 @@ async function performSearch() {
     }
 
     // Search cloud lists if enabled
-    if (isCloudEnabled() && supabaseClient) {
+    if (isCloudEnabled() && cloudClient) {
         try {
-            const { data, error } = await supabaseClient
-                .from('word_lists')
-                .select('id,title,lang_from,lang_to,subject,icon,words,user_id')
-                .eq('is_public', true)
-                .or(`title.ilike.%${query.replace(/[%_\\]/g, '')}%,search_text.ilike.%${query.replace(/[%_\\]/g, '')}%`)
-                .order('updated_at', { ascending: false })
-                .limit(20);
+            const { lists: data } = await cloudApi('public_search', { query: { q: query } });
 
-            if (!error && data && data.length > 0) {
+            if (data && data.length > 0) {
                 html += data.map(list => `
                     <div class="public-list-card">
                         <div class="public-list-info">
@@ -3790,14 +3671,15 @@ function closeMobileSearch() { showHome(); }
 
 async function importPublicList(listId) {
     if (!isCloudEnabled()) return;
-    if (!supabaseClient) return;
-    const { data, error } = await supabaseClient
-        .from('word_lists')
-        .select('*')
-        .eq('id', listId)
-        .single();
-
-    if (error || !data) return;
+    if (!cloudClient) return;
+    let data;
+    try {
+        data = (await cloudApi('public_list', { query: { id: listId } })).list;
+    } catch (e) {
+        console.error('Openbare lijst ophalen mislukt:', e);
+        return;
+    }
+    if (!data) return;
 
     // Check if list already exists locally (by title and words to catch duplicates)
     const existingList = wordLists.find(list =>
@@ -6177,7 +6059,7 @@ function showComplete() {
     showView('complete-view');
     clearActiveSession();
 
-    // Force immediate progress sync to Supabase on study completion
+    // Force immediate progress sync to server on study completion
     if (currentListId) {
         if (_progressSyncTimer) { clearTimeout(_progressSyncTimer); _progressSyncTimer = null; }
         syncProgressToRemote(currentListId);
@@ -6373,42 +6255,19 @@ document.addEventListener('DOMContentLoaded', () => {
 function applyImportFromUrl() {
     const params = new URLSearchParams(window.location.search);
 
-    // Nieuwe methode: korte share-link via Supabase
+    // Nieuwe methode: korte share-link via eigen server
     const shareId = params.get('share');
     if (shareId) {
-        // Zorg ervoor dat Supabase beschikbaar is voor share links,
-        // zelfs als cloud niet is ingeschakeld door de gebruiker
-        let client = supabaseClient;
-        if (!client && window.supabase) {
-            try {
-                const SUPABASE_URL = 'https://sngiduythwiuthrtzmch.supabase.co';
-                const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNuZ2lkdXl0aHdpdXRocnR6bWNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwNDY5MzUsImV4cCI6MjA4NTYyMjkzNX0.xNecbmT6VRPPhBVnW5WQv-QdJp4o2MDZq4tV-jsJXLI';
-                if (window.__loek_supabase_client) {
-                    client = window.__loek_supabase_client;
-                } else {
-                    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-                    window.__loek_supabase_client = client;
-                }
-            } catch (e) {
-                console.warn('Supabase init voor share link mislukt:', e);
-            }
-        }
-        if (!client) {
-            showToast('Kan deellink niet laden. Probeer de pagina opnieuw te laden.', 'error');
-            return;
-        }
-        client
-            .from('shares')
-            .select('data')
-            .eq('id', shareId)
-            .single()
+        // Deellinks werken altijd, ook als cloud uit staat
+        cloudApi('share_get', { query: { id: shareId } })
+            .catch(error => ({ error }))
             .then(({ data, error }) => {
                 if (error || !data) {
                     console.error('Share ophalen mislukt:', error);
                     alert('Deze deellink is ongeldig of verlopen.');
                     return;
                 }
-                const s = data.data;
+                const s = data;
                 showCreateList();
                 if (s.title) document.getElementById('list-title').value = s.title;
                 setSelectValue('lang-from', s.langFrom);
@@ -7001,7 +6860,7 @@ function recordAnswer(wordId, isCorrect) {
 
     saveData();
 
-    // Debounced sync to Supabase (every 3s during practice)
+    // Debounced sync to server (every 3s during practice)
     if (currentListId) debouncedSyncProgress(currentListId);
 }
 
@@ -7353,25 +7212,6 @@ async function submitFeedback() {
         return;
     }
 
-    // Check of Supabase beschikbaar is
-    if (!supabaseClient) {
-        // Probeer Supabase te initialiseren als dat nog niet is gebeurd
-        if (window.supabase) {
-            const SUPABASE_URL = 'https://sngiduythwiuthrtzmch.supabase.co';
-            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNuZ2lkdXl0aHdpdXRocnR6bWNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwNDY5MzUsImV4cCI6MjA4NTYyMjkzNX0.xNecbmT6VRPPhBVnW5WQv-QdJp4o2MDZq4tV-jsJXLI';
-            if (!window.__loek_supabase_client) {
-                window.__loek_supabase_client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            }
-            supabaseClient = window.__loek_supabase_client;
-        }
-    }
-
-    if (!supabaseClient) {
-        errorEl.textContent = t('feedback_no_client');
-        errorEl.classList.remove('hidden');
-        return;
-    }
-
     // Disable submit button
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${t('feedback_submitting_btn')}`;
@@ -7381,14 +7221,15 @@ async function submitFeedback() {
             type,
             subject: subject.slice(0, 150),
             description: description.slice(0, 2000),
-            email: email || null,
-            user_id: authUser?.id || null,
-            user_agent: navigator.userAgent.slice(0, 500)
+            email: email || null
         };
 
-        const { error } = await supabaseClient
-            .from('feedback')
-            .insert([payload]);
+        let error = null;
+        try {
+            await cloudApi('feedback', { body: payload });
+        } catch (e) {
+            error = e;
+        }
 
         if (error) {
             console.error('Feedback submit error:', error);

@@ -1,0 +1,12 @@
+# Geheimen / lokale deploy-instellingen
+api/config.php
+api/supabase-export.json
+.deploy.env
+.deploy-state.json
+node_modules/
+
+# Tussenframes van de Loek-video (worden door render.sh opnieuw gemaakt)
+images/loek-expressies/video/frames/
+
+# Gerenderde promo-video's en tussenbestanden
+tools/promo/out/

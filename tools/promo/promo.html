@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Loek it Up – reclame</title>
+<link rel="stylesheet" href="../../fonts/fontawesome/css/all.min.css">
+<style>
+/* ===== site-tokens (uit styles.css) ===== */
+:root{
+  --primary-yellow:#FFD93D; --primary-yellow-dark:#F5C800; --primary-yellow-light:#FFF3B8;
+  --bg-cream:#FFFEF7; --bg-light:#FFF9E6; --white:#fff;
+  --text-dark:#2D2A26; --text-medium:#5C5650; --text-light:#8C8680;
+  --success:#4CAF50; --success-light:#E8F5E9; --error:#E53935; --error-light:#FFEBEE;
+  --shadow-sm:0 2px 4px rgba(0,0,0,.08); --shadow-md:0 4px 12px rgba(0,0,0,.1); --shadow-lg:0 8px 24px rgba(0,0,0,.12);
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px;
+  --red:#ef3b3b; --turq:#22c7d6;
+}
+/* ===== formaat ===== */
+body.V{--W:1080px;--H:1920px;--pad:84px;--h0:460px;--h1:220px;--h2:150px;--h3:128px;--sub:46px;--z:2.2}
+body.H{--W:1920px;--H:1080px;--pad:140px;--h0:330px;--h1:165px;--h2:124px;--h3:108px;--sub:40px;--z:1.6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;background:#000}
+body{width:var(--W);height:var(--H);font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;color:var(--text-dark);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:var(--W);height:var(--H);overflow:hidden;background:var(--bg-cream)}
+.scene{position:absolute;inset:0;overflow:hidden;transform-origin:50% 45%}
+.off{display:none!important}
+.a{will-change:transform,opacity;opacity:0}
+.abs{position:absolute}
+.hx{font-weight:900;letter-spacing:-.045em;line-height:.9}
+.md{font-weight:600;letter-spacing:-.01em}
+.line{display:block;overflow:hidden;padding:0 .05em .24em;margin-bottom:-.17em}  /* ruimte voor g/j/p/y-staarten */
+.line>span{display:inline-block;will-change:transform}
+img.full{width:100%;height:auto;display:block}
+
+/* split-layout: tekst + UI */
+.split{display:grid}
+.V .split{grid-template-rows:auto 1fr;padding:150px var(--pad) 100px;row-gap:64px;align-content:start}
+.H .split{grid-template-columns:760px 1fr;padding:0 var(--pad);column-gap:90px;align-items:center}
+.H .split.rev{grid-template-columns:1fr 700px}
+.ui{zoom:var(--z);position:relative}
+.sub{font-size:var(--sub);color:var(--text-medium);font-weight:600;margin-top:28px;line-height:1.2}
+
+/* mascottes: per formaat geplaatst via vars */
+.mascot{position:absolute}
+.V .mascot{left:var(--vx);top:var(--vy);width:var(--vw)}
+.H .mascot{left:var(--hx);top:var(--hy);width:var(--hw)}
+
+/* ===== site-componenten ===== */
+.win{background:var(--bg-cream);border-radius:var(--radius-xl);box-shadow:0 30px 60px rgba(45,42,38,.16),0 4px 12px rgba(0,0,0,.06);overflow:hidden;position:relative}
+.hdr{height:58px;background:var(--white);box-shadow:var(--shadow-sm);display:flex;align-items:center;padding:0 18px;gap:10px;position:relative;z-index:2}
+.hdr .logo{display:flex;align-items:center;gap:9px;font-size:1.3rem;font-weight:700;color:var(--text-dark)}
+.hdr .logo img{width:30px}
+.hdr nav{display:flex;gap:4px;margin-left:auto;margin-right:auto}
+.hdr .logo,.nav-btn{white-space:nowrap}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:.45rem .8rem;border-radius:10px;font-size:.8rem;color:var(--text-medium);font-weight:500}
+.nav-btn.active{background:var(--primary-yellow);color:var(--text-dark);font-weight:600}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--bg-light);border:1px solid #eee;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin-left:auto}
+.avatar{margin-left:0}
+.body{padding:20px}
+.card{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
+.label{font-size:.8rem;font-weight:600;color:var(--text-medium);margin-bottom:6px}
+.input{border:2px solid #eee8d8;border-radius:var(--radius-md);padding:.6rem .8rem;font-size:.95rem;background:var(--white);min-height:42px}
+.input.focus{border-color:var(--primary-yellow);box-shadow:0 0 0 3px var(--primary-glow,rgba(255,217,61,.3))}
+.btn-primary{background:var(--primary-yellow);color:var(--text-dark);border-radius:var(--radius-md);padding:.65rem 1.2rem;font-weight:600;font-size:.9rem;display:inline-flex;gap:8px;align-items:center;box-shadow:var(--shadow-sm)}
+.btn-secondary{background:var(--bg-light);color:var(--text-dark);border-radius:var(--radius-md);padding:.65rem 1.2rem;font-weight:600;font-size:.9rem;display:inline-flex;gap:8px;align-items:center}
+.prow{display:flex;font-size:.82rem;padding:5px 0;opacity:0}
+.prow b{width:52%;font-weight:600}.prow i{font-style:normal;color:var(--text-medium)}
+.chipf{display:inline-flex;align-items:center;gap:6px;padding:.35rem .75rem;border-radius:999px;background:var(--white);box-shadow:var(--shadow-sm);font-size:.78rem;font-weight:500}
+.chipf.on{background:var(--primary-yellow-light)}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lcard{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:12px;display:flex;align-items:center;gap:12px}
+.lcard .ib{width:58px;height:40px;border-radius:10px;background:var(--primary-yellow-light);color:var(--primary-yellow-dark);display:flex;align-items:center;justify-content:center;font-size:1rem;flex:none}
+.lcard h5{font-size:.88rem;font-weight:600}.lcard small{font-size:.72rem;color:var(--text-light)}
+.lcard.new{box-shadow:0 0 0 3px var(--primary-yellow),var(--shadow-md)}
+.mgrid{display:grid;gap:12px}
+.V .mgrid{grid-template-columns:1fr 1fr}
+.H .mgrid{grid-template-columns:1fr 1fr}
+.mode-card{background:var(--white);padding:1.2rem .9rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);text-align:center;border:2px solid transparent}
+.mode-card.sel{border-color:var(--primary-yellow);box-shadow:var(--shadow-md)}
+.mode-icon{width:60px;height:60px;margin:0 auto .8rem;background:var(--primary-yellow-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--primary-yellow-dark)}
+.mode-card h4{font-size:1.05rem;margin-bottom:.35rem}
+.mode-card p{color:var(--text-light);font-size:.78rem;line-height:1.35}
+.sbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.xbtn{width:34px;height:34px;border-radius:10px;background:var(--white);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;color:var(--text-medium);font-size:.9rem}
+.pbar{flex:1;height:8px;border-radius:99px;background:#eee8d8;overflow:hidden}
+.pbar>div{height:100%;background:var(--primary-yellow);border-radius:99px}
+.cnt{font-size:.85rem;color:var(--text-medium);font-weight:500;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--primary-yellow-light);color:#8a6d00;font-size:.75rem;font-weight:600;padding:.3rem .7rem;border-radius:8px}
+.qword{font-size:1.9rem;font-weight:500;margin:18px 0 20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.qword i{font-size:1rem;color:var(--text-light)}
+.tin{border:2px solid var(--primary-yellow);border-radius:var(--radius-md);height:52px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;background:var(--white);position:relative;box-shadow:0 0 0 4px rgba(255,217,61,.25)}
+.tin.ok{border-color:var(--success);background:var(--success-light);box-shadow:0 0 0 4px rgba(76,175,80,.2)}
+.chars{display:flex;justify-content:center;gap:8px;margin:12px 0 16px}
+.chars span{width:32px;height:30px;border-radius:8px;background:var(--white);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:600}
+.fb{border-radius:var(--radius-md);padding:.7rem;text-align:center;font-weight:600;font-size:.9rem;background:var(--success-light);color:#2e7d32}
+.ncard{background:#fff;border-radius:var(--radius-lg);box-shadow:0 6px 18px rgba(80,10,10,.18);display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:10px}
+.ncard .rk{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex:none}
+.ncard b{display:block;font-size:1.05rem;font-weight:700}.ncard small{font-size:.8rem;color:var(--text-medium)}
+.ncard .fx{margin-left:auto;font-size:.72rem;color:var(--error);background:var(--error-light);padding:4px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f2ecdc;font-size:.85rem}
+.wrow .rk{width:22px;height:22px;border-radius:50%;background:var(--error-light);color:var(--error);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.wrow b{font-weight:600;flex:1}.wrow i{font-style:normal;color:var(--text-medium);flex:1}
+.wrow .st{font-size:.68rem;white-space:nowrap}.st .g{color:var(--success)}.st .f{color:var(--error);font-weight:700}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ktile{background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:1.05rem;border:2px solid transparent;padding:0 4px;line-height:1.15}
+.ktile.sel{border-color:var(--primary-yellow);background:var(--primary-yellow-light)}
+.ktile.ok{background:var(--success);color:#fff;border-color:var(--success)}
+.timer{display:inline-flex;align-items:center;gap:6px;padding:.3rem .7rem;border-radius:99px;background:var(--white);box-shadow:var(--shadow-sm);font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums}
+.welcome{text-align:center}
+.stat{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);text-align:center;padding:16px 10px}
+.stat b{display:block;font-size:2.4rem;font-weight:800;line-height:1}
+.stat small{font-size:.85rem;color:var(--text-medium);font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: hook -->
+  <section class="scene" id="s1" style="background:var(--bg-cream)">
+    <div class="abs" id="s1-wrap">
+      <div class="a" id="s1-time" style="font-family:Consolas,monospace;font-size:calc(var(--sub)*.95);color:var(--text-medium);margin:0 0 30px 10px">zondag&nbsp;&nbsp;21:47</div>
+      <div class="line hx" style="font-size:var(--h1)"><span id="s1-a">Morgen</span></div>
+      <div class="line hx" style="font-size:var(--h0);margin-left:-.04em"><span id="s1-b">SO</span></div>
+      <div class="line hx" style="font-size:var(--h1)"><span id="s1-c">Frans.</span></div>
+    </div>
+  </section>
+
+  <!-- S1b: 87 woordjes -->
+  <section class="scene" id="s1b" style="background:var(--primary-yellow)">
+    <div class="abs" id="s1b-wrap">
+      <div class="a hx" id="s1b-n" style="font-size:calc(var(--h0)*1.3);line-height:.82;transform-origin:0 70%">87</div>
+      <div class="line hx" style="font-size:calc(var(--h2)*1.1);margin-top:10px"><span id="s1b-w">woordjes.</span></div>
+      <div class="line md" style="font-size:calc(var(--sub)*1.6);margin-top:30px"><span id="s1b-z">Nog niks geleerd.</span></div>
+    </div>
+    <div class="a mascot" id="s1b-loek" style="--vx:440px;--vy:1200px;--vw:640px;--hx:1180px;--hy:240px;--hw:640px"><img class="full" src="../../images/loek-expressies/png/geel/loek-geschrokken.png"></div>
+  </section>
+
+  <!-- S2: geen paniek -->
+  <section class="scene" id="s2" style="background:var(--text-dark);display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="line hx" style="font-size:var(--h1);color:var(--bg-cream);text-align:center"><span id="s2-a">Geen</span></div>
+    <div class="line hx" style="font-size:var(--h1);color:var(--primary-yellow);text-align:center"><span id="s2-b">paniek.</span></div>
+  </section>
+
+  <!-- S3: logo (gewone Loek) -->
+  <section class="scene" id="s3" style="background:var(--bg-cream);display:flex;align-items:center;justify-content:center">
+    <div class="welcome a" id="s3-panel" style="padding:90px 110px 100px">
+      <div class="a" id="s3-logo" style="width:calc(var(--h1)*1.55);margin:0 auto 50px"><img class="full" src="../../images/logo.svg"></div>
+      <div class="a hx" id="s3-word" style="font-size:calc(var(--h2)*1.08);white-space:nowrap">Loek it <span style="color:var(--primary-yellow-dark)">Up</span></div>
+    </div>
+  </section>
+
+  <!-- S4: importeren -> lijst op home -->
+  <section class="scene split" id="s4" style="background:var(--bg-light)">
+    <div>
+      <div class="line hx" style="font-size:var(--h2)"><span id="s4-t1">Plakken.</span></div>
+      <div class="line hx" style="font-size:var(--h2);color:var(--primary-yellow-dark)"><span id="s4-t2">Klaar.</span></div>
+      <div class="sub line"><span id="s4-sub">Uit Quizlet, StudyGo of je eigen schrift.</span></div>
+    </div>
+    <div class="ui">
+      <div class="card a" id="s4-card" style="padding:22px 22px 20px">
+        <div class="label">Woordjes plakken</div>
+        <div class="input focus" id="s4-box" style="padding:8px 14px;height:178px">
+          <div class="prow"><b>la maison</b><i>het huis</i></div>
+          <div class="prow"><b>la bibliothèque</b><i>de bibliotheek</i></div>
+          <div class="prow"><b>le vélo</b><i>de fiets</i></div>
+          <div class="prow"><b>la fenêtre</b><i>het raam</i></div>
+          <div class="prow"><b>la cuisine</b><i>de keuken</i></div>
+          <div class="prow"><b>la pomme</b><i>de appel</i></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+          <span id="s4-count" style="font-size:.85rem;color:var(--text-medium);font-weight:500"></span>
+          <span class="btn-primary" id="s4-btn"><i class="fas fa-file-import"></i> Importeren</span>
+        </div>
+      </div>
+      <div class="card a" id="s4-list" style="position:absolute;left:0;right:0;top:50px;padding:18px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-lg)">
+        <span style="width:62px;height:62px;border-radius:14px;background:var(--primary-yellow-light);color:var(--primary-yellow-dark);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex:none"><i class="fas fa-book"></i></span>
+        <div><div style="font-size:1.3rem;font-weight:700">Frans H3</div><div style="font-size:.85rem;color:var(--text-light)">87 woordjes · frans → nederlands</div></div>
+        <span style="margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none"><i class="fas fa-check"></i></span>
+      </div>
+    </div>
+    <div class="a mascot" id="s4-loek" style="--vx:600px;--vy:1340px;--vw:440px;--hx:150px;--hy:660px;--hw:340px"><img class="full" src="../../images/loek-expressies/png/geel/loek-knipoog.png"></div>
+  </section>
+
+  <!-- S5: studiemodi -->
+  <section class="scene split" id="s5" style="background:var(--bg-cream)">
+    <div>
+      <div class="line hx" style="font-size:var(--h3)"><span id="s5-t1">Kies hoe</span></div>
+      <div class="line hx" style="font-size:var(--h3)"><span id="s5-t2">je leert.</span></div>
+    </div>
+    <div class="ui">
+      <div class="a" id="s5-head" style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Kies een studiemodus</div>
+      <div class="mgrid" id="s5-grid"></div>
+    </div>
+  </section>
+
+  <!-- S6: typen -->
+  <section class="scene split" id="s6" style="background:var(--bg-cream)">
+    <div>
+      <div class="line hx" style="font-size:var(--h3)"><span id="s6-c1">Typen</span></div>
+      <div class="line hx" style="font-size:var(--h3)"><span id="s6-c2">tot het zit.</span></div>
+    </div>
+    <div class="ui">
+      <div class="sbar a" id="s6-bar"><span class="xbtn"><i class="fas fa-times"></i></span><div class="pbar"><div id="s6-fill"></div></div><span class="cnt" id="s6-prog">41/87</span></div>
+      <div class="card a" id="s6-card" style="padding:26px 22px 22px;text-align:center">
+        <span class="badge"><i class="fas fa-keyboard"></i> Typen</span>
+        <div class="qword"><span id="s6-q"></span><i class="fas fa-volume-up"></i></div>
+        <div class="tin" id="s6-in"><span id="s6-txt"></span><span id="s6-caret" style="display:inline-block;width:2px;height:24px;background:var(--text-dark);margin-left:2px"></span>
+          <span id="s6-ok" style="position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;opacity:0"><i class="fas fa-check"></i></span></div>
+        <div class="chars"><span>é</span><span>ë</span><span>ï</span><span>ä</span><span>ö</span><span>ü</span></div>
+        <div style="position:relative;height:42px">
+          <div class="btn-primary" id="s6-btn" style="position:absolute;inset:0;justify-content:center"><i class="fas fa-check"></i> Controleer</div>
+          <div class="fb" id="s6-good" style="position:absolute;inset:0;opacity:0"><i class="fas fa-check-circle"></i> <span id="s6-gt">Goed!</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="a mascot" id="s6-loek" style="--vx:620px;--vy:1430px;--vw:430px;--hx:420px;--hy:650px;--hw:360px"><img class="full" src="../../images/loek-expressies/png/geel/loek-blij.png"></div>
+  </section>
+
+  <!-- S7: noodstop -->
+  <section class="scene split" id="s7" style="background:var(--red)">
+    <div style="color:var(--bg-cream)">
+      <div class="a" id="s7-bolt" style="width:110px;height:110px;border-radius:50%;background:var(--primary-yellow);color:var(--text-dark);display:flex;align-items:center;justify-content:center;font-size:54px;margin-bottom:34px"><i class="fas fa-bolt"></i></div>
+      <div class="line hx" style="font-size:var(--h2)"><span id="s7-t">Noodstop.</span></div>
+      <div class="sub line" style="color:var(--bg-cream)"><span id="s7-sub">Alleen je 10 lastigste woorden.</span></div>
+    </div>
+    <div class="ui"><div id="s7-rows"></div></div>
+    <div class="a mascot" id="s7-loek" style="--vx:620px;--vy:1440px;--vw:430px;--hx:470px;--hy:110px;--hw:300px"><img class="full" src="../../images/loek-expressies/png/geel/loek-vastberaden.png"></div>
+  </section>
+
+  <!-- S8: koppelrace -->
+  <section class="scene split" id="s8" style="background:var(--turq)">
+    <div>
+      <div class="line hx" style="font-size:var(--h2)"><span id="s8-t">Koppelrace.</span></div>
+      <div class="sub line" style="color:var(--text-dark)"><span id="s8-sub">Verbind ze. Tegen de klok.</span></div>
+    </div>
+    <div class="ui">
+      <div class="win a" id="s8-win" style="padding:18px">
+        <div class="sbar" style="margin-bottom:14px"><span class="xbtn"><i class="fas fa-times"></i></span><div class="pbar"><div id="s8-fill"></div></div><span class="cnt" id="s8-cnt">0/6</span><span class="timer"><i class="fas fa-stopwatch"></i><span id="s8-tt">0:45</span></span></div>
+        <div class="kgrid" id="s8-grid"></div>
+      </div>
+    </div>
+    <div class="a mascot" id="s8-loek" style="--vx:600px;--vy:1480px;--vw:420px;--hx:200px;--hy:640px;--hw:340px"><img class="full" src="../../images/loek-expressies/png/geel/loek-lachen.png"></div>
+  </section>
+
+  <!-- S9: resultaat -->
+  <section class="scene" id="s9" style="background:var(--primary-yellow)">
+    <div id="s9-conf"></div>
+    <div class="abs" id="s9-wrap" style="text-align:center">
+      <div class="a" id="s9-loek" style="width:var(--lw);margin:0 auto"><img class="full" src="../../images/loek-expressies/png/geel/loek-geslaagd.png"></div>
+      <div class="a hx" id="s9-t" style="font-size:var(--h3);margin-top:30px">Gefeliciteerd!</div>
+      <div class="a md" id="s9-s" style="font-size:var(--sub);margin-top:22px">Je hebt alle woordjes geleerd!</div>
+      <div class="ui" style="display:flex;gap:14px;justify-content:center;margin-top:24px">
+        <div class="stat a" id="s9-a" style="width:150px"><b style="color:var(--success)" id="s9-n">0</b><small>Goed</small></div>
+        <div class="stat a" id="s9-b" style="width:150px"><b style="color:var(--error)">0</b><small>Fout</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S10: eindkaart -->
+  <section class="scene" id="s10" style="background:var(--bg-cream);display:flex;align-items:center;justify-content:center">
+    <div class="welcome a" id="e-panel" style="padding:var(--epad)">
+      <div class="a" id="e-logo" style="width:calc(var(--h1)*1.5);margin:0 auto 46px"><img class="full" src="../../images/logo.svg"></div>
+      <div class="a hx" id="e-word" style="font-size:calc(var(--h2)*1.08);white-space:nowrap">Loek it <span style="color:var(--primary-yellow-dark)">Up</span></div>
+      <div class="a md" id="e-t1" style="font-size:calc(var(--sub)*1.3);margin-top:34px">Gratis woordjes leren.</div>
+      <div class="a md" id="e-t2" style="font-size:calc(var(--sub)*1.3);color:var(--text-medium);margin-top:6px">Geen account nodig.</div>
+      <div class="a" id="e-url" style="margin-top:56px"><span class="btn-primary" style="zoom:calc(var(--z)*1.1);font-size:1rem;padding:.75rem 1.4rem"><i class="fas fa-arrow-right"></i> loek.oerlemans.tv/loek-it-up</span></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const AR = Q.get('ar') === '16x9' ? 'H' : 'V';
+const LOOP = Q.has('loop');
+document.body.classList.add(AR);
+const isV = AR === 'V';
+const W = isV ? 1080 : 1920, H = isV ? 1920 : 1080;
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const cl = v => Math.min(1, Math.max(0, v));
+const prog = (t, a, d) => cl((t - a) / d);
+const eOut = x => 1 - Math.pow(1 - x, 4);
+const eOut3 = x => 1 - Math.pow(1 - x, 3);
+const eIn = x => x * x * x;
+const eBack = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+function tf(el, { o = 1, x = 0, y = 0, s = 1, r = 0 } = {}) {
+  el.style.opacity = o;
+  el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)}) rotate(${r.toFixed(2)}deg)`;
+}
+function reveal(el, t, a, d = .32) { const p = eOut(prog(t, a, d)); el.style.transform = `translateY(${((1 - p) * 112).toFixed(2)}%)`; }
+function rise(el, t, a, { d = .4, dy = 60 } = {}) { const p = prog(t, a, d); tf(el, { o: cl(p * 2.5), y: (1 - eOut(p)) * dy }); }
+function pop(el, t, a, { d = .5, from = .3, r0 = 0, r = 0, dy = 0 } = {}) {
+  const p = prog(t, a, d); tf(el, { o: p > 0 ? 1 : 0, s: lerp(from, 1, eBack(p)), r: lerp(r0, r, eOut(p)), y: (1 - eOut(p)) * dy });
+}
+const bob = (t, a, amp = 8, sp = 2.2) => Math.sin((t - a) * sp * Math.PI) * amp;
+function mascot(el, t, a, { r0 = 14, r = -5, dist = 600, bobA = 6 } = {}) {
+  const p = prog(t, a, .55);
+  tf(el, { o: p > 0 ? 1 : 0, y: (1 - eBack(p)) * dist + (p >= 1 ? bob(t, a + .55, bobA, 1.5) : 0), r: lerp(r0, r, eOut(p)) });
+}
+// UI-elementen staan in een gezoomde container: verplaatsingen in site-px
+
+
+// ---------- layout van losse blokken ----------
+function place(id, v, h) { const el = $(id); const [x, y] = isV ? v : h; el.style.left = x + 'px'; el.style.top = y + 'px'; }
+place('#s1-wrap', [84, 330], [170, 150]);
+place('#s1b-wrap', [70, 220], [140, 150]);
+if (isV) { $('#s9-wrap').style.cssText += ';left:0;right:0;top:170px'; document.body.style.setProperty('--lw', '600px'); }
+else { $('#s9-wrap').style.cssText += ';left:0;right:0;top:70px'; document.body.style.setProperty('--lw', '360px'); }
+document.body.style.setProperty('--epad', isV ? '110px 80px 120px' : '70px 180px 80px');
+if (isV) $('#s3-panel').style.padding = '110px 70px 120px';
+
+// ---------- dynamische DOM ----------
+const MODES = [
+  ['fa-layer-group', 'Leren', 'Leer stap voor stap met kaartjes, meerkeuze en typen'],
+  ['fa-keyboard', 'Typen', 'Typ alle vertalingen en leer door herhaling'],
+  ['fa-clone', 'Woordkaartjes', 'Flip en swipe kaartjes om te leren'],
+  ['fa-bolt', 'Noodstop', 'Top 10 moeilijkste woorden, supersnel stampen'],
+  ['fa-clipboard-check', 'Toets', 'Geen directe feedback, fouten zie je aan het eind'],
+  ['fa-link', 'Koppelrace', 'Verbind vertaling en betekenis tegen de klok'],
+];
+$('#s5-grid').innerHTML = MODES.map(([ic, h, p]) => `<div class="mode-card a"><div class="mode-icon"><i class="fas ${ic}"></i></div><h4>${h}</h4><p>${p}</p></div>`).join('');
+const tiles = $$('#s5-grid .mode-card');
+
+const HARD = [["l'écureuil", 'de eekhoorn', 1, 5], ['la grenouille', 'de kikker', 2, 4], ['le pamplemousse', 'de grapefruit', 1, 4], ['la bibliothèque', 'de bibliotheek', 3, 3], ['le tournevis', 'de schroevendraaier', 0, 3], ['la fenêtre', 'het raam', 2, 3]];
+$('#s7-rows').innerHTML = HARD.slice(0, 5).map(([a, b, g, f], i) => `<div class="ncard a"><span class="rk">${i + 1}</span><div><b>${a}</b><small>${b}</small></div><span class="fx">${f}× fout</span></div>`).join('');
+
+// koppelrace: 12 tegels (6 paren), 4 matches in beeld
+const KT = ['de fiets', 'la maison', 'de appel', 'le vélo', 'la chaise', 'het raam', 'de keuken', 'la pomme', 'het huis', 'la cuisine', 'de stoel', 'la fenêtre'];
+$('#s8-grid').innerHTML = KT.map(w => `<div class="ktile a">${w}</div>`).join('');
+const kt = $$('#s8-grid .ktile');
+const ki = w => KT.indexOf(w);
+const MATCH = [['la maison', 'het huis', 20.25], ['le vélo', 'de fiets', 21.0], ['la pomme', 'de appel', 21.75], ['la chaise', 'de stoel', 22.5]].map(([a, b, t]) => [ki(a), ki(b), t]);
+
+// confetti (vast zaadje)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CC = ['#ef3b3b', '#3d8bff', '#22c7d6', '#4CAF50', '#9b6bff', '#ff7eb6', '#2D2A26', '#FFFEF7'];
+const conf = [];
+for (let i = 0; i < 170; i++) {
+  const d = document.createElement('div');
+  const w = 14 + rnd() * 16, h = w * (0.45 + rnd() * .5);
+  d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;background:${CC[i % CC.length]};border-radius:${rnd() < .3 ? '50%' : '3px'}`;
+  $('#s9-conf').appendChild(d);
+  const ang = -Math.PI / 2 + (rnd() - .5) * (isV ? 2.4 : 2.9), sp = 900 + rnd() * 1500;
+  conf.push({ d, vx: Math.cos(ang) * sp * (isV ? 1 : 1.5), vy: Math.sin(ang) * sp * (isV ? 1 : .8), rs: (rnd() - .5) * 1400, ox: W / 2 + (rnd() - .5) * 120, oy: isV ? 620 : 380, del: rnd() * .12, flip: 3 + rnd() * 9 });
+}
+
+// ---------- scènes (tijden gelijk aan music.mjs) ----------
+const SCENES = [
+  ['s1', 0, 1.5], ['s1b', 1.5, 4], ['s2', 4, 5], ['s3', 5, 6.5], ['s4', 6.5, 10],
+  ['s5', 10, 13], ['s6', 13, 16.5], ['s7', 16.5, 19], ['s8', 19, 23.5], ['s9', 23.5, 26], ['s10', 26, 30],
+];
+const DURATION = 30;
+
+const R = {
+  s1(t) { rise($('#s1-time'), t, 0, { d: .35, dy: 30 }); reveal($('#s1-a'), t, 0); reveal($('#s1-b'), t, .5); reveal($('#s1-c'), t, 1); },
+  s1b(t) {
+    const n = $('#s1b-n'); n.textContent = Math.round(87 * eOut3(prog(t, 1.5, .7))); tf(n, { s: lerp(1.08, 1, eOut(prog(t, 1.5, .5))) });
+    reveal($('#s1b-w'), t, 2.0); reveal($('#s1b-z'), t, 3.0);
+    mascot($('#s1b-loek'), t, 2.5, { r0: 14, r: -6, dist: isV ? 700 : 800 });
+  },
+  s2(t) { reveal($('#s2-a'), t, 4.0, .28); reveal($('#s2-b'), t, 4.25, .28); },
+  s3(t) {
+    const pp = prog(t, 5.0, .45); tf($('#s3-panel'), { o: pp > 0 ? 1 : 0, s: lerp(.85, 1, eOut(pp)) });
+    pop($('#s3-logo'), t, 5.05, { d: .6, from: .2, r0: -16 });
+    if (t > 5.65) $('#s3-logo').style.transform += ` translateY(${bob(t, 5.65, 6, 1.4)}px)`;
+    rise($('#s3-word'), t, 5.25, { d: .45, dy: 70 });
+  },
+  s4(t) {
+    reveal($('#s4-t1'), t, 6.5); reveal($('#s4-sub'), t, 6.75, .4); reveal($('#s4-t2'), t, 9.0, .3);
+    const cp = prog(t, 6.7, .5), out = prog(t, 9.0, .3);
+    tf($('#s4-card'), { o: cl(cp * 3) * (1 - out), y: (1 - eOut(cp)) * 120 + eIO(out) * 30, s: 1 - out * .05 });
+    $$('#s4-box .prow').forEach((r, i) => { const p = prog(t, 7.1 + i * .12, .22); r.style.opacity = p; r.style.transform = `translateY(${(1 - eOut(p)) * 8}px)`; });
+    $('#s4-count').textContent = t > 7.1 ? `${Math.round(87 * eOut3(prog(t, 7.1, .9)))} woordjes herkend` : '';
+    const bp = prog(t, 8.5, .22), press = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) : 0;
+    $('#s4-btn').style.transform = `scale(${1 - press * .06})`; $('#s4-btn').style.filter = `brightness(${1 - press * .08})`;
+    pop($('#s4-list'), t, 9.1, { d: .5, from: .6 });
+    mascot($('#s4-loek'), t, 9.25, { r0: 10, r: -4, dist: 600 });
+  },
+  s5(t) {
+    reveal($('#s5-t1'), t, 10.0); reveal($('#s5-t2'), t, 10.15);
+    rise($('#s5-head'), t, 10.1, { d: .3, dy: 20 });
+    const sel = prog(t, 12.25, .3);
+    tiles.forEach((el, i) => {
+      const p = prog(t, 10.25 + i * .25, .45), isSel = i === 1;
+      el.classList.toggle('sel', isSel && t >= 12.25);
+      tf(el, { o: (p > 0 ? 1 : 0) * (isSel ? 1 : 1 - .5 * sel), s: lerp(.6, 1, eBack(p)) * (isSel ? 1 + .05 * eBack(sel) : 1), y: (1 - eOut(p)) * 30 });
+      el.style.position = 'relative'; el.style.zIndex = isSel ? 2 : 1;
+    });
+  },
+  s6(t) {
+    reveal($('#s6-c1'), t, 13.25); reveal($('#s6-c2'), t, 13.5);
+    rise($('#s6-bar'), t, 13.0, { d: .35, dy: -20 });
+    const cp = prog(t, 13.0, .45); tf($('#s6-card'), { o: cl(cp * 3), y: (1 - eOut(cp)) * 120 });
+    const second = t >= 15.0;
+    const Qw = second ? 'le vélo' : 'la bibliothèque', A = second ? 'de fiets' : 'de bibliotheek';
+    const ts = second ? 15.25 : 13.4, te = second ? 16.0 : 14.5;
+    const qp = second ? prog(t, 15.0, .3) : 1;
+    const q = $('#s6-q'); q.textContent = Qw; q.parentElement.style.opacity = qp; q.parentElement.style.transform = `translateX(${(1 - eOut(qp)) * 30}px)`;
+    const n = t < ts ? 0 : Math.min(A.length, Math.floor((t - ts) / .06) + 1);
+    $('#s6-txt').textContent = A.slice(0, n);
+    const done = t >= te;
+    $('#s6-caret').style.opacity = !done && (n < A.length || Math.floor(t * 4) % 2 === 0) ? 1 : 0;
+    $('#s6-in').classList.toggle('ok', done);
+    const op = done ? prog(t, te, .35) : 0;
+    $('#s6-ok').style.opacity = op > 0 ? 1 : 0; $('#s6-ok').style.transform = `scale(${lerp(.2, 1, eBack(op))})`;
+    $('#s6-gt').textContent = second ? 'Goed! Nog 45 te gaan.' : 'Goed!';
+    $('#s6-good').style.opacity = op; $('#s6-btn').style.opacity = 1 - op;
+    const bp = prog(t, te - .12, .2), press = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) : 0;
+    $('#s6-btn').style.transform = `scale(${1 - press * .05})`;
+    const pr = 41 + (t >= 14.5) + (t >= 16.0);
+    $('#s6-prog').textContent = `${pr}/87`;
+    $('#s6-fill').style.width = ((41 + eOut(prog(t, 14.5, .4)) + eOut(prog(t, 16.0, .4))) / 87 * 100).toFixed(2) + '%';
+    mascot($('#s6-loek'), t, 14.5, { r0: 12, r: 6, dist: isV ? -500 : 500 });
+  },
+  s7(t) {
+    pop($('#s7-bolt'), t, 16.5, { d: .4, from: .2, r0: -30 });
+    reveal($('#s7-t'), t, 16.5); reveal($('#s7-sub'), t, 17.0, .35);
+    $$('#s7-rows .ncard').forEach((c, i) => { const p = prog(t, 17.0 + i * .15, .4); tf(c, { o: cl(p * 3), y: (1 - eOut(p)) * 40, s: lerp(.92, 1, eOut(p)) }); });
+    const lp = prog(t, 17.5, .45);
+    tf($('#s7-loek'), { o: lp > 0 ? 1 : 0, s: lerp(.4, 1, eBack(lp)), r: lerp(-20, 4, eOut(lp)) + bob(t, 18, 2, 3) });
+  },
+  s8(t) {
+    reveal($('#s8-t'), t, 19.0); reveal($('#s8-sub'), t, 19.25, .35);
+    const wp = prog(t, 19.0, .4); tf($('#s8-win'), { o: cl(wp * 3), y: (1 - eOut(wp)) * 120 });
+    const left = Math.max(0, 45 - Math.floor(Math.max(0, t - 19.25)));
+    $('#s8-tt').textContent = `0:${String(left).padStart(2, '0')}`;
+    kt.forEach((c, i) => { const p = prog(t, 19.2 + i * .03, .35); tf(c, { o: p > 0 ? 1 : 0, s: lerp(.6, 1, eBack(p)) }); c.className = 'ktile a'; });
+    let matched = 0;
+    MATCH.forEach(([a, b, tm]) => {
+      if (t >= tm - .35) kt[a].classList.add('sel');
+      if (t >= tm) {
+        matched++;
+        [kt[a], kt[b]].forEach(c => {
+          c.classList.remove('sel'); c.classList.add('ok');
+          const k = prog(t, tm, .3), out = prog(t, tm + .35, .25);
+          c.style.transform = `scale(${(1 + .08 * Math.sin(k * Math.PI)) * (1 - eIn(out))})`;
+          c.style.opacity = 1 - out;
+        });
+      }
+    });
+    mascot($('#s8-loek'), t, 19.5, { r0: -10, r: 3, dist: 600 });
+    $('#s8-cnt').textContent = `${matched}/6`;
+    $('#s8-fill').style.width = (matched / 6 * 100) + '%';
+  },
+  s9(t) {
+    const lp = prog(t, 21.5, .6);
+    tf($('#s9-loek'), { o: lp > 0 ? 1 : 0, s: lerp(.3, 1, eBack(lp)), r: lerp(-12, 0, eOut(lp)), y: lp >= 1 ? bob(t, 22.1, 8, 1.3) : 0 });
+    rise($('#s9-t'), t, 22.0, { d: .4, dy: 50 });
+    rise($('#s9-s'), t, 22.25, { d: .4, dy: 30 });
+    pop($('#s9-a'), t, 22.5, { d: .45, from: .5, r0: -6, r: -2 });
+    pop($('#s9-b'), t, 22.75, { d: .45, from: .5, r0: 6, r: 2 });
+    $('#s9-n').textContent = Math.round(87 * eOut3(prog(t, 22.5, .8)));
+    const ct = t - 21.5;
+    conf.forEach(c => {
+      const tt = Math.max(0, ct - c.del), drag = Math.exp(-tt * 1.6);
+      const x = c.ox + c.vx * (1 - drag) / 1.6, y = c.oy + c.vy * (1 - drag) / 1.6 + 350 * tt * tt + 120 * tt;
+      c.d.style.opacity = ct > c.del ? 1 : 0;
+      c.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(c.rs * tt).toFixed(1)}deg) scaleY(${Math.cos(tt * c.flip).toFixed(3)})`;
+    });
+  },
+  s10(t) {
+    const pp = prog(t, 24.0, .45);
+    let ps = lerp(.85, 1, eOut(pp)), po = pp > 0 ? 1 : 0;
+    if (LOOP) { const x = prog(t, 27.3, .5); ps *= lerp(1, .88, eIn(x)); po *= 1 - eIn(x); }
+    tf($('#e-panel'), { o: po, s: ps });
+    pop($('#e-logo'), t, 24.05, { d: .6, from: .3, r0: 10 });
+    if (t > 24.65) $('#e-logo').style.transform += ` translateY(${bob(t, 24.65, 5, 1.2)}px)`;
+    rise($('#e-word'), t, 24.25, { d: .45 });
+    rise($('#e-t1'), t, 24.75, { d: .4, dy: 30 });
+    rise($('#e-t2'), t, 25.25, { d: .4, dy: 30 });
+    pop($('#e-url'), t, 25.75, { d: .45, from: .6 });
+  },
+};
+
+// ---------- tijdlijn op de beat van numbers.mp3 (94,08 BPM) ----------
+// Elke scène krijgt een geheel aantal beats; binnen een scène wordt de ontwerptijd lineair geschaald.
+// Moet gelijk blijven aan TIMEMAP in sfx.mjs en mixsong.mjs.
+const TIMEMAP = { period: 60 / 94.08, design: [0, 1.5, 4, 5, 6.5, 10, 13, 16.5, 19, 23.5, 26, 30], beats: [0, 3, 7, 9, 11, 17, 22, 28, 32, 39, 43, 48] };
+function designFromReal(t) {
+  const { period: P, design: D, beats: Bt } = TIMEMAP;
+  for (let i = 0; i < D.length - 1; i++) {
+    const r0 = Bt[i] * P, r1 = Bt[i + 1] * P;
+    if (t < r1 || i === D.length - 2) return D[i] + (t - r0) * (D[i + 1] - D[i]) / (r1 - r0);
+  }
+}
+const REAL_DURATION = TIMEMAP.beats.at(-1) * TIMEMAP.period;
+
+window.DURATION = REAL_DURATION;
+window.render = function (realT) {
+  const t = Math.min(designFromReal(realT), DURATION - 1e-6);
+  for (const [id, a, b] of SCENES) {
+    const el = document.getElementById(id);
+    const on = t >= a && t < b;
+    el.classList.toggle('off', !on);
+    if (on) {
+      R[id](id === 's9' || id === 's10' ? t - 2 : t);   // s9/s10 geschreven op de oude tijdlijn
+      const p = (t - a) / (b - a);
+      el.style.transform = `scale(${(1 + .022 * eIO(p)).toFixed(4)})`;
+    }
+  }
+};
+if (!Q.has('render')) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % REAL_DURATION); requestAnimationFrame(loop); };
+  document.fonts.ready.then(loop);
+}
+</script>
+</body>
+</html>
