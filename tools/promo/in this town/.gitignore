@@ -1,4 +1,6 @@
-build/
+# bestanden boven de 100 MB (GitHub-limiet); render.mjs maakt ze opnieuw
+build/frames.mp4
+build/parts/all.h264
 voice-samples/
 web/node_modules/
 .DS_Store
