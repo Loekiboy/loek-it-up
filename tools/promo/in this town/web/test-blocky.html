@@ -1,0 +1,136 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>blocky test</title>
+<style>html,body{margin:0;background:#101830;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { createBlocky, PRESETS, makeClassmate, createGoldfish, FACES } from './js/blocky.js';
+
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+function makeScene() {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a2550');
+  scene.add(new THREE.HemisphereLight('#8fa8ff', '#1a1430', 1.1));
+  const key = new THREE.DirectionalLight('#ffd7a0', 2.6); key.position.set(4, 8, 6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -8, right: 8, top: 10, bottom: -10, near: 0.5, far: 30 });
+  key.shadow.radius = 4; scene.add(key);
+  const rim = new THREE.DirectionalLight('#6f7bff', 0.8); rim.position.set(-5, 4, -4); scene.add(rim);
+  return scene;
+}
+
+// ---- lineup scene: 3 rows x 7 characters ----
+const names = ['hero', 'adam', 'sister', 'grandma', 'linda', 'kevin', 'class'];
+const lineup = makeScene();
+const rows = [];
+for (let r = 0; r < 3; r++) {
+  const y = (1 - r) * 2.85 - 0.3;
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.12, 1.6), new THREE.MeshStandardMaterial({ color: '#3b4a7a', roughness: 0.9 }));
+  floor.position.set(0, y - 0.06, 0); floor.receiveShadow = true; lineup.add(floor);
+  const chars = names.map((n, i) => {
+    const b = createBlocky(n === 'class' ? makeClassmate(3) : PRESETS[n]);
+    b.group.position.set((i - 3) * 1.18, y, 0); lineup.add(b.group);
+    return b;
+  });
+  const props = new THREE.Group(); lineup.add(props);
+  for (let i = 0; i < 7; i++) {
+    const s = chars[i].scale;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5 * s, 0.28 * s, 0.45 * s), new THREE.MeshStandardMaterial({ color: '#8a5a3a', roughness: 0.9 }));
+    seat.position.set((i - 3) * 1.18, y + 0.14 * s, -0.05 * s); seat.castShadow = seat.receiveShadow = true;
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(0.8 * s, 0.05 * s, 0.4 * s), new THREE.MeshStandardMaterial({ color: '#c9a57a', roughness: 0.9 }));
+    desk.position.set((i - 3) * 1.18, y + 0.62 * s, 0.6 * s); desk.castShadow = desk.receiveShadow = true;
+    seat.userData.kind = 'seat'; desk.userData.kind = 'desk';
+    props.add(seat, desk);
+  }
+  rows.push({ chars, props, y });
+}
+const camL = new THREE.PerspectiveCamera(22, W / H, 0.1, 100); camL.position.set(11, 4, 36); camL.lookAt(0, 1.0, 0);
+
+// phone screen texture (purple app-ish)
+function screenTex(col1, col2, label) {
+  const c = document.createElement('canvas'); c.width = 270; c.height = 585; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 585); g.addColorStop(0, col1); g.addColorStop(1, col2); x.fillStyle = g; x.fillRect(0, 0, 270, 585);
+  x.fillStyle = '#fff'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.fillText(label, 135, 120);
+  for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.roundRect(30, 200 + i * 80, 210, 60, 14); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const purpleTex = screenTex('#8b3dff', '#4a17b0', 'Loek-it-up');
+const yellowTex = screenTex('#ffd93d', '#ff9f1c', 'StudyGo');
+function badgeTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#7b2cff'; x.beginPath(); x.roundRect(6, 6, 116, 116, 26); x.fill();
+  x.fillStyle = '#fff'; x.font = 'bold 76px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('L', 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const badge = badgeTex();
+rows.forEach(r => r.chars[0].setBadge(badge));
+
+const POSESETS = [
+  ['idle', 'swipe', 'walk'], ['phone', 'laugh', 'armsUp'], ['sit', 'sitPhone', 'type'],
+  ['write', 'karate', 'guitar'], ['pushup', 'shrug', 'point'],
+];
+const FACEFOR = { idle: 'neutral', swipe: 'neutral', walk: 'smile', phone: 'neutral', laugh: 'laugh', armsUp: 'smile', sit: 'neutral', sitPhone: 'neutral', type: 'talk',
+  write: 'shock', karate: 'smug', guitar: 'wink', pushup: 'sad', shrug: 'sad', point: 'talk' };
+
+// ---- close-up scene ----
+const close = makeScene(); close.background = new THREE.Color('#0d1230');
+close.children.filter(l => l.isLight).forEach(l => l.intensity *= 0.35);
+const hero = createBlocky(PRESETS.hero); hero.setBadge(badge); close.add(hero.group);
+hero.setPhoneGlow('#a24bff', 0);
+const camC = new THREE.PerspectiveCamera(30, W / H, 0.05, 50);
+
+// ---- faces grid scene ----
+const facesScene = makeScene();
+const faceHeads = FACES.map((f, i) => {
+  const b = createBlocky(i % 2 ? PRESETS.sister : PRESETS.hero); b.setFace(f);
+  b.group.position.set((i % 2) * 1.4 - 0.7, -Math.floor(i / 2) * 1.75, 0); facesScene.add(b.group); return b;
+});
+const camF = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); camF.position.set(0, -1.0, 11); camF.lookAt(0, -1.0, 0);
+
+// ---- fish scene ----
+const fishScene = makeScene();
+const fishA = createGoldfish(); fishA.group.position.set(0, 1.0, 0); fishScene.add(fishA.group);
+const fishB = createGoldfish(); fishB.setMode('dance'); fishB.group.position.set(0, -0.2, 0); fishScene.add(fishB.group);
+const camFish = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); camFish.position.set(0, 0.4, 4.2); camFish.lookAt(0, 0.4, 0);
+
+window.render = (t) => {
+  const shot = Math.floor(t / 10), lt = t - shot * 10;
+  if (shot < 5) {
+    const set = POSESETS[shot];
+    rows.forEach((r, ri) => {
+      const pose = set[ri];
+      const seated = ['sit', 'sitPhone', 'type', 'write'].includes(pose);
+      r.props.children.forEach(m => m.visible = seated && (m.userData.kind === 'seat' || pose === 'type' || pose === 'write'));
+      r.chars.forEach((b, i) => {
+        const usesPhone = ['swipe', 'phone', 'sitPhone'].includes(pose);
+        b.showPhone(usesPhone ? (i % 2 ? yellowTex : purpleTex) : null);
+        b.setPose(pose, lt * 0.8 + i * 0.13);
+        b.setFace(FACEFOR[pose]);
+      });
+    });
+    renderer.render(lineup, camL);
+  } else if (shot === 5 || shot === 6) {
+    const purple = shot === 5;
+    hero.showPhone(purple ? purpleTex : yellowTex);
+    hero.setPhoneGlow(purple ? '#a24bff' : '#ffc23d', 2.5);
+    hero.setPose('swipe', (lt * 0.8) % 1);
+    hero.setFace(purple ? 'wink' : 'neutral');
+    camC.position.set(0.35, 1.7, 2.7); camC.lookAt(-0.02, 1.55, 0);
+    renderer.render(close, camC);
+  } else if (shot === 7) {
+    faceHeads.forEach(b => b.setPose('idle', lt));
+    renderer.render(facesScene, camF);
+  } else {
+    fishA.animate(lt); fishB.animate(lt);
+    renderer.render(fishScene, camFish);
+  }
+};
+window.ready = Promise.resolve();
+window.render(0);
+</script>
+</body></html>

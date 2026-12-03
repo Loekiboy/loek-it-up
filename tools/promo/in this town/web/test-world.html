@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>world test</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import * as W from './js/world.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 1000);
+const look = (c) => { camera.position.copy(c.position); camera.lookAt(c.target); };
+
+const sets = {};
+function make(k) {
+  if (sets[k]) return sets[k];
+  const scene = new THREE.Scene(); let s = { scene };
+  if (k === 'town') { const L = W.applyNightLighting(scene); const t = W.buildTown(); scene.add(t.group); L.setShadowArea(new THREE.Vector3(0, 0, -20), 45); s = { scene, t, cam: t.anchors.droneStart }; }
+  if (k === 'court' || k === 'bowl') {
+    W.applyNightLighting(scene); const c = W.buildCourt(); scene.add(c.group); s = { scene, c, cam: c.anchors.cam };
+    if (k === 'bowl') {
+      const b = W.buildGoldfishBowl(); b.group.position.copy(c.anchors.tableSpot); scene.add(b.group);
+      const fish = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff8c1a })); fish.scale.set(1.4, 1, 0.7); fish.position.copy(b.fishAnchor); b.group.add(fish);
+      const ph = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.26, 0.012), new THREE.MeshBasicMaterial({ color: 0xffd93d })); ph.position.copy(b.phoneStandSpot.position); ph.rotation.copy(b.phoneStandSpot.rotation); b.group.add(ph);
+      const T = c.anchors.tableSpot; s.cam = { position: T.clone().add(new THREE.Vector3(0.3, 0.55, 2.1)), target: T.clone().add(new THREE.Vector3(0.2, 0.2, 0)) };
+    }
+  }
+  if (k.startsWith('room')) { W.applyNightLighting(scene); const r = W.buildRoom(k.split(':')[1]); scene.add(r.group); s = { scene, r, cam: r.anchors.cam }; }
+  if (k === 'hall') { const L = W.applyDayLighting(scene); const h = W.buildExamHall(); scene.add(h.group); L.setShadowArea(new THREE.Vector3(0, 0, -2), 16); s = { scene, h, cam: h.anchors.cam }; }
+  if (k === 'grades') { W.applyDayLighting(scene); const g = W.buildGradeBoard(); scene.add(g.group); s = { scene, g, cam: g.anchors.cam }; }
+  if (k === 'score') { W.applyNightLighting(scene); const sb = W.buildScoreboard(); sb.setScores(4, 10); scene.add(sb.group); const cf = W.buildConfetti(3, { top: 9, height: 10, width: 10 }); scene.add(cf.group); s = { scene, sb, cf, cam: sb.anchors.cam }; }
+  return (sets[k] = s);
+}
+const KEYS = ['town', 'town', 'court', 'room:hero', 'room:grandma', 'hall', 'grades', 'grades', 'score', 'bowl', 'room:adam', 'room:sister'];
+window.render = (t) => {
+  const i = Math.floor(t), k = KEYS[i] || 'town', s = make(k);
+  if (i === 0) s.t.setAllGlow(W.PURPLE, 1);
+  if (i === 1) s.t.setAllGlow(W.YELLOW, 1);
+  if (k === 'town' && t % 1 > 0.4) look(s.t.anchors.droneEnd); else look(s.cam);
+  if (i === 6) s.g.setGrades(['4.2', '5.1', '3.8', '4.6']);
+  if (i === 7) s.g.setGrades(['10', '10', '10', '10']);
+  if (s.cf) s.cf.update(t * 3);
+  renderer.render(s.scene, camera);
+};
+window.ready = Promise.resolve();
+if (!location.search.includes('render')) window.render(0);
+</script></body></html>

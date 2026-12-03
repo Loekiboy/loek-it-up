@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UI test</title>
+<style>html,body{margin:0;background:#3a3a3a}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { loadUiAssets, makeScreen, makeBadgeTexture, makePosterTexture } from './js/ui.js';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let S = [], badge, poster;
+window.ready = loadUiAssets().then(() => {
+  S = [
+    ['loek-home'], ['loek-splash'], ['loek-cards', { title: 'Frans H3', index: 0 }], ['loek-typing', { lang: 'fr' }], ['loek-noodstop'],
+    ['loek-koppelrace'], ['loek-list', { title: 'Frans H3', lang: 'fr' }], ['loek-list', { title: 'Duits Kapitel 4', lang: 'de' }], ['loek-list', { title: 'English Unit 2', lang: 'en' }], ['loek-grade'],
+    ['studygo'], ['streak', { days: 30 }], ['laptop-loek', { lang: 'fr' }],
+  ].map(([k, o]) => makeScreen(k, o));
+  badge = makeBadgeTexture(); poster = makePosterTexture();
+});
+// t in 0..1: raster van alles op fase t. t >= 10: close-up van item floor(t/10)-1 op fase t%10.
+window.render = (t) => {
+  ctx.fillStyle = '#3a3a3a'; ctx.fillRect(0, 0, 1080, 1920);
+  const items = [...S.map(s => s.canvas), badge.image, poster.image];
+  if (t >= 10) {
+    const i = Math.floor(t / 10) - 1, ph = t % 10;
+    if (S[i]) S[i].draw(ph);
+    const c = items[i]; const sc = Math.min(1060 / c.width, 1900 / c.height);
+    ctx.fillStyle = '#888'; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.drawImage(c, (1080 - c.width * sc) / 2, (1920 - c.height * sc) / 2, c.width * sc, c.height * sc);
+    return;
+  }
+  S.forEach(s => s.draw(t));
+  const sc = .36, w = 540 * sc, h = 1170 * sc, g = 21;
+  S.slice(0, 12).forEach((s, i) => {
+    const x = 10 + (i % 5) * (w + g), y = 10 + Math.floor(i / 5) * (h + g);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.clip(); ctx.drawImage(s.canvas, x, y, w, h); ctx.restore();
+  });
+  const y2 = 10 + 3 * (h + g);
+  ctx.drawImage(S[12].canvas, 10, y2, 640, 400);
+  ctx.fillStyle = '#6a6a6a'; ctx.fillRect(670, y2, 180, 180);
+  ctx.drawImage(badge.image, 670, y2, 180, 180);
+  ctx.drawImage(poster.image, 870, y2, 200, 300);
+};
+</script></body></html>

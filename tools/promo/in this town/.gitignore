@@ -1,0 +1,4 @@
+build/
+voice-samples/
+web/node_modules/
+.DS_Store
