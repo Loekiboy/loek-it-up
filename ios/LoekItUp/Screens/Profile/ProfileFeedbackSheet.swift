@@ -42,7 +42,7 @@ struct ProfileFeedbackSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Sluiten", systemImage: "xmark") { dismiss() }
+                    Button("Sluiten", systemImage: "xmark") { Feedback.tap(); dismiss() }
                 }
             }
         }
@@ -61,7 +61,7 @@ struct ProfileFeedbackSheet: View {
                     .font(.system(.title, design: .rounded).weight(.bold))
                 Text("Je feedback is verstuurd.")
                     .foregroundStyle(.secondary)
-                Button("Klaar") { dismiss() }
+                Button("Klaar") { Feedback.tap(); dismiss() }
                     .buttonStyle(.glassProminent)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -73,6 +73,7 @@ struct ProfileFeedbackSheet: View {
                         ForEach(Kind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    .haptic(.selection, trigger: kind)
 
                     field(title: "Onderwerp", counter: "\(trimmedSubject.count)/150",
                           valid: subjectValid || subject.isEmpty) {
@@ -113,6 +114,7 @@ struct ProfileFeedbackSheet: View {
                     }
 
                     Button {
+                        Feedback.medium()
                         Task { await send() }
                     } label: {
                         Group {

@@ -67,6 +67,7 @@ struct ListsDetailView: View {
         }
         .confirmationDialog("Lijst verwijderen?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Verwijder \"\(list.title)\"", role: .destructive) {
+                Feedback.heavy()
                 store.delete(list)
                 dismiss()
             }
@@ -117,7 +118,7 @@ struct ListsDetailView: View {
     }
 
     private func start(_ list: WordList, mode: StudyMode, wordIDs: [String] = []) {
-        Feedback.tap()
+        Feedback.medium()
         lastModeRaw = ListsLastMode.updating(lastModeRaw, listID: list.id, mode: mode)
         practice = ListsPracticeRequest(listID: list.id, wordIDs: wordIDs, mode: mode)
     }
@@ -135,6 +136,7 @@ struct ListsDetailView: View {
                 Spacer()
                 if !list.words.isEmpty {
                     Button(isSelecting ? "Klaar" : "Selecteer woorden") {
+                        Feedback.tap()
                         withAnimation(.smooth) {
                             isSelecting.toggle()
                             selection = []
@@ -149,7 +151,7 @@ struct ListsDetailView: View {
                 VStack(spacing: 10) {
                     Text("Deze lijst heeft nog geen woorden.")
                         .foregroundStyle(.secondary)
-                    Button("Woorden toevoegen", systemImage: "plus") { showEditor = true }
+                    Button("Woorden toevoegen", systemImage: "plus") { Feedback.tap(); showEditor = true }
                         .buttonStyle(.glassProminent)
                 }
                 .frame(maxWidth: .infinity)
@@ -158,6 +160,7 @@ struct ListsDetailView: View {
                 if isSelecting {
                     HStack {
                         Button(selection.count == list.words.count ? "Niets selecteren" : "Alles selecteren") {
+                            Feedback.select()
                             withAnimation(.smooth) {
                                 selection = selection.count == list.words.count ? [] : Set(list.words.map(\.id))
                             }
@@ -211,6 +214,7 @@ struct ListsDetailView: View {
             }
             if !isSelecting {
                 Button {
+                    Feedback.impact(.soft, intensity: 0.6)
                     Feedback.speak(word.term, language: list.langFrom)
                 } label: {
                     Image(systemName: "speaker.wave.2.fill")
@@ -268,11 +272,12 @@ struct ListsDetailView: View {
     private func toolbar(_ list: WordList) -> some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Button("Bewerken", systemImage: "pencil") { showEditor = true }
-                Button("Delen", systemImage: "square.and.arrow.up") { share(list) }
+                Button("Bewerken", systemImage: "pencil") { Feedback.tap(); showEditor = true }
+                Button("Delen", systemImage: "square.and.arrow.up") { Feedback.tap(); share(list) }
                     .disabled(isCreatingLink)
                 Button(copied ? "Gekopieerd!" : "Kopieer als tekst", systemImage: "doc.on.doc") { copyAsText(list) }
                 Toggle(isOn: Binding(get: { list.isPublic }, set: { newValue in
+                    Feedback.select()
                     var updated = list
                     updated.isPublic = newValue
                     store.save(updated)
@@ -280,7 +285,7 @@ struct ListsDetailView: View {
                     Label("Openbaar", systemImage: "globe")
                 }
                 Divider()
-                Button("Verwijderen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                Button("Verwijderen", systemImage: "trash", role: .destructive) { Feedback.warning(); confirmDelete = true }
             } label: {
                 if isCreatingLink {
                     ProgressView()
@@ -293,6 +298,7 @@ struct ListsDetailView: View {
 
     private func share(_ list: WordList) {
         guard store.isOnline else {
+            Feedback.warning()
             showOfflineAlert = true
             return
         }
@@ -301,8 +307,10 @@ struct ListsDetailView: View {
             defer { isCreatingLink = false }
             do {
                 let url = try await APIClient.shared.createShareLink(for: list)
+                Feedback.success()
                 shareItem = ListsShareItem(url: url, title: list.title)
             } catch {
+                Feedback.error()
                 if store.isOnline {
                     shareError = error.localizedDescription
                 } else {
@@ -449,6 +457,7 @@ private struct ListsShareSheet: View {
                             Label("Delen", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glassProminent)
+                        .simultaneousGesture(TapGesture().onEnded { Feedback.medium() })
                         Button {
                             UIPasteboard.general.url = item.url
                             Feedback.correct()
@@ -466,7 +475,7 @@ private struct ListsShareSheet: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    Button(role: .close) { Feedback.tap(); dismiss() }
                 }
             }
         }

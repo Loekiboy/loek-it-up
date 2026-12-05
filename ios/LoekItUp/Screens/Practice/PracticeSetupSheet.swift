@@ -25,6 +25,8 @@ struct PracticeSetupSheet: View {
     /// De bewaarde sessie waarmee we verder gaan (alleen bij `resume`).
     @State private var resumeSession: PracticeSavedSession?
     @State private var resumeChecked = false
+    /// Pas na het inladen van de bewaarde instellingen trillen bij wijzigingen.
+    @State private var settingsHapticsReady = false
 
     private var list: WordList? { store.list(withID: listID) }
     private var words: [Word] { list.map { PracticeHelpers.words(in: $0, ids: wordIDs) } ?? [] }
@@ -58,7 +60,10 @@ struct PracticeSetupSheet: View {
             try? await Task.sleep(for: .milliseconds(450))
             if !Task.isCancelled { showSession = true }
         }
-        .onChange(of: settings) { _, newValue in saveSettings(newValue) }
+        .onChange(of: settings) { _, newValue in
+            saveSettings(newValue)
+            if settingsHapticsReady { Feedback.select() }
+        }
         .fullScreenCover(isPresented: $showSession, onDismiss: {
             if closeAfterSession { dismiss() }
         }) {
@@ -162,7 +167,7 @@ struct PracticeSetupSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuleer", systemImage: "xmark") { dismiss() }
+                    Button("Annuleer", systemImage: "xmark") { Feedback.tap(); dismiss() }
                 }
             }
             .safeAreaInset(edge: .bottom) { startButton }
@@ -175,7 +180,7 @@ struct PracticeSetupSheet: View {
         HStack(spacing: 16) {
             Image(systemName: mode.symbol)
                 .font(.system(.title, design: .rounded).weight(.semibold))
-                .foregroundStyle(accent == Theme.loekYellow ? Color.orange : accent)
+                .foregroundStyle(Theme.accentShade)
                 .frame(width: 64, height: 64)
                 .glassEffect(.regular.tint(Theme.loekYellow.opacity(0.35)), in: .rect(cornerRadius: 20))
             VStack(alignment: .leading, spacing: 4) {
@@ -235,7 +240,7 @@ struct PracticeSetupSheet: View {
         .disabled(!canStart)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
-        .sensoryFeedback(.impact(weight: .medium), trigger: startTaps)
+        .haptic(.impact(weight: .medium), trigger: startTaps)
     }
 
     // MARK: Instellingen bewaren
@@ -247,6 +252,7 @@ struct PracticeSetupSheet: View {
            let decoded = try? JSONDecoder().decode(StudySettings.self, from: data) {
             settings = decoded
         }
+        Task { @MainActor in settingsHapticsReady = true }
     }
 
     private func saveSettings(_ value: StudySettings) {

@@ -52,6 +52,7 @@ struct PracticeResultsView: View {
         .onAppear {
             withAnimation(.spring(response: 0.7, dampingFraction: 0.7).delay(0.1)) { appeared = true }
             withAnimation(.easeOut(duration: 1.0).delay(0.4)) { shownXP = summary.xp }
+            celebrate()
         }
     }
 
@@ -228,19 +229,38 @@ struct PracticeResultsView: View {
             .font(.system(.title3, design: .rounded).weight(.bold))
     }
 
+    // MARK: Trillen
+
+    /// Feestelijke trilling bij het verschijnen; sterker bij een 8 of hoger, en nog een rondje voor nieuwe badges.
+    private func celebrate() {
+        let hasBadges = !summary.badges.isEmpty
+        Task { @MainActor in
+            // Wachten tot het cijfer in beeld springt.
+            try? await Task.sleep(for: .milliseconds(150))
+            if summary.connectWon == false {
+                Feedback.error()
+            } else {
+                Feedback.celebrate(strong: summary.connectWon == true || result.grade >= 8)
+            }
+            guard hasBadges else { return }
+            try? await Task.sleep(for: .milliseconds(1100))
+            Feedback.celebrate(strong: true)
+        }
+    }
+
     // MARK: Knoppen
 
     private var buttons: some View {
         GlassEffectContainer(spacing: 12) {
             HStack(spacing: 12) {
-                Button(action: onRepeat) {
+                Button { Feedback.medium(); onRepeat() } label: {
                     Label("Nog een keer", systemImage: "arrow.clockwise")
                         .font(.system(.headline, design: .rounded))
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.glass)
 
-                Button(action: onDone) {
+                Button { Feedback.tap(); onDone() } label: {
                     Label("Klaar", systemImage: "checkmark")
                         .font(.system(.headline, design: .rounded))
                         .frame(maxWidth: .infinity, minHeight: 34)

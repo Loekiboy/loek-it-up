@@ -8,6 +8,8 @@ struct ProfileView: View {
     @AppStorage("accentColor") private var accentHex = "#FFD93D"
     /// Zelfde sleutel als `Feedback.Sound.isEnabled`.
     @AppStorage("soundsEnabled") private var soundsEnabled = true
+    /// Zelfde sleutel als `Feedback.hapticsEnabled`.
+    @AppStorage(Feedback.hapticsKey) private var hapticsEnabled = true
 
     @State private var showAccountSheet = false
     @State private var showFeedbackSheet = false
@@ -46,6 +48,7 @@ struct ProfileView: View {
             .sheet(isPresented: $showFeedbackSheet) { ProfileFeedbackSheet() }
             .confirmationDialog("Wil je uitloggen?", isPresented: $confirmLogout, titleVisibility: .visible) {
                 Button("Uitloggen", role: .destructive) {
+                    Feedback.heavy()
                     Task { await store.logout() }
                 }
                 Button("Annuleren", role: .cancel) {}
@@ -76,6 +79,7 @@ struct ProfileView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button("Uitloggen", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    Feedback.warning()
                     confirmLogout = true
                 }
                 .buttonStyle(.glass)
@@ -84,6 +88,7 @@ struct ProfileView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button {
+                    Feedback.medium()
                     showAccountSheet = true
                 } label: {
                     Label("Inloggen of account maken", systemImage: "person.crop.circle.badge.plus")
@@ -113,6 +118,7 @@ struct ProfileView: View {
                     Text("Donker").tag("dark")
                 }
                 .pickerStyle(.segmented)
+                .haptic(.selection, trigger: appearance)
             }
 
             VStack(alignment: .leading, spacing: 10) {
@@ -134,11 +140,22 @@ struct ProfileView: View {
                 Label("Geluidjes", systemImage: soundsEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     .contentTransition(.symbolEffect(.replace))
             }
+            .haptic(.selection, trigger: soundsEnabled)
+
+            Toggle(isOn: $hapticsEnabled) {
+                Label("Trillen (haptics)", systemImage: hapticsEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .onChange(of: hapticsEnabled) { _, enabled in
+                // Bij aanzetten meteen even voelen hoe het is.
+                if enabled { Feedback.impact(.medium, intensity: 0.8) }
+            }
 
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
                 Button {
+                    Feedback.tap()
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
@@ -154,8 +171,10 @@ struct ProfileView: View {
             Link(destination: APIClient.siteURL) {
                 settingsRow("Naar de website", symbol: "safari.fill", trailing: "arrow.up.right")
             }
+            .simultaneousGesture(TapGesture().onEnded { Feedback.tap() })
 
             Button {
+                Feedback.tap()
                 showFeedbackSheet = true
             } label: {
                 settingsRow("Feedback sturen", symbol: "envelope.fill", trailing: "chevron.right")
@@ -255,7 +274,11 @@ private struct ProfileHeader: View {
 
             if store.user != nil {
                 Button {
-                    Task { await store.syncNow() }
+                    Feedback.medium()
+                    Task {
+                        await store.syncNow()
+                        Feedback.syncFinished(failed: store.lastSyncError != nil)
+                    }
                 } label: {
                     Label(store.isSyncing ? "Bezig met synchroniseren…" : "Nu synchroniseren",
                           systemImage: "arrow.triangle.2.circlepath")
@@ -266,6 +289,7 @@ private struct ProfileHeader: View {
                 .disabled(!store.isOnline || store.isSyncing)
             } else {
                 Button {
+                    Feedback.medium()
                     showAccountSheet = true
                 } label: {
                     Label("Inloggen", systemImage: "person.crop.circle.badge.plus")

@@ -219,7 +219,7 @@ struct ProfileBadgesGrid: View {
             }
         }
         .alert(selected?.title ?? "", isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } })) {
-            Button("OK", role: .cancel) {}
+            Button("OK", role: .cancel) { Feedback.tap() }
         } message: {
             if let selected {
                 Text(progress.data.achievements.contains(selected.id)

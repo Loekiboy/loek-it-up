@@ -127,10 +127,12 @@ struct LoekIconTile: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: "#FEF4DB"), Color(hex: "#FCEBC2")], startPoint: .top, endPoint: .bottom))
+                .fill(LinearGradient(colors: [Theme.loekYellow.mix(with: .white, by: 0.82),
+                                              Theme.loekYellow.mix(with: .white, by: 0.6)],
+                                     startPoint: .top, endPoint: .bottom))
             LoekLogo()
-                .frame(height: size * 0.61)
-                .offset(x: size * 0.006, y: size * 0.016)
+                .frame(height: size * 0.83)
+                .offset(x: size * 0.004, y: size * 0.01)
         }
         .frame(width: size, height: size)
     }

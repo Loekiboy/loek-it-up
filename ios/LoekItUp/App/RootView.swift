@@ -22,9 +22,8 @@ struct RootView: View {
                 SearchView()
             }
         }
-        // Zoekveld op de TabView: iOS 26 toont het meteen onderin zodra je op Zoeken tikt.
-        .searchable(text: $router.searchText, prompt: "Lijsten en woorden")
         .tabBarMinimizeBehavior(.onScrollDown)
+        .haptic(.selection, trigger: router.selectedTab)
         .tabViewBottomAccessory(isEnabled: !store.isOnline || store.isSyncing) {
             if !store.isOnline {
                 Label("Offline — alles wordt bewaard en later gesynchroniseerd", systemImage: "wifi.slash")
@@ -69,7 +68,9 @@ private struct SharedListOpener: ViewModifier {
                     preview = WordList(title: shared.title, langFrom: shared.langFrom, langTo: shared.langTo,
                                        subject: subject?.id ?? "other", isPublic: false,
                                        words: shared.words.map { Word(term: $0.term, definition: $0.definition) })
+                    Feedback.soft()
                 } catch {
+                    Feedback.warning()
                     showError = true
                 }
             }

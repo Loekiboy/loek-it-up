@@ -49,11 +49,12 @@ struct DiscoverListPreview: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Sluiten", systemImage: "xmark") { dismiss() }
+                    Button("Sluiten", systemImage: "xmark") { Feedback.tap(); dismiss() }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
+                    Feedback.medium()
                     onSave()
                 } label: {
                     Label(alreadySaved ? "Al in mijn lijsten — openen" : "Opslaan in mijn lijsten",

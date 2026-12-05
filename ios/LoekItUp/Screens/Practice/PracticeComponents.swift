@@ -9,6 +9,9 @@ struct PracticeProgressCapsule: View {
     var showsScore = true
     @Environment(\.loekAccent) private var accent
 
+    /// 0…4: hoeveel kwarten van de sessie af zijn (voor een tikje per mijlpaal).
+    private var quarter: Int { total == 0 ? 0 : min(4, done * 4 / total) }
+
     private var fraction: Double { total == 0 ? 0 : min(1, Double(done) / Double(total)) }
 
     var body: some View {
@@ -49,6 +52,10 @@ struct PracticeProgressCapsule: View {
         .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Voortgang \(done) van \(total)")
+        .onChange(of: quarter) { old, new in
+            // 25 %, 50 %, 75 %: een stevig tikje (100 % viert het resultatenscherm).
+            if new > old && new < 4 { Feedback.impact(.rigid, intensity: 0.6 + 0.13 * Double(new)) }
+        }
     }
 }
 
@@ -68,6 +75,7 @@ struct PracticeSpeakerButton: View {
 
     var body: some View {
         Button {
+            Feedback.impact(.soft, intensity: 0.6)
             Feedback.speak(text, language: language)
         } label: {
             Image(systemName: "speaker.wave.2.fill")
@@ -85,7 +93,6 @@ struct PracticeSpeakerButton: View {
 struct PracticeSpecialCharacterBar: View {
     let language: String
     @Binding var text: String
-    @State private var tapCount = 0
 
     var body: some View {
         let characters = Languages.specialCharacters(for: language)
@@ -96,7 +103,7 @@ struct PracticeSpecialCharacterBar: View {
                         ForEach(characters, id: \.self) { character in
                             Button {
                                 text.append(character)
-                                tapCount += 1
+                                Feedback.tap()
                             } label: {
                                 Text(character)
                                     .font(.system(.title3, design: .rounded).weight(.semibold))
@@ -110,7 +117,6 @@ struct PracticeSpecialCharacterBar: View {
                 }
             }
             .scrollClipDisabled()
-            .sensoryFeedback(.selection, trigger: tapCount)
         }
     }
 }

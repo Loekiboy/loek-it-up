@@ -28,6 +28,11 @@ struct PracticeConnectView: View {
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.75), value: engine.visibleTiles.map(\.id))
         .task { await engine.run() }
+        .onChange(of: Int(engine.timeLeft.rounded(.up))) { old, new in
+            // Laatste 10 seconden: een tikje per seconde.
+            guard !engine.isFinished, new < old, new > 0, new <= 10 else { return }
+            Feedback.tick()
+        }
     }
 
     // MARK: Klok
@@ -116,6 +121,7 @@ struct PracticeConnectView: View {
         switch result {
         case true?:
             Feedback.correct()
+            Feedback.medium()
         case false?:
             Feedback.wrong()
             withAnimation(.spring) { showPenalty = true }

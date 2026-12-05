@@ -8,7 +8,8 @@ struct PracticeCardsView: View {
     @State private var flipped = false
     @State private var drag: CGSize = .zero
     @State private var flyOut: CGFloat = 0
-    @State private var swipeCount = 0
+    /// -1 = voorbij de "ken ik niet"-drempel, 1 = voorbij "ken ik", 0 = ertussen (voor het tikje bij de drempel).
+    @State private var dragZone = 0
 
     private let swipeThreshold: CGFloat = 110
 
@@ -30,7 +31,6 @@ struct PracticeCardsView: View {
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: engine.isRoundFinished)
-        .sensoryFeedback(.impact(weight: .medium), trigger: swipeCount)
     }
 
     // MARK: Stapel
@@ -89,7 +89,16 @@ struct PracticeCardsView: View {
 
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 12)
-            .onChanged { drag = $0.translation }
+            .onChanged { value in
+                if drag == .zero { Feedback.prepare() }
+                drag = value.translation
+                let zone = value.translation.width > swipeThreshold ? 1
+                    : value.translation.width < -swipeThreshold ? -1 : 0
+                if zone != dragZone {
+                    dragZone = zone
+                    Feedback.select()
+                }
+            }
             .onEnded { value in
                 let predicted = value.predictedEndTranslation.width
                 if value.translation.width > swipeThreshold || predicted > swipeThreshold * 2 {
@@ -97,6 +106,7 @@ struct PracticeCardsView: View {
                 } else if value.translation.width < -swipeThreshold || predicted < -swipeThreshold * 2 {
                     answer(knows: false)
                 } else {
+                    dragZone = 0
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { drag = .zero }
                 }
             }
@@ -146,6 +156,7 @@ struct PracticeCardsView: View {
                 VStack(spacing: 12) {
                     if !engine.unknownInRound.isEmpty {
                         Button {
+                            Feedback.medium()
                             flipped = false
                             drag = .zero
                             flyOut = 0
@@ -160,10 +171,10 @@ struct PracticeCardsView: View {
                         .buttonStyle(.glassProminent)
                     }
                     if engine.unknownInRound.isEmpty {
-                        Button(action: onFinish) { finishLabel }
+                        Button { Feedback.tap(); onFinish() } label: { finishLabel }
                             .buttonStyle(.glassProminent)
                     } else {
-                        Button(action: onFinish) { finishLabel }
+                        Button { Feedback.tap(); onFinish() } label: { finishLabel }
                             .buttonStyle(.glass)
                     }
                 }
@@ -196,16 +207,18 @@ struct PracticeCardsView: View {
 
     private func flip() {
         withAnimation(.spring(response: 0.55, dampingFraction: 0.75)) { flipped.toggle() }
-        Feedback.tap()
+        Feedback.snap()
     }
 
     private func answer(knows: Bool) {
         guard engine.current != nil else { return }
-        swipeCount += 1
+        dragZone = 0
         if knows { Feedback.correct() } else { Feedback.wrong() }
         withAnimation(.easeIn(duration: 0.22)) {
             flyOut = knows ? 600 : -600
         } completion: {
+            // Stevige klap als het kaartje van het scherm vliegt.
+            Feedback.impact(.heavy, intensity: 0.85)
             flipped = false
             drag = .zero
             flyOut = 0

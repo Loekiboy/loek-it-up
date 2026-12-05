@@ -168,6 +168,7 @@ struct PracticeSessionView: View {
 
     /// Kruisje: meteen stoppen. Wat al geoefend is telt mee; de rest wordt bewaard voor "Ga verder".
     private func stop() {
+        Feedback.medium()
         guard summary == nil, !stopped, let engine else { onClose(); return }
         stopped = true
         let log = engine.log
@@ -222,7 +223,8 @@ struct PracticeSessionView: View {
         var won: Bool?
         if case .connect(let e) = engine { won = e.didWin }
 
-        Feedback.complete()
+        // Het trillen (feestje) doet het resultatenscherm zelf.
+        Feedback.Sound.play("confetti", volume: 0.6)
         summary = PracticeOutcomeSummary(result: result, xp: xp, badges: badges,
                                          mistakes: log.mistakes, connectWon: won)
         self.engine = nil

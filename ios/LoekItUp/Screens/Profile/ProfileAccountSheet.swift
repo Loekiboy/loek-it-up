@@ -41,6 +41,7 @@ struct ProfileAccountSheet: View {
                         ForEach(Mode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    .haptic(.selection, trigger: mode)
 
                     VStack(spacing: 12) {
                         TextField("E-mailadres", text: $email)
@@ -89,6 +90,7 @@ struct ProfileAccountSheet: View {
                     }
 
                     Button {
+                        Feedback.medium()
                         Task { await submit() }
                     } label: {
                         Group {
@@ -114,7 +116,7 @@ struct ProfileAccountSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Sluiten", systemImage: "xmark") { dismiss() }
+                    Button("Sluiten", systemImage: "xmark") { Feedback.tap(); dismiss() }
                 }
             }
             .onChange(of: mode) { _, _ in error = nil }
@@ -132,6 +134,7 @@ struct ProfileAccountSheet: View {
             try await store.login(email: email.trimmingCharacters(in: .whitespaces), password: password,
                                   createAccount: mode == .signup)
             Feedback.complete()
+            Feedback.celebrate()
             dismiss()
         } catch {
             Feedback.wrong()

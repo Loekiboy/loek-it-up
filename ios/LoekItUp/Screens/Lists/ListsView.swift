@@ -59,6 +59,7 @@ struct ListsView: View {
 
                 ForEach(visibleLists) { list in
                     Button {
+                        Feedback.tap()
                         path.append(ListsRoute(listID: list.id))
                     } label: {
                         ListsRowCard(list: list)
@@ -68,14 +69,14 @@ struct ListsView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button { pendingDelete = list } label: {
+                        Button { Feedback.warning(); pendingDelete = list } label: {
                             Label("Verwijder", systemImage: "trash")
                         }
                         .tint(.red)
                     }
                     .contextMenu {
-                        Button("Bewerken", systemImage: "pencil") { editor = ListsEditorRequest(listID: list.id) }
-                        Button("Verwijderen", systemImage: "trash", role: .destructive) { pendingDelete = list }
+                        Button("Bewerken", systemImage: "pencil") { Feedback.tap(); editor = ListsEditorRequest(listID: list.id) }
+                        Button("Verwijderen", systemImage: "trash", role: .destructive) { Feedback.warning(); pendingDelete = list }
                     }
                 }
             }
@@ -90,12 +91,15 @@ struct ListsView: View {
                     } description: {
                         Text("Maak een nieuwe lijst of plak woorden uit een tekst.")
                     } actions: {
-                        Button("Nieuwe lijst") { editor = ListsEditorRequest(listID: nil) }
+                        Button("Nieuwe lijst") { Feedback.medium(); editor = ListsEditorRequest(listID: nil) }
                             .buttonStyle(.glassProminent)
                     }
                 }
             }
-            .refreshable { await store.syncNow() }
+            .refreshable {
+                await store.syncNow()
+                Feedback.syncFinished(failed: store.lastSyncError != nil)
+            }
             .navigationTitle("Lijsten")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -108,10 +112,11 @@ struct ListsView: View {
                     } label: {
                         Label("Sorteren", systemImage: "arrow.up.arrow.down")
                     }
+                    .haptic(.selection, trigger: sortOrder)
                 }
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { editor = ListsEditorRequest(listID: nil) } label: {
+                    Button { Feedback.tap(); editor = ListsEditorRequest(listID: nil) } label: {
                         Label("Nieuwe lijst", systemImage: "plus")
                     }
                 }
@@ -127,7 +132,7 @@ struct ListsView: View {
             ), titleVisibility: .visible, presenting: pendingDelete) { list in
                 Button("Verwijder \"\(list.title)\"", role: .destructive) {
                     withAnimation(.smooth) { store.delete(list) }
-                    Feedback.tap()
+                    Feedback.heavy()
                 }
                 Button("Annuleer", role: .cancel) {}
             } message: { list in

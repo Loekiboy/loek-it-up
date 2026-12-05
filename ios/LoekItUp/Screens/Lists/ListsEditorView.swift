@@ -38,12 +38,12 @@ struct ListsEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .cancel) {
-                        if hasChanges { confirmDiscard = true } else { dismiss() }
+                        if hasChanges { Feedback.warning(); confirmDiscard = true } else { Feedback.tap(); dismiss() }
                     } label: {
                         Label("Annuleer", systemImage: "xmark")
                     }
                     .confirmationDialog("Wijzigingen weggooien?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                        Button("Weggooien", role: .destructive) { dismiss() }
+                        Button("Weggooien", role: .destructive) { Feedback.heavy(); dismiss() }
                         Button("Verder bewerken", role: .cancel) {}
                     }
                 }
@@ -81,6 +81,7 @@ struct ListsEditorView: View {
                 }
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
+                .haptic(.selection, trigger: draft.langFrom)
                 Button {
                     Feedback.tap()
                     withAnimation(.smooth) { (draft.langFrom, draft.langTo) = (draft.langTo, draft.langFrom) }
@@ -95,6 +96,7 @@ struct ListsEditorView: View {
                 }
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
+                .haptic(.selection, trigger: draft.langTo)
             }
             .onChange(of: draft.langFrom) { autoSelectSubject() }
             .onChange(of: draft.langTo) { autoSelectSubject() }
@@ -104,10 +106,12 @@ struct ListsEditorView: View {
                     Label(subject.displayName, systemImage: subject.symbol).tag(subject.id)
                 }
             }
+            .haptic(.selection, trigger: draft.subject)
 
             Toggle(isOn: $draft.isPublic) {
                 Label("Openbaar", systemImage: "globe")
             }
+            .haptic(.selection, trigger: draft.isPublic)
         } header: {
             Text("Lijst")
         } footer: {
@@ -135,6 +139,7 @@ struct ListsEditorView: View {
                 .padding(.vertical, 4)
             }
             .onDelete { offsets in
+                Feedback.impact(.heavy, intensity: 0.7)
                 withAnimation { rows.remove(atOffsets: offsets) }
             }
 
@@ -144,6 +149,7 @@ struct ListsEditorView: View {
                 Label("Woord toevoegen", systemImage: "plus.circle.fill")
             }
             Button {
+                Feedback.tap()
                 showImport = true
             } label: {
                 Label("Plakken uit tekst", systemImage: "doc.on.clipboard")
@@ -202,6 +208,7 @@ struct ListsEditorView: View {
 
     private func addRow() {
         let row = ListsEditorRow()
+        Feedback.tap()
         withAnimation { rows.append(row) }
         focus = .term(row.id)
     }
@@ -320,6 +327,7 @@ private struct ListsPasteImportSheet: View {
                         .autocorrectionDisabled()
                     if UIPasteboard.general.hasStrings {
                         Button("Plak van klembord", systemImage: "doc.on.clipboard") {
+                            Feedback.tap()
                             text = UIPasteboard.general.string ?? text
                         }
                     }
@@ -351,7 +359,7 @@ private struct ListsPasteImportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { dismiss() } label: { Label("Annuleer", systemImage: "xmark") }
+                    Button(role: .cancel) { Feedback.tap(); dismiss() } label: { Label("Annuleer", systemImage: "xmark") }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {

@@ -7,6 +7,7 @@ struct SearchView: View {
     @Environment(AppRouter.self) private var router
     private var query: String { router.searchText }
     @State private var path: [ListsRoute] = []
+    @FocusState private var searchFocused: Bool
     @State private var publicResults: [WordList] = []
     @State private var isSearchingPublic = false
     @State private var publicError: String?
@@ -62,11 +63,53 @@ struct SearchView: View {
                 }
             }
             .navigationTitle("Zoeken")
+            .navigationBarTitleDisplayMode(.inline)
+            // Eigen zoekbalk die altijd zichtbaar bovenaan staat.
+            .safeAreaInset(edge: .top, spacing: 0) { searchBar }
+            .onAppear {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(250))
+                    searchFocused = true
+                }
+            }
             .navigationDestination(for: ListsRoute.self) { route in
                 ListsDetailView(listID: route.listID)
             }
             .task(id: trimmedQuery) { await searchPublic() }
         }
+    }
+
+    // MARK: Zoekbalk
+
+    private var searchBar: some View {
+        @Bindable var router = router
+        return HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.headline)
+                .foregroundStyle(.secondary)
+            TextField("Lijsten en woorden", text: $router.searchText)
+                .font(.system(.body, design: .rounded))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .focused($searchFocused)
+            if !query.isEmpty {
+                Button {
+                    Feedback.tap()
+                    router.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Wissen")
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
     }
 
     // MARK: Eigen resultaten
@@ -93,7 +136,7 @@ struct SearchView: View {
         if !listHits.isEmpty {
             Section("Lijsten") {
                 ForEach(listHits) { list in
-                    Button { path.append(ListsRoute(listID: list.id)) } label: {
+                    Button { Feedback.tap(); path.append(ListsRoute(listID: list.id)) } label: {
                         HStack(spacing: 12) {
                             SubjectBadge(subject: list.subjectInfo, size: 36)
                             VStack(alignment: .leading, spacing: 2) {
@@ -117,7 +160,7 @@ struct SearchView: View {
         if !wordHits.isEmpty {
             Section("Woorden") {
                 ForEach(wordHits) { hit in
-                    Button { path.append(ListsRoute(listID: hit.list.id)) } label: {
+                    Button { Feedback.tap(); path.append(ListsRoute(listID: hit.list.id)) } label: {
                         HStack(spacing: 12) {
                             Circle()
                                 .fill(ListsStyle.masteryColor(hit.word.mastery))
@@ -195,7 +238,7 @@ struct SearchView: View {
             }
             Spacer()
             if let copyID = savedCopies[list.id] {
-                Button("Open") { path.append(ListsRoute(listID: copyID)) }
+                Button("Open") { Feedback.tap(); path.append(ListsRoute(listID: copyID)) }
                     .buttonStyle(.glass)
             } else {
                 Button("Opslaan") {

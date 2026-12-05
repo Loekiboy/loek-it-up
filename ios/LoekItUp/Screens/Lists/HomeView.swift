@@ -83,6 +83,7 @@ struct HomeView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             Button {
+                Feedback.tap()
                 path.append(ListsRoute(listID: list.id))
             } label: {
                 HStack(spacing: 14) {
@@ -105,7 +106,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
 
             Button {
-                Feedback.tap()
+                Feedback.medium()
                 practice = ListsPracticeRequest(listID: list.id, mode: mode, resume: saved != nil)
             } label: {
                 Label(saved != nil ? "Ga verder · \(mode.title)" : "Oefen opnieuw · \(mode.title)", systemImage: "play.fill")
@@ -169,6 +170,7 @@ struct HomeView: View {
                     .font(ListsStyle.headline)
                 Spacer()
                 Button {
+                    Feedback.tap()
                     showEditor = true
                 } label: {
                     Image(systemName: "plus")
@@ -199,7 +201,7 @@ struct HomeView: View {
 
             LazyVStack(spacing: 12) {
                 ForEach(recentlyPracticed) { list in
-                    Button { path.append(ListsRoute(listID: list.id)) } label: {
+                    Button { Feedback.tap(); path.append(ListsRoute(listID: list.id)) } label: {
                         ListsRowCard(list: list)
                     }
                     .buttonStyle(.plain)
@@ -208,7 +210,7 @@ struct HomeView: View {
             .animation(.smooth, value: subjectFilter)
 
             if subjectFilter == nil && store.lists.count > 10 {
-                Button("Alle \(store.lists.count) lijsten bekijken") { router.selectedTab = .lists }
+                Button("Alle \(store.lists.count) lijsten bekijken") { Feedback.tap(); router.selectedTab = .lists }
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
@@ -246,11 +248,11 @@ struct HomeView: View {
                 .multilineTextAlignment(.center)
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    Button { showEditor = true } label: {
+                    Button { Feedback.medium(); showEditor = true } label: {
                         Label("Nieuwe lijst", systemImage: "plus").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
-                    Button { router.selectedTab = .search } label: {
+                    Button { Feedback.tap(); router.selectedTab = .search } label: {
                         Label("Zoek openbare lijsten", systemImage: "magnifyingglass").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
@@ -302,6 +304,9 @@ private struct HomeGoalCard: View {
         }
         .glassCard(tint: Theme.loekYellow.opacity(0.12))
         .animation(.smooth, value: todayWords)
+        .onChange(of: goalProgress >= 1) { wasReached, isReached in
+            if !wasReached && isReached { Feedback.celebrate() }
+        }
     }
 
     private func stat(value: Int, label: String, symbol: String, color: Color) -> some View {

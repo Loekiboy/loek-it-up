@@ -5,11 +5,42 @@ struct PracticeQuestionModeView: View {
     let engine: any PracticeQuestionEngine
 
     var body: some View {
-        if let prompt = engine.current {
-            PracticeQuestionCard(prompt: prompt, engine: engine)
-                .id(prompt.id)
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                        removal: .move(edge: .leading).combined(with: .opacity)))
+        Group {
+            if let prompt = engine.current {
+                PracticeQuestionCard(prompt: prompt, engine: engine)
+                    .id(prompt.id)
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .move(edge: .leading).combined(with: .opacity)))
+            }
+        }
+        .onChange(of: engine.current?.id) { old, new in
+            if old != nil, new != nil { nextQuestionHaptic() }
+        }
+        .onChange(of: engine.current.map { stageKey($0.kind) }) { old, new in
+            if let old, let new { stageHaptic(from: old, to: new) }
+        }
+    }
+
+    /// Volgende vraag: zacht tikje (de toets tikt al bij het insturen).
+    private func nextQuestionHaptic() {
+        guard engine.showsFeedback else { return }
+        Feedback.soft()
+    }
+
+    /// Bij "Leren": ander soort vraag (bekijken → overtypen → kiezen → typen → herhaling) voelt steviger.
+    private func stageHaptic(from old: String, to new: String) {
+        guard engine is PracticeStepsEngine, old != new else { return }
+        Feedback.impact(.rigid, intensity: new == "review" ? 1 : 0.7)
+    }
+
+    private func stageKey(_ kind: PracticePrompt.Kind) -> String {
+        switch kind {
+        case .flash: "flash"
+        case .copy: "copy"
+        case .choice: "choice"
+        case .typing: "typing"
+        case .review: "review"
+        case .exam: "exam"
         }
     }
 }
@@ -105,7 +136,7 @@ private struct PracticeQuestionCard: View {
                             .foregroundStyle(.secondary)
                         Text(question.answer)
                             .font(.system(.title, design: .rounded).weight(.bold))
-                            .foregroundStyle(accent == Theme.loekYellow ? Color.orange : accent)
+                            .foregroundStyle(Theme.accentShade)
                             .textSelection(.enabled)
                     }
                     Spacer()
@@ -231,7 +262,7 @@ private struct PracticeQuestionCard: View {
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.glassProminent)
-                .sensoryFeedback(.impact(weight: .light), trigger: acknowledged)
+                .haptic(.impact(weight: .light), trigger: acknowledged)
             } else if prompt.isTyped {
                 typingBar
             } else if case .wrong = outcome {
@@ -257,6 +288,7 @@ private struct PracticeQuestionCard: View {
                         overrideAnswer()
                     } label: {
                         actionLabel("Dat bedoelde ik", systemImage: "checkmark")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
                     .controlSize(.large)
@@ -299,8 +331,13 @@ private struct PracticeQuestionCard: View {
         Button {
             engine.advance(from: prompt.id)
         } label: {
-            actionLabel("Volgende", systemImage: "arrow.right")
+            // Alleen een pijl: zo past "Dat bedoelde ik" er altijd voluit naast.
+            Image(systemName: "arrow.right")
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .frame(width: 50, height: 50)
+                .contentShape(.rect)
         }
+        .accessibilityLabel("Volgende")
         .buttonStyle(.glassProminent)
         .controlSize(.large)
         .keyboardShortcut(.defaultAction)
@@ -315,9 +352,10 @@ private struct PracticeQuestionCard: View {
             Text(title)
                 .font(.system(.headline, design: .rounded))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: true, vertical: false)
         }
-        .frame(maxWidth: .infinity, minHeight: 50, maxHeight: 50)
+        .frame(minHeight: 50, maxHeight: 50)
+        .padding(.horizontal, 6)
         .contentShape(.rect)
     }
 
@@ -378,6 +416,7 @@ private struct PracticeQuestionCard: View {
 
     private func advanceSoon(after delay: Duration) {
         let id = prompt.id
+        Feedback.prepare()
         Task { @MainActor in
             try? await Task.sleep(for: delay)
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
