@@ -49,17 +49,17 @@ enum ListsStyle {
 
     static func masteryTitle(_ mastery: Word.Mastery) -> String {
         switch mastery {
-        case .new: "Nieuw"
-        case .learning: "Bezig"
-        case .mastered: "Geleerd"
+        case .new: String(localized: "Nieuw")
+        case .learning: String(localized: "Bezig")
+        case .mastered: String(localized: "Geleerd")
         }
     }
 
     static func statusTitle(_ status: WordList.Status) -> String {
         switch status {
-        case .notStarted: "Nieuw"
-        case .inProgress: "Bezig"
-        case .completed: "Klaar"
+        case .notStarted: String(localized: "Nieuw")
+        case .inProgress: String(localized: "Bezig")
+        case .completed: String(localized: "Klaar")
         }
     }
 
@@ -72,11 +72,11 @@ enum ListsStyle {
     }
 
     static func wordCount(_ count: Int) -> String {
-        count == 1 ? "1 woord" : "\(count) woorden"
+        count == 1 ? String(localized: "1 woord") : String(localized: "\(count) woorden")
     }
 
     static func languages(_ list: WordList) -> String {
-        "\(list.langFrom) → \(list.langTo)"
+        "\(Languages.displayName(list.langFrom)) → \(Languages.displayName(list.langTo))"
     }
 
     static let headline = Font.system(.title3, design: .rounded, weight: .bold)

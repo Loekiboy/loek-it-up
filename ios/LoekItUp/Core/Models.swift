@@ -144,6 +144,9 @@ struct Subject: Identifiable, Hashable {
         all.first { $0.id == id } ?? all.first { $0.id == "other" }!
     }
 
+    /// Naam om te tonen, in de taal van de app (`name` blijft de Nederlandse naam).
+    var displayName: String { Languages.displayName(name) }
+
     /// Kies een vak dat bij een taal past (bijv. "Engels" → engels).
     static func forLanguage(_ language: String) -> Subject? {
         all.first { $0.name == language }
@@ -154,6 +157,36 @@ enum Languages {
     static let all = ["Nederlands", "Engels", "Frans", "Duits", "Spaans", "Italiaans", "Portugees", "Latijn",
                       "Grieks", "Arabisch", "Turks", "Chinees", "Japans", "Koreaans", "Russisch", "Zweeds",
                       "Deens", "Noors", "Overig"]
+
+    /// Naam van een taal (of vak) om te tonen, in de taal van de app. Opgeslagen
+    /// waarden blijven de Nederlandse namen ("Engels", "Frans" …).
+    static func displayName(_ name: String) -> String {
+        switch name {
+        case "Nederlands": String(localized: "Nederlands")
+        case "Engels": String(localized: "Engels")
+        case "Frans": String(localized: "Frans")
+        case "Duits": String(localized: "Duits")
+        case "Spaans": String(localized: "Spaans")
+        case "Italiaans": String(localized: "Italiaans")
+        case "Portugees": String(localized: "Portugees")
+        case "Latijn": String(localized: "Latijn")
+        case "Grieks": String(localized: "Grieks")
+        case "Arabisch": String(localized: "Arabisch")
+        case "Turks": String(localized: "Turks")
+        case "Chinees": String(localized: "Chinees")
+        case "Japans": String(localized: "Japans")
+        case "Koreaans": String(localized: "Koreaans")
+        case "Russisch": String(localized: "Russisch")
+        case "Zweeds": String(localized: "Zweeds")
+        case "Deens": String(localized: "Deens")
+        case "Noors": String(localized: "Noors")
+        case "Overig": String(localized: "Overig")
+        case "Natuurkunde": String(localized: "Natuurkunde")
+        case "Scheikunde": String(localized: "Scheikunde")
+        case "Biologie": String(localized: "Biologie")
+        default: name
+        }
+    }
 
     /// BCP-47-code voor uitspraak (AVSpeechSynthesizer).
     static func speechCode(for language: String) -> String? {
@@ -190,21 +223,21 @@ enum StudyMode: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .steps: "Leren"
-        case .typing: "Typen"
-        case .cards: "Woordkaartjes"
-        case .exam: "Toets"
-        case .connect: "Koppelrace"
+        case .steps: String(localized: "Leren")
+        case .typing: String(localized: "Typen")
+        case .cards: String(localized: "Woordkaartjes")
+        case .exam: String(localized: "Toets")
+        case .connect: String(localized: "Koppelrace")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .steps: "Stap voor stap: bekijken, kiezen, typen"
-        case .typing: "Typ het antwoord tot je het kent"
-        case .cards: "Omdraaien en vegen: ken je het?"
-        case .exam: "Elk woord één keer, cijfer aan het eind"
-        case .connect: "Koppel woorden tegen de klok"
+        case .steps: String(localized: "Stap voor stap: bekijken, kiezen, typen")
+        case .typing: String(localized: "Typ het antwoord tot je het kent")
+        case .cards: String(localized: "Omdraaien en vegen: ken je het?")
+        case .exam: String(localized: "Elk woord één keer, cijfer aan het eind")
+        case .connect: String(localized: "Koppel woorden tegen de klok")
         }
     }
 
@@ -234,9 +267,9 @@ enum Direction: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .termToDefinition: "Woord → vertaling"
-        case .definitionToTerm: "Vertaling → woord"
-        case .mixed: "Door elkaar"
+        case .termToDefinition: String(localized: "Woord → vertaling")
+        case .definitionToTerm: String(localized: "Vertaling → woord")
+        case .mixed: String(localized: "Door elkaar")
         }
     }
 }

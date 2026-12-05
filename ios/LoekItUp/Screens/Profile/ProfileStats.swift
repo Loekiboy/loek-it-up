@@ -38,9 +38,9 @@ struct ProfileStatsSection: View {
 }
 
 private struct ProfileStatTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    let detail: String
+    let detail: LocalizedStringKey
     let symbol: String
     let color: Color
 
@@ -81,7 +81,7 @@ private struct ProfileWeekChart: View {
 
     private var days: [Day] {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "nl_NL")
+        formatter.locale = .current
         formatter.dateFormat = "EEEEEE" // "ma", "di", …
         return progress.lastSevenDays.enumerated().map { index, entry in
             Day(id: index, label: formatter.string(from: entry.date), count: entry.count,
@@ -212,7 +212,7 @@ struct ProfileBadgesGrid: View {
                             .opacity(isUnlocked ? 1 : 0.55)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(badge.title), \(isUnlocked ? "behaald" : "nog niet behaald")")
+                        .accessibilityLabel(isUnlocked ? "\(badge.title), behaald" : "\(badge.title), nog niet behaald")
                         .accessibilityHint(badge.detail)
                     }
                 }

@@ -149,19 +149,19 @@ final class ProgressStore {
     // MARK: Badges
 
     static let allAchievements: [Achievement] = [
-        Achievement(id: "first_session", title: "Eerste sessie", detail: "Je eerste oefensessie afgerond", symbol: "star.fill"),
-        Achievement(id: "streak_3", title: "3 dagen op rij", detail: "Drie dagen achter elkaar geoefend", symbol: "flame.fill"),
-        Achievement(id: "streak_7", title: "Weekstrijder", detail: "Zeven dagen achter elkaar geoefend", symbol: "flame.circle.fill"),
-        Achievement(id: "streak_30", title: "Maandkampioen", detail: "Dertig dagen achter elkaar", symbol: "crown.fill"),
-        Achievement(id: "xp_100", title: "100 XP", detail: "Verdien 100 XP", symbol: "bolt.fill"),
-        Achievement(id: "xp_1000", title: "1000 XP", detail: "Verdien 1000 XP", symbol: "bolt.circle.fill"),
-        Achievement(id: "xp_5000", title: "5000 XP", detail: "Verdien 5000 XP", symbol: "bolt.shield.fill"),
-        Achievement(id: "correct_50", title: "50 goed", detail: "50 antwoorden goed", symbol: "checkmark.circle.fill"),
-        Achievement(id: "correct_500", title: "500 goed", detail: "500 antwoorden goed", symbol: "checkmark.seal.fill"),
-        Achievement(id: "correct_2000", title: "2000 goed", detail: "2000 antwoorden goed", symbol: "rosette"),
-        Achievement(id: "sessions_10", title: "10 sessies", detail: "Tien keer geoefend", symbol: "10.circle.fill"),
-        Achievement(id: "sessions_50", title: "50 sessies", detail: "Vijftig keer geoefend", symbol: "50.circle.fill"),
-        Achievement(id: "daily_goal", title: "Dagdoel gehaald", detail: "Je dagdoel bereikt", symbol: "target"),
+        Achievement(id: "first_session", title: String(localized: "Eerste sessie"), detail: String(localized: "Je eerste oefensessie afgerond"), symbol: "star.fill"),
+        Achievement(id: "streak_3", title: String(localized: "3 dagen op rij"), detail: String(localized: "Drie dagen achter elkaar geoefend"), symbol: "flame.fill"),
+        Achievement(id: "streak_7", title: String(localized: "Weekstrijder"), detail: String(localized: "Zeven dagen achter elkaar geoefend"), symbol: "flame.circle.fill"),
+        Achievement(id: "streak_30", title: String(localized: "Maandkampioen"), detail: String(localized: "Dertig dagen achter elkaar"), symbol: "crown.fill"),
+        Achievement(id: "xp_100", title: String(localized: "100 XP"), detail: String(localized: "Verdien 100 XP"), symbol: "bolt.fill"),
+        Achievement(id: "xp_1000", title: String(localized: "1000 XP"), detail: String(localized: "Verdien 1000 XP"), symbol: "bolt.circle.fill"),
+        Achievement(id: "xp_5000", title: String(localized: "5000 XP"), detail: String(localized: "Verdien 5000 XP"), symbol: "bolt.shield.fill"),
+        Achievement(id: "correct_50", title: String(localized: "50 goed"), detail: String(localized: "50 antwoorden goed"), symbol: "checkmark.circle.fill"),
+        Achievement(id: "correct_500", title: String(localized: "500 goed"), detail: String(localized: "500 antwoorden goed"), symbol: "checkmark.seal.fill"),
+        Achievement(id: "correct_2000", title: String(localized: "2000 goed"), detail: String(localized: "2000 antwoorden goed"), symbol: "rosette"),
+        Achievement(id: "sessions_10", title: String(localized: "10 sessies"), detail: String(localized: "Tien keer geoefend"), symbol: "10.circle.fill"),
+        Achievement(id: "sessions_50", title: String(localized: "50 sessies"), detail: String(localized: "Vijftig keer geoefend"), symbol: "50.circle.fill"),
+        Achievement(id: "daily_goal", title: String(localized: "Dagdoel gehaald"), detail: String(localized: "Je dagdoel bereikt"), symbol: "target"),
     ]
 
     private func checkAchievements() {

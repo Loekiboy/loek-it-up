@@ -84,7 +84,7 @@ private struct PracticeQuestionCard: View {
     private var promptCard: some View {
         VStack(spacing: 16) {
             HStack(alignment: .top) {
-                Text(question.promptLanguage)
+                Text(Languages.displayName(question.promptLanguage))
                     .font(.system(.caption, design: .rounded).weight(.semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(.secondary)
@@ -99,7 +99,7 @@ private struct PracticeQuestionCard: View {
                 Divider()
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(question.answerLanguage)
+                        Text(Languages.displayName(question.answerLanguage))
                             .font(.system(.caption, design: .rounded).weight(.semibold))
                             .textCase(.uppercase)
                             .foregroundStyle(.secondary)
@@ -198,7 +198,7 @@ private struct PracticeQuestionCard: View {
     private var feedbackPanel: some View {
         switch outcome {
         case .correct, .overridden:
-            Label(outcome == .overridden ? "Goedgerekend!" : PracticeQuestionCard.praise.randomElement()!,
+            Label(outcome == .overridden ? String(localized: "Goedgerekend!") : PracticeQuestionCard.praise.randomElement()!,
                   systemImage: "checkmark.circle.fill")
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .foregroundStyle(.green)
@@ -213,7 +213,8 @@ private struct PracticeQuestionCard: View {
         }
     }
 
-    private static let praise = ["Goed zo!", "Top!", "Helemaal goed!", "Lekker bezig!", "Knap!", "Super!"]
+    private static let praise = [String(localized: "Goed zo!"), String(localized: "Top!"), String(localized: "Helemaal goed!"),
+                                  String(localized: "Lekker bezig!"), String(localized: "Knap!"), String(localized: "Super!")]
 
     // MARK: Onderbalk
 
@@ -306,7 +307,7 @@ private struct PracticeQuestionCard: View {
     }
 
     /// Zelfde opmaak voor "Volgende" en "Dat bedoelde ik": even hoog, icoon midden naast de tekst.
-    private func actionLabel(_ title: String, systemImage: String) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: systemImage)
                 .font(.system(.headline, design: .rounded).weight(.bold))

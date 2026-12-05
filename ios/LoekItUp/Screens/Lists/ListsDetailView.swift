@@ -106,7 +106,7 @@ struct ListsDetailView: View {
                         Button {
                             start(list, mode: .typing, wordIDs: list.hardestWords.map(\.id))
                         } label: {
-                            ListsModeTile(title: "Noodstop", subtitle: "Typ de 10 lastigste woorden",
+                            ListsModeTile(title: String(localized: "Noodstop"), subtitle: String(localized: "Typ de 10 lastigste woorden"),
                                           symbol: "exclamationmark.octagon.fill", tint: .red)
                         }
                         .buttonStyle(.plain)
@@ -336,7 +336,7 @@ private struct ListsDetailHeader: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         SubjectBadge(subject: list.subjectInfo, size: 32)
-                        Text(list.subjectInfo.name)
+                        Text(list.subjectInfo.displayName)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(list.subjectInfo.color)
                         if list.isPublic {
@@ -364,9 +364,9 @@ private struct ListsDetailHeader: View {
                 .accessibilityLabel("\(list.progressPct) procent geleerd")
             }
             HStack(spacing: 10) {
-                countPill(count(.new), label: "nieuw", color: .gray)
-                countPill(count(.learning), label: "bezig", color: .orange)
-                countPill(count(.mastered), label: "geleerd", color: .green)
+                countPill(count(.new), label: String(localized: "nieuw"), color: .gray)
+                countPill(count(.learning), label: String(localized: "bezig"), color: .orange)
+                countPill(count(.mastered), label: String(localized: "geleerd"), color: .green)
             }
         }
         .glassCard(tint: list.subjectInfo.color.opacity(0.08))

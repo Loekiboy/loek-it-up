@@ -137,6 +137,20 @@ struct ProfileView: View {
 
             Divider()
 
+            VStack(alignment: .leading, spacing: 6) {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    settingsRow("Taal", symbol: "globe", trailing: "arrow.up.right")
+                }
+                .buttonStyle(.plain)
+                Text("Kies de taal van de app (Nederlands of Engels) bij Taal in de instellingen van je iPhone.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             Link(destination: APIClient.siteURL) {
                 settingsRow("Naar de website", symbol: "safari.fill", trailing: "arrow.up.right")
             }
@@ -175,7 +189,7 @@ struct ProfileView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func settingsRow(_ title: String, symbol: String, trailing: String) -> some View {
+    private func settingsRow(_ title: LocalizedStringKey, symbol: String, trailing: String) -> some View {
         HStack {
             Label(title, systemImage: symbol)
                 .foregroundStyle(.primary)
@@ -191,16 +205,16 @@ struct ProfileView: View {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String ?? "1"
-        return "versie \(version) (\(build))"
+        return String(localized: "versie \(version) (\(build))")
     }
 }
 
 /// Titel boven een blok op het profielscherm.
 struct ProfileSectionTitle: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
 
-    init(_ title: String, symbol: String) {
+    init(_ title: LocalizedStringKey, symbol: String) {
         self.title = title
         self.symbol = symbol
     }
@@ -223,7 +237,7 @@ private struct ProfileHeader: View {
             HStack(spacing: 16) {
                 LoekAvatar(size: 72)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(store.user?.email ?? "Niet ingelogd")
+                    Text(store.user?.email ?? String(localized: "Niet ingelogd"))
                         .font(.system(.title3, design: .rounded).weight(.bold))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
@@ -279,7 +293,7 @@ private struct ProfileHeader: View {
                 } else if store.isSyncing {
                     Text("Synchroniseren…")
                 } else if let date = store.lastSyncDate {
-                    Text("Online · gesynchroniseerd \(date.formatted(.relative(presentation: .named).locale(Locale(identifier: "nl_NL"))))")
+                    Text("Online · gesynchroniseerd \(date.formatted(.relative(presentation: .named)))")
                 } else {
                     Text("Online · nog niet gesynchroniseerd")
                 }

@@ -177,7 +177,7 @@ struct PracticeCardsView: View {
             .frame(maxWidth: .infinity, minHeight: 34)
     }
 
-    private func summaryTile(value: Int, title: String, color: Color) -> some View {
+    private func summaryTile(value: Int, title: LocalizedStringKey, color: Color) -> some View {
         VStack(spacing: 4) {
             Text("\(value)")
                 .font(.system(.largeTitle, design: .rounded).weight(.heavy))
@@ -227,9 +227,9 @@ struct PracticeFlashcard: View {
 
     var body: some View {
         ZStack {
-            face(text: question.prompt, language: question.promptLanguage, caption: "Woord", tint: nil)
+            face(text: question.prompt, language: question.promptLanguage, caption: String(localized: "Woord"), tint: nil)
                 .opacity(flipped ? 0 : 1)
-            face(text: question.answer, language: question.answerLanguage, caption: "Antwoord",
+            face(text: question.answer, language: question.answerLanguage, caption: String(localized: "Antwoord"),
                  tint: Theme.loekYellow.opacity(0.22))
                 .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
                 .opacity(flipped ? 1 : 0)
@@ -249,7 +249,7 @@ struct PracticeFlashcard: View {
     private func face(text: String, language: String, caption: String, tint: Color?) -> some View {
         VStack(spacing: 14) {
             HStack {
-                Text("\(caption) · \(language)")
+                Text(verbatim: "\(caption) · \(Languages.displayName(language))")
                     .font(.system(.caption, design: .rounded).weight(.semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(.secondary)

@@ -6,9 +6,9 @@ enum ListsSortOrder: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .recent: "Recent"
+        case .recent: String(localized: "Recent")
         case .alphabetical: "A–Z"
-        case .progress: "Voortgang"
+        case .progress: String(localized: "Voortgang")
         }
     }
     var symbol: String {
@@ -140,9 +140,9 @@ struct ListsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    chip(title: "Alles", symbol: "square.grid.2x2.fill", color: Theme.loekYellow, id: nil)
+                    chip(title: String(localized: "Alles"), symbol: "square.grid.2x2.fill", color: Theme.loekYellow, id: nil)
                     ForEach(subjects) { subject in
-                        chip(title: subject.name, symbol: subject.symbol, color: subject.color, id: subject.id)
+                        chip(title: subject.displayName, symbol: subject.symbol, color: subject.color, id: subject.id)
                     }
                 }
                 .padding(.horizontal, 16)

@@ -8,6 +8,7 @@ struct ProfileAccountSheet: View {
     private enum Mode: String, CaseIterable, Identifiable {
         case login = "Inloggen", signup = "Account maken"
         var id: String { rawValue }
+        var title: String { self == .login ? String(localized: "Inloggen") : String(localized: "Account maken") }
     }
 
     private enum Field { case email, password }
@@ -37,7 +38,7 @@ struct ProfileAccountSheet: View {
                         .multilineTextAlignment(.center)
 
                     Picker("Soort", selection: $mode) {
-                        ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Mode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
 
@@ -94,7 +95,7 @@ struct ProfileAccountSheet: View {
                             if isBusy {
                                 ProgressView()
                             } else {
-                                Text(mode.rawValue)
+                                Text(mode.title)
                             }
                         }
                         .font(.system(.headline, design: .rounded))

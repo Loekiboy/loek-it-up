@@ -174,7 +174,7 @@ actor APIClient {
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let message = (try? decoder.decode(ErrorBody.self, from: data))?.error ?? "Serverfout (\(status))"
+            let message = (try? decoder.decode(ErrorBody.self, from: data))?.error ?? String(localized: "Serverfout (\(status))")
             throw APIError(message: message, status: status)
         }
         if data.isEmpty, let empty = try? decoder.decode(R.self, from: Data("{}".utf8)) { return empty }

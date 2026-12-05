@@ -79,7 +79,7 @@ struct DiscoverListPreview: View {
                 Text(list.title)
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(list.langFrom) → \(list.langTo)")
+                Text(ListsStyle.languages(list))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(list.words.count == 1 ? "1 woord" : "\(list.words.count) woorden")

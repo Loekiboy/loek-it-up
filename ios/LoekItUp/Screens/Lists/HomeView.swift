@@ -182,10 +182,10 @@ struct HomeView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     GlassEffectContainer(spacing: 8) {
                         HStack(spacing: 8) {
-                            filterChip(title: "Alles", symbol: "square.grid.2x2.fill", color: Theme.loekYellow,
+                            filterChip(title: String(localized: "Alles"), symbol: "square.grid.2x2.fill", color: Theme.loekYellow,
                                        isOn: subjectFilter == nil) { subjectFilter = nil }
                             ForEach(subjectsInUse) { subject in
-                                filterChip(title: subject.name, symbol: subject.symbol, color: subject.color,
+                                filterChip(title: subject.displayName, symbol: subject.symbol, color: subject.color,
                                            isOn: subjectFilter == subject.id) {
                                     subjectFilter = subjectFilter == subject.id ? nil : subject.id
                                 }
@@ -293,7 +293,7 @@ private struct HomeGoalCard: View {
                 Text(goalProgress >= 1 ? "Dagdoel gehaald! 🎉" : "Dagdoel")
                     .font(ListsStyle.headline)
                 HStack(spacing: 18) {
-                    stat(value: streak, label: streak == 1 ? "dag op rij" : "dagen op rij",
+                    stat(value: streak, label: streak == 1 ? String(localized: "dag op rij") : String(localized: "dagen op rij"),
                          symbol: "flame.fill", color: streak > 0 ? .orange : .gray)
                     stat(value: totalXp, label: "XP", symbol: "bolt.fill", color: Theme.loekYellow)
                 }

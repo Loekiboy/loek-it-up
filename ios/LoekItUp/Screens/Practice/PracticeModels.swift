@@ -80,12 +80,12 @@ struct PracticePrompt: Identifiable {
 
     var label: String {
         switch kind {
-        case .flash: "Bekijk het woord"
-        case .copy: "Typ het over"
-        case .choice: "Kies het goede antwoord"
-        case .typing: "Typ de vertaling"
-        case .review: "Herhaling"
-        case .exam: "Toets"
+        case .flash: String(localized: "Bekijk het woord")
+        case .copy: String(localized: "Typ het over")
+        case .choice: String(localized: "Kies het goede antwoord")
+        case .typing: String(localized: "Typ de vertaling")
+        case .review: String(localized: "Herhaling")
+        case .exam: String(localized: "Toets")
         }
     }
 

@@ -196,15 +196,18 @@ struct PracticeSetupSheet: View {
 
     private var wordCountText: String {
         let count = words.count
-        if count == 0 { return "Nog geen woorden in deze lijst" }
+        if count == 0 { return String(localized: "Nog geen woorden in deze lijst") }
         if mode == .connect {
             let n = min(8, count)
-            return "\(n) \(n == 1 ? "paar" : "paren") · \(max(45, n * 12)) seconden"
+            let seconds = max(45, n * 12)
+            return n == 1 ? String(localized: "1 paar · \(seconds) seconden")
+                          : String(localized: "\(n) paren · \(seconds) seconden")
         }
-        return "\(count) \(count == 1 ? "woord" : "woorden")" + (wordIDs.isEmpty ? "" : " geselecteerd")
+        if wordIDs.isEmpty { return ListsStyle.wordCount(count) }
+        return count == 1 ? String(localized: "1 woord geselecteerd") : String(localized: "\(count) woorden geselecteerd")
     }
 
-    private func stageLabel(_ title: String, _ symbol: String, _ detail: String) -> some View {
+    private func stageLabel(_ title: LocalizedStringKey, _ symbol: String, _ detail: LocalizedStringKey) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

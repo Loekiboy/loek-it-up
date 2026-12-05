@@ -20,11 +20,11 @@ struct PracticeResultsView: View {
     }
 
     private var title: String {
-        if summary.connectWon == true { return "Op tijd gekoppeld!" }
-        if summary.connectWon == false { return "De tijd is op!" }
-        if result.grade >= 8 { return "Fantastisch gedaan!" }
-        if result.grade >= 5.5 { return "Goed bezig!" }
-        return "Blijf oefenen!"
+        if summary.connectWon == true { return String(localized: "Op tijd gekoppeld!") }
+        if summary.connectWon == false { return String(localized: "De tijd is op!") }
+        if result.grade >= 8 { return String(localized: "Fantastisch gedaan!") }
+        if result.grade >= 5.5 { return String(localized: "Goed bezig!") }
+        return String(localized: "Blijf oefenen!")
     }
 
     var body: some View {
@@ -64,7 +64,7 @@ struct PracticeResultsView: View {
                 .font(.system(.largeTitle, design: .rounded).weight(.bold))
                 .multilineTextAlignment(.center)
 
-            Text(String(format: "%.1f", locale: Locale(identifier: "nl_NL"), result.grade))
+            Text(String(format: "%.1f", locale: .current, result.grade))
                 .font(.system(size: 76, weight: .heavy, design: .rounded))
                 .foregroundStyle(gradeColor)
                 .scaleEffect(appeared ? 1 : 0.4)
@@ -104,7 +104,7 @@ struct PracticeResultsView: View {
         }
     }
 
-    private func statTile(value: String, title: String, symbol: String, color: Color) -> some View {
+    private func statTile(value: String, title: LocalizedStringKey, symbol: String, color: Color) -> some View {
         VStack(spacing: 8) {
             Image(systemName: symbol)
                 .font(.title2)
@@ -212,9 +212,9 @@ struct PracticeResultsView: View {
 
     private func masteryIcon(_ mastery: Word.Mastery) -> some View {
         let (symbol, color, label): (String, Color, String) = switch mastery {
-        case .mastered: ("star.fill", .green, "Gekend")
-        case .learning: ("circle.lefthalf.filled", .orange, "Bezig")
-        case .new: ("circle", .secondary, "Nieuw")
+        case .mastered: ("star.fill", .green, String(localized: "Gekend"))
+        case .learning: ("circle.lefthalf.filled", .orange, String(localized: "Bezig"))
+        case .new: ("circle", .secondary, String(localized: "Nieuw"))
         }
         return Image(systemName: symbol)
             .foregroundStyle(color)
@@ -223,7 +223,7 @@ struct PracticeResultsView: View {
             .accessibilityLabel(label)
     }
 
-    private func sectionTitle(_ text: String, symbol: String) -> some View {
+    private func sectionTitle(_ text: LocalizedStringKey, symbol: String) -> some View {
         Label(text, systemImage: symbol)
             .font(.system(.title3, design: .rounded).weight(.bold))
     }

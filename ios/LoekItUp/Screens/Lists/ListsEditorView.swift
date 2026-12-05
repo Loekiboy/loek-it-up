@@ -77,7 +77,7 @@ struct ListsEditorView: View {
 
             HStack(spacing: 8) {
                 Picker("Van", selection: $draft.langFrom) {
-                    ForEach(Languages.all, id: \.self) { Text($0).tag($0) }
+                    ForEach(Languages.all, id: \.self) { Text(Languages.displayName($0)).tag($0) }
                 }
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
@@ -91,7 +91,7 @@ struct ListsEditorView: View {
                 .buttonStyle(.glass)
                 .accessibilityLabel("Talen omwisselen")
                 Picker("Naar", selection: $draft.langTo) {
-                    ForEach(Languages.all, id: \.self) { Text($0).tag($0) }
+                    ForEach(Languages.all, id: \.self) { Text(Languages.displayName($0)).tag($0) }
                 }
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
@@ -101,7 +101,7 @@ struct ListsEditorView: View {
 
             Picker("Vak", selection: $draft.subject) {
                 ForEach(Subject.all) { subject in
-                    Label(subject.name, systemImage: subject.symbol).tag(subject.id)
+                    Label(subject.displayName, systemImage: subject.symbol).tag(subject.id)
                 }
             }
 
@@ -119,13 +119,13 @@ struct ListsEditorView: View {
         Section {
             ForEach($rows) { $row in
                 VStack(spacing: 6) {
-                    TextField(draft.langFrom, text: $row.term)
+                    TextField(Languages.displayName(draft.langFrom), text: $row.term)
                         .font(.body.weight(.semibold))
                         .focused($focus, equals: .term(row.id))
                         .submitLabel(.next)
                         .onSubmit { focus = .definition(row.id) }
                     Divider()
-                    TextField(draft.langTo, text: $row.definition)
+                    TextField(Languages.displayName(draft.langTo), text: $row.definition)
                         .focused($focus, equals: .definition(row.id))
                         .submitLabel(.next)
                         .onSubmit { moveToNextRow(after: row.id) }

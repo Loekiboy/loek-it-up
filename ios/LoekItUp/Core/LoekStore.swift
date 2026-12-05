@@ -217,7 +217,7 @@ final class LoekStore {
             persist()
         } catch let error as APIClient.APIError where error.isUnauthorized {
             user = nil
-            lastSyncError = "Je bent uitgelogd. Log opnieuw in om te synchroniseren."
+            lastSyncError = String(localized: "Je bent uitgelogd. Log opnieuw in om te synchroniseren.")
             persistState()
         } catch {
             lastSyncError = error.localizedDescription

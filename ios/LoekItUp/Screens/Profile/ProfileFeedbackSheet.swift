@@ -11,7 +11,7 @@ struct ProfileFeedbackSheet: View {
     private enum Kind: String, CaseIterable, Identifiable {
         case feature, bug
         var id: String { rawValue }
-        var title: String { self == .feature ? "Idee" : "Fout" }
+        var title: String { self == .feature ? String(localized: "Idee") : String(localized: "Fout") }
         var symbol: String { self == .feature ? "lightbulb.fill" : "ladybug.fill" }
     }
 
@@ -131,7 +131,7 @@ struct ProfileFeedbackSheet: View {
         }
     }
 
-    private func field<Content: View>(title: String, counter: String?, valid: Bool,
+    private func field<Content: View>(title: LocalizedStringKey, counter: String?, valid: Bool,
                                       @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {

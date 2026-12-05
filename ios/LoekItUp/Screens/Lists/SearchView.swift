@@ -27,7 +27,7 @@ struct SearchView: View {
 
     private var listHits: [WordList] {
         guard !trimmedQuery.isEmpty else { return [] }
-        return store.lists.filter { matches($0.title) || matches($0.subjectInfo.name) }
+        return store.lists.filter { matches($0.title) || matches($0.subjectInfo.name) || matches($0.subjectInfo.displayName) }
     }
 
     private var wordHits: [WordHit] {
@@ -227,7 +227,7 @@ struct SearchView: View {
         } catch {
             guard !Task.isCancelled else { return }
             publicResults = []
-            publicError = "Zoeken in openbare lijsten lukte niet."
+            publicError = String(localized: "Zoeken in openbare lijsten lukte niet.")
         }
         isSearchingPublic = false
     }
