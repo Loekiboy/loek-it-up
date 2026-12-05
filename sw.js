@@ -1,15 +1,19 @@
-const CACHE_NAME = 'loek-it-up-v13';
+const CACHE_NAME = 'loek-it-up-v14';
 
 // Lokale assets — moeten slagen voor install
 const LOCAL_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './mobile.css',
   './app.js',
+  './mobile.js',
   './confetti.js',
   './manifest.json',
   './images/logo.svg',
   './images/fav.png',
+  './images/app-icons/apple-touch-icon.png',
+  './images/app-icons/icon-192.png',
   './fonts/fontawesome/css/all.min.css',
   './fonts/fontawesome/webfonts/fa-solid-900.woff2',
   './fonts/fontawesome/webfonts/fa-regular-400.woff2',
