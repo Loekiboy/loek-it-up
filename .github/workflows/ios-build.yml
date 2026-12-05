@@ -36,12 +36,16 @@ jobs:
       - name: Xcode-versie
         run: xcodebuild -version
 
+      - name: Project info
+        working-directory: ios
+        run: xcodebuild -list -project LoekItUp.xcodeproj
+
       - name: Bouw voor de iOS-simulator
         working-directory: ios
         run: |
           xcodebuild \
             -project LoekItUp.xcodeproj \
-            -target LoekItUp \
+            -scheme LoekItUp \
             -configuration Debug \
             -sdk iphonesimulator \
             -derivedDataPath build \
@@ -53,7 +57,7 @@ jobs:
         run: |
           xcodebuild \
             -project LoekItUp.xcodeproj \
-            -target LoekItUp \
+            -scheme LoekItUp \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build-device \
