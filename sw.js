@@ -1,4 +1,4 @@
-const CACHE_NAME = 'loek-it-up-v14';
+const CACHE_NAME = 'loek-it-up-v15';
 
 // Lokale assets — moeten slagen voor install
 const LOCAL_ASSETS = [
@@ -6,6 +6,7 @@ const LOCAL_ASSETS = [
   './index.html',
   './styles.css',
   './mobile.css',
+  './desktop.css',
   './app.js',
   './mobile.js',
   './confetti.js',
