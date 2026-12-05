@@ -456,8 +456,8 @@ export function createBlocky(opts = {}) {
       }
       case 'phone': case 'sitPhone': {
         if (name === 'sitPhone') { sitBase(); torso.rotation.x = 0.12; }
-        armR.sh.rotation.set(-0.15, 0, 0.4); armR.el.rotation.set(-1.45, 0.5, 0);
-        armL.sh.rotation.set(-0.15, 0, -0.4); armL.el.rotation.set(-1.45, -0.5, 0);
+        armR.sh.rotation.set(-0.55, 0, 0.4); armR.el.rotation.set(-1.35, 0.5, 0);
+        armL.sh.rotation.set(-0.55, 0, -0.4); armL.el.rotation.set(-1.35, -0.5, 0);
         poseHead.x = 0.5 + 0.02 * s;
         aimPhone(0.25);
         thumb.visible = true; thumb.position.set(0.02, -0.04 + 0.03 * s, PT / 2 + 0.02);
@@ -465,9 +465,9 @@ export function createBlocky(opts = {}) {
       }
       case 'write': {
         sitBase(); torso.rotation.x = 0.32; poseHead.x = 0.45;
-        armR.sh.rotation.set(-0.85, 0, 0.18); armR.el.rotation.set(-0.8 + 0.06 * Math.sin(TAU * phase * 2), 0.6 * s * 0.25, 0);
+        armR.sh.rotation.set(-1.15, 0, 0.18); armR.el.rotation.set(-0.7 + 0.06 * Math.sin(TAU * phase * 2), 0.6 * s * 0.25, 0);
         armR.hand.rotation.set(0.15, 0, 0); armR.sh.rotation.y = 0.12 * Math.sin(TAU * phase * 3);
-        armL.sh.rotation.set(-0.85, 0, -0.25); armL.el.rotation.set(-0.9, -0.5, 0);
+        armL.sh.rotation.set(-1.15, 0, -0.25); armL.el.rotation.set(-0.7, -0.5, 0);
         getPencil().visible = true;
         torso.rotation.z = 0.02 * s;
         break;
@@ -481,8 +481,8 @@ export function createBlocky(opts = {}) {
       }
       case 'sit': {
         sitBase(); torso.rotation.x = -0.04 + 0.01 * s;
-        armR.sh.rotation.set(-0.5, 0, 0.05); armR.el.rotation.x = -0.6;
-        armL.sh.rotation.set(-0.5, 0, -0.05); armL.el.rotation.x = -0.6;
+        armR.sh.rotation.set(-0.7, 0, 0.1); armR.el.rotation.set(-0.9, 0.35, 0);
+        armL.sh.rotation.set(-0.7, 0, -0.1); armL.el.rotation.set(-0.9, -0.35, 0);
         break;
       }
       case 'laugh': {

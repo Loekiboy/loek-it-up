@@ -34,11 +34,13 @@ export const DURATION = TL.duration;
 export const hussTimes = TL.segments.flatMap(s => (s.huss || []).flatMap(h => HUSS_OFFSETS.map(o => h + o)));
 
 // Zelfde ondertitel, maar direct op een 2D-canvas getekend (snelle frame-export zonder screenshot).
+let CY = 1010;
+export function setCaptionY(y) { CY = y; cap.style.top = y + 'px'; }
 export function drawCaption(ctx, t) {
   let ev = null;
   for (const e of events) { if (e.t <= t && t < e.end) ev = e; if (e.t > t) break; }
   if (!ev) return;
-  const size = ev.huss ? 132 : 92, y = 1010 + size * 0.95;
+  const size = ev.huss ? 132 : 92, y = CY + size * 0.95;
   ctx.save();
   ctx.font = `${ev.huss ? 900 : 800} ${size}px Rubik`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';

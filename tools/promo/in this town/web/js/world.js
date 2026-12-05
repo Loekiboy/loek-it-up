@@ -761,6 +761,14 @@ export function buildExamHall({ seed = 21 } = {}) {
   wallKit.box(0xffd93d, 0.34, 0.2, BZ - FZ, -HW - 0.15, 1.4, (FZ + BZ) / 2); wallKit.box(0xffd93d, 0.34, 0.2, BZ - FZ, HW + 0.15, 1.4, (FZ + BZ) / 2);
   wallKit.box(0xe4dccb, 2 * HW + 0.6, 0.3, BZ - FZ, 0, H, (FZ + BZ) / 2);
   for (let z = FZ + 2; z < BZ; z += 4) wallKit.box(0x8a8f99, 2 * HW, 0.35, 0.3, 0, H - 0.35, z);
+  // achterwand (was open: camera's naar achteren zagen lucht)
+  wallKit.box(0xf1e6cf, 2 * HW, H, 0.3, 0, 0, BZ + 0.15);
+  wallKit.box(0x2f5fb3, 2 * HW, 1.4, 0.32, 0, 0, BZ + 0.15);
+  wallKit.box(0xffd93d, 2 * HW, 0.2, 0.34, 0, 1.4, BZ + 0.15);
+  for (const dx of [-8, 8]) { wallKit.box(0x8a5a3a, 1.8, 2.6, 0.12, dx, 0, BZ - 0.02); wallKit.box(0xcfeaff, 0.5, 0.8, 0.14, dx - 0.4, 1.4, BZ - 0.03); wallKit.box(0xcfeaff, 0.5, 0.8, 0.14, dx + 0.4, 1.4, BZ - 0.03); wallKit.box(0x333333, 0.08, 0.3, 0.16, dx + 0.75, 1.15, BZ - 0.05); }
+  wallKit.box(0x6b4630, 3.2, 2.2, 0.5, -3.6, 0, BZ - 0.25); wallKit.box(0xd9eef7, 2.9, 1.6, 0.06, -3.6, 0.45, BZ - 0.52);
+  [[-4.4, 0x9a9a9a], [-3.6, 0xffd93d], [-2.8, 0xc8834a]].forEach(([x, c]) => { wallKit.box(c, 0.32, 0.5, 0.32, x, 1.2, BZ - 0.3); wallKit.box(c, 0.2, 0.25, 0.2, x, 0.95, BZ - 0.3); });
+  [[3.6, 0xff6fae], [5.3, 0x22c7d6], [10.5, 0x7bd389], [-10.5, 0xff8c42]].forEach(([x, c]) => { wallKit.box(0xffffff, 1.3, 1.7, 0.05, x, 2.3, BZ - 0.01); wallKit.box(c, 1.1, 1.0, 0.07, x, 2.8, BZ - 0.02); });
   group.add(wallKit.build({ cast: false }));
   // high windows (bright)
   const winMat = new THREE.MeshBasicMaterial({ color: 0xcfeaff, toneMapped: false });
@@ -775,8 +783,8 @@ export function buildExamHall({ seed = 21 } = {}) {
   wb.position.set(0, 3.0, FZ + 0.12); group.add(wb);
   kit.box(0x9aa0aa, 7.2, 0.08, 0.25, 0, 1.6, FZ + 0.2);
   // clock
-  kit.cyl(0xffffff, 0.45, 0.08, 8.5, 5.6, FZ + 0.05, 16, null, Math.PI / 2); kit.cyl(0x222222, 0.5, 0.06, 8.5, 5.6, FZ + 0.02, 16, null, Math.PI / 2);
-  kit.box(0x111111, 0.05, 0.32, 0.03, 8.5, 5.6, FZ + 0.15); kit.box(0x111111, 0.25, 0.05, 0.03, 8.5, 5.6, FZ + 0.15);
+  kit.cyl(0xffffff, 0.45, 0.08, -9.5, 5.6, FZ + 0.05, 16, null, Math.PI / 2); kit.cyl(0x222222, 0.5, 0.06, -9.5, 5.6, FZ + 0.02, 16, null, Math.PI / 2);
+  kit.box(0x111111, 0.05, 0.32, 0.03, -9.5, 5.6, FZ + 0.15); kit.box(0x111111, 0.25, 0.05, 0.03, -9.5, 5.6, FZ + 0.15);
   // teacher desk
   kit.box(0x8a5a3a, 2.4, 0.95, 1.0, -6.5, 0, FZ + 2.2); kit.box(0x6b4630, 2.5, 0.06, 1.1, -6.5, 0.95, FZ + 2.2);
   kit.box(0xffffff, 0.5, 0.15, 0.35, -6.9, 1.01, FZ + 2.2); kit.cyl(0xe63946, 0.06, 0.12, -6.0, 1.01, FZ + 2.1, 8);
