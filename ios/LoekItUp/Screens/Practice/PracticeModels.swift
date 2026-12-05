@@ -33,7 +33,7 @@ struct PracticeLog {
         }
     }
 
-    /// "Ik had het goed": het laatste foute antwoord telt alsnog als goed.
+    /// "Dat bedoelde ik": het laatste foute antwoord telt alsnog als goed.
     mutating func override(_ word: Word) {
         guard var item = items[word.id] else { return }
         if item.wrong > 0 { item.wrong -= 1 }
@@ -113,6 +113,8 @@ protocol PracticeQuestionEngine: AnyObject, Observable {
     /// Toetsmodus: geen goed/fout tonen.
     var showsFeedback: Bool { get }
     var settings: StudySettings { get }
+    /// Woorden die nog niet af zijn (om later verder te gaan).
+    var remainingWordIDs: [String] { get }
 
     /// Getypt antwoord controleren en verwerken. Geeft terug of het goed was.
     func submit(_ answer: String) -> Bool
@@ -120,7 +122,7 @@ protocol PracticeQuestionEngine: AnyObject, Observable {
     func choose(_ option: String) -> Bool
     /// "Ik snap het" bij een flitskaart.
     func acknowledge()
-    /// "Ik had het goed" na een fout getypt antwoord.
+    /// "Dat bedoelde ik" na een fout getypt antwoord.
     func overrideLast()
     /// Naar de volgende vraag, alleen als `id` nog de huidige vraag is.
     func advance(from id: UUID)

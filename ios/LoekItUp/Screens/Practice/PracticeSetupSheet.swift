@@ -6,6 +6,8 @@ struct PracticeSetupSheet: View {
     /// Leeg = alle woorden van de lijst.
     var wordIDs: [String] = []
     var mode: StudyMode
+    /// true = verder gaan met de bewaarde sessie van deze lijst (zonder instellingenscherm).
+    var resume: Bool = false
 
     @Environment(LoekStore.self) private var store
     @Environment(ProgressStore.self) private var progress
@@ -20,6 +22,9 @@ struct PracticeSetupSheet: View {
     @State private var showSession = false
     @State private var closeAfterSession = false
     @State private var startTaps = 0
+    /// De bewaarde sessie waarmee we verder gaan (alleen bij `resume`).
+    @State private var resumeSession: PracticeSavedSession?
+    @State private var resumeChecked = false
 
     private var list: WordList? { store.list(withID: listID) }
     private var words: [Word] { list.map { PracticeHelpers.words(in: $0, ids: wordIDs) } ?? [] }
@@ -27,9 +32,80 @@ struct PracticeSetupSheet: View {
     private var hasStage: Bool {
         settings.stageFlash || settings.stageCopy || settings.stageChoice || settings.stageTyping
     }
+    private var resumeWords: [Word] { resumeSession.map(words(for:)) ?? [] }
+
+    private func words(for saved: PracticeSavedSession) -> [Word] {
+        guard let list else { return [] }
+        let byID = Dictionary(list.words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return saved.remainingWordIDs.compactMap { byID[$0] }
+    }
+
     private var canStart: Bool { !words.isEmpty && (mode != .steps || hasStage) }
 
     var body: some View {
+        Group {
+            if resume && (!resumeChecked || resumeSession != nil) {
+                resumePlaceholder
+            } else {
+                settingsForm
+            }
+        }
+        .onAppear(perform: loadSettings)
+        .onAppear(perform: prepareResume)
+        .task(id: resumeSession?.savedAt) {
+            guard resumeSession != nil, !showSession else { return }
+            // Even wachten tot het vel er staat, anders wordt het volledige scherm niet getoond.
+            try? await Task.sleep(for: .milliseconds(450))
+            if !Task.isCancelled { showSession = true }
+        }
+        .onChange(of: settings) { _, newValue in saveSettings(newValue) }
+        .fullScreenCover(isPresented: $showSession, onDismiss: {
+            if closeAfterSession { dismiss() }
+        }) {
+            Group {
+                if let resumeSession {
+                    PracticeSessionView(listID: listID, words: resumeWords, mode: resumeSession.mode,
+                                        settings: resumeSession.settings, resumeFrom: resumeSession) {
+                        closeAfterSession = true
+                        showSession = false
+                    }
+                } else {
+                    PracticeSessionView(listID: listID, words: words, mode: mode, settings: settings) {
+                        closeAfterSession = true
+                        showSession = false
+                    }
+                }
+            }
+            .environment(store)
+            .environment(progress)
+            .environment(\.loekAccent, accent)
+        }
+    }
+
+    private var resumePlaceholder: some View {
+        VStack(spacing: 14) {
+            ProgressView()
+            Text("Verder gaan…")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .loekBackground()
+    }
+
+    private func prepareResume() {
+        guard resume, !resumeChecked else { return }
+        resumeChecked = true
+        guard let saved = PracticeSavedSessions.session(for: listID) else { return }
+        if words(for: saved).isEmpty {
+            // De woorden bestaan niet meer: gewoon opnieuw beginnen.
+            PracticeSavedSessions.clear(listID: listID)
+        } else {
+            resumeSession = saved
+        }
+    }
+
+    private var settingsForm: some View {
         NavigationStack {
             Form {
                 Section { header }
@@ -91,19 +167,6 @@ struct PracticeSetupSheet: View {
             }
             .safeAreaInset(edge: .bottom) { startButton }
         }
-        .onAppear(perform: loadSettings)
-        .onChange(of: settings) { _, newValue in saveSettings(newValue) }
-        .fullScreenCover(isPresented: $showSession, onDismiss: {
-            if closeAfterSession { dismiss() }
-        }) {
-            PracticeSessionView(listID: listID, words: words, mode: mode, settings: settings) {
-                closeAfterSession = true
-                showSession = false
-            }
-            .environment(store)
-            .environment(progress)
-            .environment(\.loekAccent, accent)
-        }
     }
 
     // MARK: Onderdelen
@@ -155,6 +218,9 @@ struct PracticeSetupSheet: View {
     private var startButton: some View {
         Button {
             startTaps += 1
+            // Nieuwe sessie: een eerder gestopte sessie van deze lijst vervalt.
+            PracticeSavedSessions.clear(listID: listID)
+            resumeSession = nil
             closeAfterSession = false
             showSession = true
         } label: {

@@ -65,6 +65,18 @@ final class PracticeStepsEngine: PracticeQuestionEngine {
 
     var isReviewing: Bool { review != nil }
 
+    /// Eerst de woorden die nu "op tafel" liggen, dan de rest, dan foute woorden die nog herhaald moeten worden.
+    var remainingWordIDs: [String] {
+        var result: [String] = []
+        var seen = Set<String>()
+        func add(_ id: String) { if seen.insert(id).inserted { result.append(id) } }
+        for id in activeSlots where progress[id]?.done == false { add(id) }
+        for word in words where progress[word.id]?.done == false { add(word.id) }
+        let reviewed = review?.correctIDs ?? []
+        for id in wrongWords where !reviewed.contains(id) { add(id) }
+        return result
+    }
+
     // MARK: Antwoorden
 
     func submit(_ answer: String) -> Bool {

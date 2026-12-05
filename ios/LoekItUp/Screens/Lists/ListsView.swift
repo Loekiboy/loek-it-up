@@ -105,12 +105,8 @@ struct ListsView: View {
                                 Label(order.title, systemImage: order.symbol).tag(order)
                             }
                         }
-                        Divider()
-                        Button("Importeren uit tekst", systemImage: "doc.on.clipboard") {
-                            editor = ListsEditorRequest(listID: nil, startWithImport: true)
-                        }
                     } label: {
-                        Label("Meer", systemImage: "arrow.up.arrow.down")
+                        Label("Sorteren", systemImage: "arrow.up.arrow.down")
                     }
                 }
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)

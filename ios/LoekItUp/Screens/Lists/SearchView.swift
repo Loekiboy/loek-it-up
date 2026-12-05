@@ -4,7 +4,8 @@ import SwiftUI
 struct SearchView: View {
     @Environment(LoekStore.self) private var store
 
-    @State private var query = ""
+    @Environment(AppRouter.self) private var router
+    private var query: String { router.searchText }
     @State private var path: [ListsRoute] = []
     @State private var publicResults: [WordList] = []
     @State private var isSearchingPublic = false
@@ -61,7 +62,6 @@ struct SearchView: View {
                 }
             }
             .navigationTitle("Zoeken")
-            .searchable(text: $query, prompt: "Lijsten en woorden")
             .navigationDestination(for: ListsRoute.self) { route in
                 ListsDetailView(listID: route.listID)
             }

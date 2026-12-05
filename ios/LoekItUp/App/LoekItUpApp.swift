@@ -13,6 +13,8 @@ struct LoekItUpApp: App {
         WindowGroup {
             SplashGate {
                 RootView()
+                    // Nieuwe accentkleur → alles opnieuw opbouwen, zodat écht overal de kleur verandert.
+                    .id(accentHex)
             }
             .environment(store)
             .environment(progress)
@@ -21,6 +23,7 @@ struct LoekItUpApp: App {
             .tint(Color(hex: accentHex))
             .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
             .onOpenURL { router.handle($0) }
+            .onChange(of: accentHex) { _, hex in AppIconSwitcher.apply(accentHex: hex) }
             .task { await store.refreshSession() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { store.sync() }
@@ -43,10 +46,7 @@ struct SplashGate<Content: View>: View {
             if showSplash {
                 ZStack {
                     Theme.background.ignoresSafeArea()
-                    Image("LaunchLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 180, height: 180)
+                    LoekIconTile(size: 180)
                         .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 1.08)))
@@ -63,11 +63,13 @@ struct SplashGate<Content: View>: View {
 @MainActor
 @Observable
 final class AppRouter {
-    enum Tab: Hashable { case home, lists, discover, profile, search }
+    enum Tab: Hashable { case home, lists, profile, search }
 
     var selectedTab: Tab = .home
     /// Id van een gedeelde lijst (`?share=…`) die geopend moet worden.
     var pendingShareID: String?
+    /// Tekst in het zoekveld (het zoekveld hangt aan de TabView).
+    var searchText = ""
 
     /// Ondersteunt `loekitup://share/<id>` en `https://loek.oerlemans.tv/loek-it-up/?share=<id>`.
     func handle(_ url: URL) {
@@ -77,6 +79,19 @@ final class AppRouter {
         } else if url.scheme == "loekitup", url.host == "share", let id = url.pathComponents.dropFirst().first {
             pendingShareID = id
         }
-        if pendingShareID != nil { selectedTab = .discover }
     }
+}
+
+/// Wisselt het app-icoon mee met de accentkleur (alleen voor de vaste kleuren).
+@MainActor
+enum AppIconSwitcher {
+    static func apply(accentHex: String) {
+        guard UIApplication.shared.supportsAlternateIcons else { return }
+        let hex = accentHex.uppercased().replacingOccurrences(of: "#", with: "")
+        let name: String? = hex == "FFD93D" || !alternateHexes.contains(hex) ? nil : "AppIcon-\(hex)"
+        guard UIApplication.shared.alternateIconName != name else { return }
+        UIApplication.shared.setAlternateIconName(name)
+    }
+
+    static let alternateHexes = ["FF6B6B", "4ECDC4", "95E1D3", "A8E6CF", "FFB6B9", "9DABE1", "FFA07A"]
 }

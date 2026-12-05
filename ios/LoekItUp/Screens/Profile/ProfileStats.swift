@@ -22,7 +22,7 @@ struct ProfileStatsSection: View {
                                     detail: "Langste: \(progress.data.longestStreak) dagen",
                                     symbol: "flame.fill", color: .orange)
                     ProfileStatTile(title: "XP", value: "\(progress.data.totalXp)",
-                                    detail: "Totaal verdiend", symbol: "bolt.fill", color: .yellow)
+                                    detail: "Totaal verdiend", symbol: "bolt.fill", color: Theme.loekYellow)
                     ProfileStatTile(title: "Sessies", value: "\(progress.data.totalSessions)",
                                     detail: "Keer geoefend", symbol: "checklist", color: .blue)
                     ProfileStatTile(title: "Goed", value: accuracyText,

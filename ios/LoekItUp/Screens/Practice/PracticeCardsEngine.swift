@@ -27,6 +27,12 @@ final class PracticeCardsEngine {
     var progressDone: Int { min(index, deck.count) }
     var progressTotal: Int { deck.count }
 
+    /// Kaartjes die nog moeten komen plus de kaartjes die je deze ronde niet kende.
+    var remainingWordIDs: [String] {
+        let rest = index < deck.count ? deck[index...].map(\.word.id) : []
+        return unknownInRound.map(\.id) + rest
+    }
+
     func answer(knows: Bool) {
         guard let question = current else { return }
         log.record(question.word, correct: knows)

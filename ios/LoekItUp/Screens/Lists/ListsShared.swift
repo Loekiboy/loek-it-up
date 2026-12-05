@@ -11,6 +11,8 @@ struct ListsPracticeRequest: Identifiable {
     let listID: String
     var wordIDs: [String] = []
     let mode: StudyMode
+    /// Verder gaan met de opgeslagen sessie (dezelfde woorden waar je gebleven was).
+    var resume: Bool = false
 }
 
 /// Laatst gekozen oefenmodus per lijst, bewaard als JSON in `@AppStorage`.

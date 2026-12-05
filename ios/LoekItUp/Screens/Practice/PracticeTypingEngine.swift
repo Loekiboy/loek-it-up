@@ -39,6 +39,13 @@ final class PracticeTypingEngine: PracticeQuestionEngine {
         min(progressTotal, progress.values.filter(\.completed).count + (review?.correctIDs.count ?? 0))
     }
 
+    var remainingWordIDs: [String] {
+        var result = words.filter { progress[$0.id]?.completed == false }.map(\.id)
+        let reviewed = review?.correctIDs ?? []
+        for id in wrongWords where !reviewed.contains(id) && !result.contains(id) { result.append(id) }
+        return result
+    }
+
     func submit(_ answer: String) -> Bool {
         guard let prompt = current else { return false }
         let word = prompt.question.word
@@ -168,6 +175,7 @@ final class PracticeExamEngine: PracticeQuestionEngine {
 
     var progressTotal: Int { words.count }
     var progressDone: Int { min(index, words.count) }
+    var remainingWordIDs: [String] { index < words.count ? words[index...].map(\.id) : [] }
 
     func submit(_ answer: String) -> Bool {
         guard let prompt = current else { return false }

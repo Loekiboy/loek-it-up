@@ -32,6 +32,15 @@ private enum PracticeActiveEngine {
         case .connect(let e): e.isFinished
         }
     }
+
+    /// Woorden die nog niet af zijn; nil = deze modus kan niet later verder (Koppelrace).
+    @MainActor var remainingWordIDs: [String]? {
+        switch self {
+        case .question(let e): e.remainingWordIDs
+        case .cards(let e): e.remainingWordIDs
+        case .connect: nil
+        }
+    }
 }
 
 /// Volledig scherm tijdens het oefenen: bovenbalk, de modus zelf en daarna de resultaten.
@@ -40,6 +49,8 @@ struct PracticeSessionView: View {
     let words: [Word]
     let mode: StudyMode
     let settings: StudySettings
+    /// Een eerder gestopte sessie waar deze sessie mee verder gaat.
+    var resumeFrom: PracticeSavedSession? = nil
     /// Sessie sluiten (ook het instellingenvel).
     let onClose: () -> Void
 
@@ -49,6 +60,13 @@ struct PracticeSessionView: View {
     @State private var engine: PracticeActiveEngine?
     @State private var summary: PracticeOutcomeSummary?
     @State private var runID = UUID()
+    /// Woorden die in eerdere delen van deze sessie al af waren (voor de voortgangsbalk).
+    @State private var progressOffset = 0
+    /// Aantal woorden van de oorspronkelijke sessie (voor "Ga verder").
+    @State private var sessionTotal = 0
+    @State private var earlierResults: [PracticeSavedSession.WordResult] = []
+    @State private var usedResume = false
+    @State private var stopped = false
 
     var body: some View {
         ZStack {
@@ -63,7 +81,7 @@ struct PracticeSessionView: View {
                 ContentUnavailableView("Geen woorden", systemImage: "text.badge.xmark",
                                        description: Text("Deze lijst heeft nog geen woorden om te oefenen."))
                     .overlay(alignment: .topLeading) {
-                        PracticeCloseButton(action: onClose).padding()
+                        PracticeCloseButton(action: stop).padding()
                     }
             }
         }
@@ -98,13 +116,13 @@ struct PracticeSessionView: View {
 
     private func topBar(_ engine: PracticeActiveEngine) -> some View {
         HStack(spacing: 12) {
-            PracticeCloseButton(action: onClose)
+            PracticeCloseButton(action: stop)
             switch engine {
             case .question(let e):
-                PracticeProgressCapsule(done: e.progressDone, total: e.progressTotal,
+                PracticeProgressCapsule(done: e.progressDone + progressOffset, total: e.progressTotal + progressOffset,
                                         correct: e.log.correct, wrong: e.log.wrong, showsScore: e.showsFeedback)
             case .cards(let e):
-                PracticeProgressCapsule(done: e.progressDone, total: e.progressTotal,
+                PracticeProgressCapsule(done: e.progressDone + progressOffset, total: e.progressTotal + progressOffset,
                                         correct: e.knownInRound, wrong: e.unknownInRound.count)
             case .connect(let e):
                 PracticeProgressCapsule(done: e.progressDone, total: e.progressTotal,
@@ -122,6 +140,16 @@ struct PracticeSessionView: View {
             engine = nil
             return
         }
+        if let resumeFrom, !usedResume {
+            usedResume = true
+            progressOffset = max(0, resumeFrom.doneCount)
+            sessionTotal = max(resumeFrom.totalCount, words.count + progressOffset)
+            earlierResults = resumeFrom.results
+        } else {
+            progressOffset = 0
+            sessionTotal = words.count
+            earlierResults = []
+        }
         switch mode {
         case .steps: engine = .question(PracticeStepsEngine(list: list, words: words, settings: settings))
         case .typing: engine = .question(PracticeTypingEngine(list: list, words: words, settings: settings))
@@ -134,12 +162,52 @@ struct PracticeSessionView: View {
 
     private func restart() {
         summary = nil
+        usedResume = true
         start()
+    }
+
+    /// Kruisje: meteen stoppen. Wat al geoefend is telt mee; de rest wordt bewaard voor "Ga verder".
+    private func stop() {
+        guard summary == nil, !stopped, let engine else { onClose(); return }
+        stopped = true
+        let log = engine.log
+        let result = log.result(mode: mode)
+        let remaining = engine.remainingWordIDs
+        let hasActivity = !result.items.isEmpty || (remaining.map { $0.count < words.count } ?? false)
+
+        if !result.items.isEmpty {
+            store.record(result, in: listID)
+            _ = progress.finish(result)
+        }
+
+        if hasActivity {
+            if let remaining, !remaining.isEmpty {
+                var merged = earlierResults
+                for item in result.items {
+                    if let i = merged.firstIndex(where: { $0.wordID == item.word.id }) {
+                        merged[i].correct += item.correct
+                        merged[i].wrong += item.wrong
+                    } else {
+                        merged.append(.init(wordID: item.word.id, correct: item.correct, wrong: item.wrong))
+                    }
+                }
+                let total = max(sessionTotal, remaining.count)
+                PracticeSavedSessions.save(PracticeSavedSession(
+                    listID: listID, mode: mode, settings: settings,
+                    remainingWordIDs: remaining,
+                    doneCount: max(0, total - remaining.count), totalCount: total,
+                    savedAt: .now, results: merged))
+            } else {
+                PracticeSavedSessions.clear(listID: listID)
+            }
+        }
+        onClose()
     }
 
     /// Precies één keer per sessie: opslaan, XP berekenen en badges ophalen.
     private func finish() {
-        guard summary == nil, let engine else { return }
+        guard summary == nil, !stopped, let engine else { return }
+        PracticeSavedSessions.clear(listID: listID)
         let log = engine.log
         var result = log.result(mode: mode)
         var xp = 0

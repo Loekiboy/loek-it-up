@@ -35,53 +35,56 @@ struct PracticeCardsView: View {
 
     // MARK: Stapel
 
+    /// Het bovenste kaartje en het volgende er precies achter (zelfde formaat; alleen zichtbaar
+    /// terwijl het bovenste wordt omgedraaid of weggeveegd).
     private var deck: some View {
         ZStack {
-            if let upcoming = engine.upcoming {
-                PracticeFlashcard(question: upcoming, flipped: false)
-                    .scaleEffect(0.94)
-                    .offset(y: 18)
-                    .opacity(0.6)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            if let current = engine.current {
-                PracticeFlashcard(question: current, flipped: flipped)
-                    .overlay(alignment: .top) { swipeHint }
-                    .offset(x: drag.width + flyOut, y: drag.height * 0.2)
-                    .rotationEffect(.degrees(Double(drag.width + flyOut) / 18))
-                    .gesture(dragGesture)
-                    .onTapGesture { flip() }
-                    .id(engine.progressDone)
-                    .transition(.scale(scale: 0.94).combined(with: .opacity))
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityHint("Tik om om te draaien")
-                    .accessibilityAction(named: "Ken ik") { answer(knows: true) }
-                    .accessibilityAction(named: "Ken ik niet") { answer(knows: false) }
+            ForEach(deckCards.reversed(), id: \.key) { card in
+                if card.isTop {
+                    PracticeFlashcard(question: card.question, flipped: flipped, swipe: swipeAmount)
+                        .offset(x: drag.width + flyOut, y: drag.height * 0.2)
+                        .rotationEffect(.degrees(Double(drag.width + flyOut) / 18))
+                        .gesture(dragGesture)
+                        .onTapGesture { flip() }
+                        .transition(.identity)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("Tik om om te draaien")
+                        .accessibilityAction(named: "Ken ik") { answer(knows: true) }
+                        .accessibilityAction(named: "Ken ik niet") { answer(knows: false) }
+                } else {
+                    PracticeFlashcard(question: card.question, flipped: false, swipe: 0)
+                        .transition(.identity)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
             }
         }
         .frame(maxWidth: 520)
         .frame(maxHeight: 460)
     }
 
-    @ViewBuilder
-    private var swipeHint: some View {
-        let progress = min(1, abs(drag.width) / swipeThreshold)
-        if drag.width > 10 {
-            Label("Ken ik", systemImage: "checkmark")
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .glassEffect(.regular.tint(.green.opacity(0.5)), in: .capsule)
-                .opacity(progress)
-                .padding(.top, 18)
-        } else if drag.width < -10 {
-            Label("Ken ik niet", systemImage: "xmark")
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .glassEffect(.regular.tint(.red.opacity(0.45)), in: .capsule)
-                .opacity(progress)
-                .padding(.top, 18)
+    private struct DeckCard {
+        let key: String
+        let question: Question
+        let isTop: Bool
+    }
+
+    private var deckCards: [DeckCard] {
+        var cards: [DeckCard] = []
+        let index = engine.progressDone
+        if let current = engine.current {
+            cards.append(DeckCard(key: "\(engine.round)-\(index)", question: current, isTop: true))
         }
+        if let upcoming = engine.upcoming {
+            cards.append(DeckCard(key: "\(engine.round)-\(index + 1)", question: upcoming, isTop: false))
+        }
+        return cards
+    }
+
+    /// -1 (helemaal links) … 1 (helemaal rechts), voor de groene/rode kleur van het kaartje.
+    private var swipeAmount: Double {
+        let x = drag.width + flyOut
+        return Double(max(-1, min(1, x / swipeThreshold)))
     }
 
     private var dragGesture: some Gesture {
@@ -213,20 +216,33 @@ struct PracticeCardsView: View {
     }
 }
 
-/// Grote glazen kaart die in 3D omdraait.
+/// Grote, ondoorzichtige kaart die in 3D omdraait en groen/rood kleurt bij het vegen.
 struct PracticeFlashcard: View {
     let question: Question
     let flipped: Bool
+    /// -1 … 1: hoe ver het kaartje naar links (rood) of rechts (groen) is geveegd.
+    var swipe: Double = 0
+
+    private let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
 
     var body: some View {
         ZStack {
             face(text: question.prompt, language: question.promptLanguage, caption: "Woord", tint: nil)
                 .opacity(flipped ? 0 : 1)
             face(text: question.answer, language: question.answerLanguage, caption: "Antwoord",
-                 tint: Theme.loekYellow.opacity(0.25))
+                 tint: Theme.loekYellow.opacity(0.22))
                 .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
                 .opacity(flipped ? 1 : 0)
         }
+        .background {
+            ZStack {
+                shape.fill(Color(.secondarySystemGroupedBackground))
+                shape.fill((swipe >= 0 ? Color.green : Color.red).opacity(abs(swipe) * 0.45))
+            }
+        }
+        .overlay { shape.strokeBorder(.primary.opacity(0.08), lineWidth: 1) }
+        .clipShape(shape)
+        .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
     }
 
@@ -246,6 +262,6 @@ struct PracticeFlashcard: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassEffect(.regular.tint(tint).interactive(), in: .rect(cornerRadius: 32))
+        .background { shape.fill(tint ?? .clear) }
     }
 }

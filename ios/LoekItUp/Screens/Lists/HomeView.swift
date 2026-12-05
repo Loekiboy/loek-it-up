@@ -10,9 +10,20 @@ struct HomeView: View {
     @State private var path: [ListsRoute] = []
     @State private var practice: ListsPracticeRequest?
     @State private var showEditor = false
+    @State private var subjectFilter: String?
 
     private var recentLists: [WordList] {
         store.lists.sorted { ($0.lastStudied ?? $0.updatedAt) > ($1.lastStudied ?? $1.updatedAt) }
+    }
+
+    /// Zoals op de site: zonder filter de 10 laatst geoefende lijsten, met filter alle lijsten van dat vak.
+    private var recentlyPracticed: [WordList] {
+        if let subjectFilter { return recentLists.filter { $0.subject == subjectFilter } }
+        return Array(recentLists.prefix(10))
+    }
+
+    private var subjectsInUse: [Subject] {
+        Subject.all.filter { subject in store.lists.contains { $0.subject == subject.id } }
     }
 
     private var lastStudiedList: WordList? {
@@ -31,7 +42,6 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    HomeGreeting()
                     HomeGoalCard(todayWords: progress.todayWords, dailyGoal: progress.data.dailyGoal,
                                  goalProgress: progress.todayProgress, streak: progress.currentStreak,
                                  totalXp: progress.data.totalXp)
@@ -41,8 +51,7 @@ struct HomeView: View {
                     } else {
                         if let list = lastStudiedList { continueCard(list) }
                         if !dueByList.isEmpty { reviewCard }
-                        recentCarousel
-                        quickActions
+                        recentlyPracticedSection
                     }
                 }
                 .padding(.horizontal)
@@ -56,7 +65,7 @@ struct HomeView: View {
                 ListsDetailView(listID: route.listID)
             }
             .sheet(item: $practice) { request in
-                PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode)
+                PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode, resume: request.resume)
             }
             .sheet(isPresented: $showEditor) {
                 ListsEditorView(listID: nil)
@@ -67,7 +76,8 @@ struct HomeView: View {
     // MARK: Verder waar je was
 
     private func continueCard(_ list: WordList) -> some View {
-        let mode = ListsLastMode.decode(lastModeRaw)[list.id] ?? .steps
+        let saved = PracticeSavedSessions.session(for: list.id)
+        let mode = saved?.mode ?? ListsLastMode.decode(lastModeRaw)[list.id] ?? .steps
         return VStack(alignment: .leading, spacing: 14) {
             Label("Verder waar je was", systemImage: "arrow.uturn.forward.circle.fill")
                 .font(.subheadline.weight(.semibold))
@@ -82,7 +92,8 @@ struct HomeView: View {
                             .font(ListsStyle.headline)
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.leading)
-                        Text("\(ListsStyle.languages(list)) · \(list.progressPct)% geleerd")
+                        Text(saved.map { "\($0.remainingWordIDs.count) van \($0.totalCount) woorden nog te gaan" }
+                             ?? "\(ListsStyle.languages(list)) · \(list.progressPct)% geleerd")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -95,9 +106,9 @@ struct HomeView: View {
 
             Button {
                 Feedback.tap()
-                practice = ListsPracticeRequest(listID: list.id, mode: mode)
+                practice = ListsPracticeRequest(listID: list.id, mode: mode, resume: saved != nil)
             } label: {
-                Label("Ga verder · \(mode.title)", systemImage: "play.fill")
+                Label(saved != nil ? "Ga verder · \(mode.title)" : "Oefen opnieuw · \(mode.title)", systemImage: "play.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -149,51 +160,75 @@ struct HomeView: View {
         .glassCard(tint: Color.orange.opacity(0.1))
     }
 
-    // MARK: Recente lijsten
+    // MARK: Laatst geoefend (zoals op de site)
 
-    private var recentCarousel: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private var recentlyPracticedSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Recente lijsten")
+                Text("Laatst geoefend")
                     .font(ListsStyle.headline)
                 Spacer()
-                Button("Alle lijsten") { router.selectedTab = .lists }
-                    .font(.subheadline.weight(.semibold))
+                Button {
+                    showEditor = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.headline)
+                }
+                .buttonStyle(.glass)
+                .accessibilityLabel("Nieuwe lijst")
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                GlassEffectContainer(spacing: 12) {
-                    LazyHStack(spacing: 12) {
-                        ForEach(recentLists.prefix(10)) { list in
-                            Button { path.append(ListsRoute(listID: list.id)) } label: {
-                                HomeListTile(list: list)
+
+            if subjectsInUse.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    GlassEffectContainer(spacing: 8) {
+                        HStack(spacing: 8) {
+                            filterChip(title: "Alles", symbol: "square.grid.2x2.fill", color: Theme.loekYellow,
+                                       isOn: subjectFilter == nil) { subjectFilter = nil }
+                            ForEach(subjectsInUse) { subject in
+                                filterChip(title: subject.name, symbol: subject.symbol, color: subject.color,
+                                           isOn: subjectFilter == subject.id) {
+                                    subjectFilter = subjectFilter == subject.id ? nil : subject.id
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 2)
                     }
-                    .padding(.vertical, 4)
-                    .scrollTargetLayout()
+                }
+                .scrollClipDisabled()
+            }
+
+            LazyVStack(spacing: 12) {
+                ForEach(recentlyPracticed) { list in
+                    Button { path.append(ListsRoute(listID: list.id)) } label: {
+                        ListsRowCard(list: list)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollClipDisabled()
+            .animation(.smooth, value: subjectFilter)
+
+            if subjectFilter == nil && store.lists.count > 10 {
+                Button("Alle \(store.lists.count) lijsten bekijken") { router.selectedTab = .lists }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+            }
         }
     }
 
-    private var quickActions: some View {
-        GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 12) {
-                Button { showEditor = true } label: {
-                    Label("Nieuwe lijst", systemImage: "plus")
-                        .frame(maxWidth: .infinity)
-                }
-                Button { router.selectedTab = .discover } label: {
-                    Label("Ontdekken", systemImage: "sparkles")
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
+    private func filterChip(title: String, symbol: String, color: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Feedback.select()
+            withAnimation(.smooth) { action() }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isOn ? .primary : .secondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
         }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(isOn ? color.opacity(0.35) : nil).interactive(), in: .capsule)
     }
 
     // MARK: Leeg
@@ -215,8 +250,8 @@ struct HomeView: View {
                         Label("Nieuwe lijst", systemImage: "plus").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
-                    Button { router.selectedTab = .discover } label: {
-                        Label("Ontdek lijsten", systemImage: "sparkles").frame(maxWidth: .infinity)
+                    Button { router.selectedTab = .search } label: {
+                        Label("Zoek openbare lijsten", systemImage: "magnifyingglass").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glass)
                 }
@@ -229,22 +264,6 @@ struct HomeView: View {
 }
 
 // MARK: - Onderdelen
-
-private struct HomeGreeting: View {
-    var body: some View {
-        HStack(spacing: 14) {
-            LoekAvatar(size: 58)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Hoi! Klaar om te oefenen?")
-                    .font(.system(.title3, design: .rounded, weight: .bold))
-                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "nl_NL"))))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.top, 4)
-    }
-}
 
 private struct HomeGoalCard: View {
     let todayWords: Int
@@ -299,32 +318,6 @@ private struct HomeGoalCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct HomeListTile: View {
-    let list: WordList
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                SubjectBadge(subject: list.subjectInfo, size: 34)
-                Spacer()
-                ListsStatusPill(status: list.status)
-            }
-            Text(list.title)
-                .font(.system(.headline, design: .rounded))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-            Text(ListsStyle.wordCount(list.words.count))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            ListsProgressBar(progress: list.progress, tint: list.subjectInfo.color)
-        }
-        .padding(16)
-        .frame(width: 190, alignment: .leading)
-        .glassEffect(.regular.tint(list.subjectInfo.color.opacity(0.1)).interactive(), in: .rect(cornerRadius: Theme.cardRadius))
         .accessibilityElement(children: .combine)
     }
 }

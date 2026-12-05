@@ -1,15 +1,14 @@
 {
   "fill": {
-    "automatic-gradient": "srgb:0.99216,0.94510,0.81961,1.00000"
+    "automatic-gradient": "display-p3:0.99608,0.95686,0.85882,1.00000"
   },
   "groups": [
     {
-      "name": "Gezicht",
       "layers": [
         {
-          "name": "face",
+          "glass": false,
           "image-name": "face.svg",
-          "glass": false
+          "name": "face"
         }
       ],
       "shadow": {
@@ -22,12 +21,11 @@
       }
     },
     {
-      "name": "Hoofd",
       "layers": [
         {
-          "name": "body",
+          "glass": true,
           "image-name": "body.svg",
-          "glass": true
+          "name": "body"
         }
       ],
       "shadow": {
@@ -36,16 +34,15 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.25
+        "value": 0.2
       }
     },
     {
-      "name": "Boekje",
       "layers": [
         {
-          "name": "page",
+          "glass": true,
           "image-name": "page.svg",
-          "glass": true
+          "name": "page"
         }
       ],
       "shadow": {

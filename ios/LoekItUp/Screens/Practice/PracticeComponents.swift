@@ -115,15 +115,12 @@ struct PracticeSpecialCharacterBar: View {
     }
 }
 
-/// Sluitknop (kruisje) met bevestiging.
+/// Sluitknop (kruisje): stopt meteen, zonder bevestiging.
 struct PracticeCloseButton: View {
     let action: () -> Void
-    @State private var confirming = false
 
     var body: some View {
-        Button {
-            confirming = true
-        } label: {
+        Button(action: action) {
             Image(systemName: "xmark")
                 .font(.headline)
                 .frame(width: 30, height: 30)
@@ -131,12 +128,6 @@ struct PracticeCloseButton: View {
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
         .accessibilityLabel("Stoppen")
-        .confirmationDialog("Stoppen met oefenen?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Stoppen", role: .destructive, action: action)
-            Button("Verder oefenen", role: .cancel) {}
-        } message: {
-            Text("Je voortgang van deze sessie wordt niet bewaard.")
-        }
     }
 }
 

@@ -15,9 +15,6 @@ struct RootView: View {
             Tab("Lijsten", systemImage: "books.vertical.fill", value: AppRouter.Tab.lists) {
                 ListsView()
             }
-            Tab("Ontdek", systemImage: "sparkles", value: AppRouter.Tab.discover) {
-                DiscoverView()
-            }
             Tab("Ik", systemImage: "person.crop.circle.fill", value: AppRouter.Tab.profile) {
                 ProfileView()
             }
@@ -25,6 +22,8 @@ struct RootView: View {
                 SearchView()
             }
         }
+        // Zoekveld op de TabView: iOS 26 toont het meteen onderin zodra je op Zoeken tikt.
+        .searchable(text: $router.searchText, prompt: "Lijsten en woorden")
         .tabBarMinimizeBehavior(.onScrollDown)
         .tabViewBottomAccessory(isEnabled: !store.isOnline || store.isSyncing) {
             if !store.isOnline {
@@ -37,5 +36,42 @@ struct RootView: View {
                     .padding(.horizontal)
             }
         }
+        .modifier(SharedListOpener())
+    }
+}
+
+/// Opent een gedeelde lijst (deellink) in een voorbeeldvenster.
+private struct SharedListOpener: ViewModifier {
+    @Environment(AppRouter.self) private var router
+    @Environment(LoekStore.self) private var store
+    @State private var preview: WordList?
+    @State private var showError = false
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $preview) { list in
+                DiscoverListPreview(list: list) {
+                    router.selectedTab = .lists
+                }
+            }
+            .alert("Deellink openen", isPresented: $showError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(store.isOnline ? "Deze deellink is ongeldig of verlopen."
+                                    : "Je bent offline. Een deellink openen kan alleen met internet.")
+            }
+            .task(id: router.pendingShareID) {
+                guard let id = router.pendingShareID else { return }
+                router.pendingShareID = nil
+                do {
+                    let shared = try await APIClient.shared.fetchShared(id: id)
+                    let subject = Subject.forLanguage(shared.langTo) ?? Subject.forLanguage(shared.langFrom)
+                    preview = WordList(title: shared.title, langFrom: shared.langFrom, langTo: shared.langTo,
+                                       subject: subject?.id ?? "other", isPublic: false,
+                                       words: shared.words.map { Word(term: $0.term, definition: $0.definition) })
+                } catch {
+                    showError = true
+                }
+            }
     }
 }

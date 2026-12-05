@@ -2,8 +2,15 @@ import SwiftUI
 
 /// Ontwerpbasis: Loek-geel, crème achtergrond en Liquid Glass-kaarten.
 enum Theme {
-    /// Het geel van Loek (#FDC204).
-    static let loekYellow = Color(red: 0.992, green: 0.761, blue: 0.016)
+    static let defaultAccentHex = "#FFD93D"
+
+    /// De accentkleur die de gebruiker koos (standaard Loek-geel). Overal in de app
+    /// wordt deze kleur gebruikt; bij een andere keuze wordt de interface opnieuw opgebouwd.
+    static var loekYellow: Color { Color(hex: accentHex) }
+    static var accentHex: String { UserDefaults.standard.string(forKey: "accentColor") ?? defaultAccentHex }
+
+    /// Iets donkerdere tint van de accentkleur (voor de neus van Loek).
+    static var accentShade: Color { Color(hex: accentHex).mix(with: .black, by: 0.12) }
     /// Achtergrond: crème (licht) / bijna zwart (donker), zelfde als de site.
     static let background = Color("LaunchBackground")
 
@@ -61,9 +68,7 @@ extension View {
 struct LoekAvatar: View {
     var size: CGFloat = 44
     var body: some View {
-        Image("Loek")
-            .resizable()
-            .scaledToFit()
+        LoekLogo()
             .padding(size * 0.14)
             .frame(width: size, height: size)
             .glassEffect(.regular.tint(Theme.loekYellow.opacity(0.35)), in: .circle)
@@ -98,5 +103,35 @@ struct ProgressRing: View {
                 .rotationEffect(.degrees(-90))
         }
         .animation(.smooth, value: progress)
+    }
+}
+
+/// Het Loek-logo, opgebouwd uit lagen zodat het hoofd de accentkleur krijgt.
+struct LoekLogo: View {
+    var body: some View {
+        ZStack {
+            Image("LoekPage").resizable()
+            Image("LoekBodyFill").resizable().foregroundStyle(Theme.loekYellow)
+            Image("LoekBodyStroke").resizable()
+            Image("LoekNose").resizable().foregroundStyle(Theme.accentShade)
+            Image("LoekFace").resizable()
+        }
+        .aspectRatio(176.0 / 208.0, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Het app-icoon (afgeronde tegel met Loek) in de huidige accentkleur.
+struct LoekIconTile: View {
+    var size: CGFloat = 180
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: "#FEF4DB"), Color(hex: "#FCEBC2")], startPoint: .top, endPoint: .bottom))
+            LoekLogo()
+                .frame(height: size * 0.61)
+                .offset(x: size * 0.006, y: size * 0.016)
+        }
+        .frame(width: size, height: size)
     }
 }

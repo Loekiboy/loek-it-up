@@ -255,11 +255,10 @@ private struct PracticeQuestionCard: View {
                     Button {
                         overrideAnswer()
                     } label: {
-                        Label("Ik had het goed", systemImage: "checkmark")
-                            .font(.system(.headline, design: .rounded))
-                            .frame(maxWidth: .infinity, minHeight: 30)
+                        actionLabel("Dat bedoelde ik", systemImage: "checkmark")
                     }
                     .buttonStyle(.glass)
+                    .controlSize(.large)
                     nextButton
                 }
             }
@@ -283,7 +282,7 @@ private struct PracticeQuestionCard: View {
 
             if !outcome.isAnswered {
                 Button(action: submit) {
-                    Image(systemName: "arrow.up")
+                    Image(systemName: "checkmark")
                         .font(.title3.weight(.bold))
                         .frame(width: 34, height: 34)
                 }
@@ -299,12 +298,26 @@ private struct PracticeQuestionCard: View {
         Button {
             engine.advance(from: prompt.id)
         } label: {
-            Label("Volgende", systemImage: "arrow.right")
-                .font(.system(.headline, design: .rounded))
-                .frame(maxWidth: .infinity, minHeight: 30)
+            actionLabel("Volgende", systemImage: "arrow.right")
         }
         .buttonStyle(.glassProminent)
+        .controlSize(.large)
         .keyboardShortcut(.defaultAction)
+    }
+
+    /// Zelfde opmaak voor "Volgende" en "Dat bedoelde ik": even hoog, icoon midden naast de tekst.
+    private func actionLabel(_ title: String, systemImage: String) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            Image(systemName: systemImage)
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .frame(width: 20, height: 20)
+            Text(title)
+                .font(.system(.headline, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, minHeight: 50, maxHeight: 50)
+        .contentShape(.rect)
     }
 
     // MARK: Acties
