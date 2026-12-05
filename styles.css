@@ -771,6 +771,19 @@ body.default-yellow-theme .logo-nose {
     color: var(--text-dark);
 }
 
+/* Native wis-knop (geen eigen knop in de app): in het thema i.p.v. het blauwe webkit-kruisje */
+.search-view-bar input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    background: var(--m-muted, var(--text-light));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 5.1 1.4 1.4L11.4 10l3.5 3.5-1.4 1.4-3.5-3.5-3.5 3.5-1.4-1.4L8.6 10 5.1 6.5l1.4-1.4L10 8.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 5.1 1.4 1.4L11.4 10l3.5 3.5-1.4 1.4-3.5-3.5-3.5 3.5-1.4-1.4L8.6 10 5.1 6.5l1.4-1.4L10 8.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .search-view-results {
     display: flex;
     flex-direction: column;
@@ -925,33 +938,61 @@ body.default-yellow-theme .logo-nose {
     position: relative;
 }
 
+/* Selectievakje als outline-vakje; het icoon zelf wordt verborgen en het vinkje via ::after getekend,
+   zodat het er goed uitziet ongeacht welk FA-icoon er in de markup staat. */
 .merge-checkbox {
     position: absolute;
     top: 1rem;
     right: 1rem;
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
-    color: var(--text-light);
+    box-sizing: border-box;
+    border: 2px solid var(--m-muted, var(--text-light));
+    border-radius: 8px;
+    background: transparent;
     cursor: pointer;
     z-index: 10;
-    transition: color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.merge-checkbox i {
+    display: none;
+}
+
+.merge-checkbox::after {
+    content: "\f00c";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--m-accent-ink, var(--text-dark));
+    opacity: 0;
 }
 
 .merge-checkbox:hover {
-    color: var(--primary-yellow);
+    border-color: var(--m-accent, var(--primary-yellow));
 }
 
 .word-list-card.selected {
-    border-color: var(--primary-yellow);
-    background: var(--primary-yellow-light);
+    border-color: var(--m-accent, var(--primary-yellow)) !important;
+    background: color-mix(in srgb, var(--m-accent, #ffd93d) 16%, var(--m-card, #fff)) !important;
 }
 
-.word-list-card.selected .merge-checkbox {
-    color: var(--primary-yellow);
+.word-list-card.selected .merge-checkbox,
+.merge-checkbox.selected,
+.merge-checkbox[aria-checked="true"] {
+    background: var(--m-accent, var(--primary-yellow));
+    border-color: var(--m-accent, var(--primary-yellow));
+}
+
+.word-list-card.selected .merge-checkbox::after,
+.merge-checkbox.selected::after,
+.merge-checkbox[aria-checked="true"]::after {
+    opacity: 1;
 }
 
 .empty-state {
@@ -1031,6 +1072,8 @@ body.default-yellow-theme .logo-nose {
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    text-align: center;
     gap: 0.5rem;
     transition: var(--transition);
     -webkit-appearance: none;
@@ -1132,7 +1175,11 @@ body.dark .btn-primary {
 }
 
 .form-group input[type="text"],
-.form-group select {
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group textarea,
+.form-group select,
+#qr-share-link {
     width: 100%;
     padding: 0.875rem 1rem;
     border: 2px solid var(--bg-light);
@@ -1140,10 +1187,21 @@ body.dark .btn-primary {
     font-size: 1rem;
     transition: var(--transition);
     background: var(--white);
+    color: var(--text-dark);
+    font-family: inherit;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 110px;
 }
 
 .form-group input[type="text"]:focus,
-.form-group select:focus {
+.form-group input[type="email"]:focus,
+.form-group input[type="password"]:focus,
+.form-group textarea:focus,
+.form-group select:focus,
+#qr-share-link:focus {
     outline: none;
     border-color: var(--primary-yellow);
     box-shadow: 0 0 0 3px var(--primary-yellow-light);
@@ -1333,6 +1391,11 @@ body.dark .btn-primary {
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
+}
+
+.import-btn-row .btn {
+    flex: 1 1 0;
+    min-width: 140px;
 }
 
 .bulk-import-modal-content {
@@ -1762,7 +1825,7 @@ body.dark .bulk-import-undo-banner {
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    border: 2px solid var(--bg-light);
+    border: 2px solid var(--m-muted, var(--text-light));
     background: var(--white);
     cursor: pointer;
     position: relative;
@@ -1797,12 +1860,12 @@ body.dark .bulk-import-undo-banner {
 }
 
 .stat-good {
-    color: var(--success);
+    color: var(--m-green, var(--success));
     font-weight: 600;
 }
 
 .stat-bad {
-    color: var(--error);
+    color: var(--m-red, var(--error));
     font-weight: 600;
 }
 
@@ -1984,6 +2047,7 @@ body.dark .bulk-import-undo-banner {
     max-width: 500px;
     max-height: 90vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     box-shadow: var(--shadow-lg);
     animation: slideUp 0.3s ease;
@@ -2333,6 +2397,13 @@ body.dark .accordion-body {
     border-radius: var(--radius-md);
     transition: var(--transition);
     border: 1px solid transparent;
+}
+
+/* .form-group label zet display:block; de schakelaar en tekst moeten naast elkaar */
+.form-group .toggle-label {
+    display: flex;
+    font-weight: 400;
+    margin-bottom: 0;
 }
 
 .toggle-label:hover {
@@ -2847,8 +2918,8 @@ body.dark .correct-answer-display {
 }
 
 .btn-intended {
-    background: var(--success);
-    color: var(--white);
+    background: var(--m-card2, var(--bg-light));
+    color: var(--m-ink, var(--text-dark));
     font-weight: 600;
     border: none;
     padding: 0.75rem 1.5rem;
@@ -2860,8 +2931,8 @@ body.dark .correct-answer-display {
 }
 
 .btn-intended:hover {
-    background: var(--success-light);
-    color: var(--success);
+    background: var(--m-line, var(--bg-light));
+    color: var(--m-ink, var(--text-dark));
     transform: translateY(-2px);
 }
 
@@ -3105,6 +3176,12 @@ body.dark .correct-answer-display {
     max-width: 500px;
 }
 
+/* JS verbergt de knoppen met inline display:none; ruimte reserveren zodat de kaart niet verspringt */
+.cards-container .cards-actions[style*="display: none"] {
+    display: flex !important;
+    visibility: hidden;
+}
+
 .card-action-btn {
     flex: 1;
     padding: 1rem 2rem;
@@ -3209,10 +3286,12 @@ body.dark .correct-answer-display {
 
     .language-inputs {
         flex-direction: column;
+        align-items: stretch;
     }
 
     .language-inputs i {
         transform: rotate(90deg);
+        align-self: center;
     }
 
     .word-entry {
@@ -3585,7 +3664,8 @@ body.dark .correct-answer-display {
         grid-template-columns: auto 1fr;
         grid-template-areas:
             "sel term"
-            "sel def";
+            "sel def"
+            "sel stats";
         row-gap: 0.3rem;
         padding: 0.75rem 0.85rem;
     }
@@ -3606,6 +3686,10 @@ body.dark .correct-answer-display {
     .preview-word-item .definition {
         grid-area: def;
         font-size: 0.9rem;
+    }
+
+    .preview-word-item .word-stats {
+        grid-area: stats;
     }
 
     .resume-banner {
@@ -5010,7 +5094,7 @@ body.dark .feedback-success {
     left: 50%;
     transform: translateX(-50%);
     background: var(--primary-yellow);
-    color: var(--text-dark);
+    color: #16151a; /* vaste donkere inkt op geel, ook in dark mode */
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius-md);
     font-weight: 700;
@@ -5022,7 +5106,7 @@ body.dark .feedback-success {
 
 .skip-link:focus {
     top: 1rem;
-    outline: 3px solid var(--text-dark);
+    outline: 3px solid #16151a;
     outline-offset: 2px;
 }
 
@@ -5448,9 +5532,15 @@ textarea:focus-visible,
 .achievement-badge:hover {
     transform: translateY(-2px);
 }
-.achievement-badge.locked {
-    opacity: .45;
+.achievement-badge.locked .achievement-icon {
+    opacity: .5;
     filter: grayscale(1);
+}
+.achievement-badge.locked .achievement-name {
+    color: var(--m-ink2, var(--text-medium));
+}
+.achievement-badge.locked .achievement-desc {
+    color: var(--m-muted, var(--text-light));
 }
 .achievement-icon {
     font-size: 1.6rem;

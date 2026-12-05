@@ -151,7 +151,7 @@ const TRANSLATIONS = {
         search_heading: 'Zoeken',
         search_placeholder: 'Zoek woordenlijsten of oefeningen...',
         search_aria: 'Zoek woordenlijsten of oefeningen',
-        search_prompt: '... Typ om te zoeken naar woordenlijsten of oefeningen.',
+        search_prompt: 'Typ om te zoeken naar woordenlijsten of oefeningen.',
         search_no_results: 'Geen resultaten gevonden.',
         search_open_btn: 'Openen',
         search_practice_btn: 'Oefenen',
@@ -312,6 +312,8 @@ const TRANSLATIONS = {
         auth_submit_login_btn: 'Inloggen',
         // Completion view
         complete_title: 'Gefeliciteerd!',
+        complete_title_mid: 'Goed bezig!',
+        complete_title_low: 'Blijf oefenen!',
         complete_message: 'Je hebt alle woordjes geleerd!',
         complete_stat_correct: 'Goed',
         complete_stat_wrong: 'Fout',
@@ -334,6 +336,7 @@ const TRANSLATIONS = {
         alert_import_no_pairs: 'Geen woordparen gevonden. Controleer of je de juiste tekst hebt geplakt.',
         alert_delete_none: 'Geen woordenlijst geselecteerd om te verwijderen.',
         confirm_delete: 'Weet je zeker dat je deze woordenlijst wilt verwijderen?',
+        confirm_discard_changes: 'Je wijzigingen zijn nog niet opgeslagen. Weet je zeker dat je wilt stoppen?',
         alert_not_found: 'Woordlijst niet gevonden of al verwijderd.',
         alert_merge_min: 'Selecteer minstens 2 woordenlijsten om samen te voegen.',
         export_copied: 'Woordlijst gekopieerd naar je klembord.',
@@ -344,7 +347,7 @@ const TRANSLATIONS = {
         qr_generating: 'Link genereren...',
         alert_no_words: 'Geen woorden gevonden met je huidige selectie/filters.',
         alert_min_learn_stages: 'Kies minimaal 1 onderdeel voor Leren-modus.',
-        merge_count_btn: '{count} lijst{s} samenvoegen',
+        merge_count_btn: '{count} lijst{en} samenvoegen',
         online_load_fail: 'Online lijsten laden is mislukt. Probeer het later opnieuw.',
         // Bulk import status/errors
         bulk_enter_json: 'Voer JSON in om te importeren.',
@@ -357,11 +360,11 @@ const TRANSLATIONS = {
         bulk_progress_creating: 'Lijst {num}/{total}: "{title}" aanmaken...',
         bulk_progress_saving: 'Lijst {num}/{total}: "{title}" opslaan in cloud...',
         bulk_cloud_saved: ' (cloud opgeslagen)',
-        bulk_cloud_error: ' ({count} cloud fout{s})',
-        bulk_done: '{count} lijst{s} geïmporteerd{extra}!',
-        bulk_undo_banner: '{count} woordenlijst{s} geïmporteerd!',
+        bulk_cloud_error: ' ({count} cloud fout{en})',
+        bulk_done: '{count} lijst{en} geïmporteerd{extra}!',
+        bulk_undo_banner: '{count} woordenlijst{en} geïmporteerd!',
         bulk_undo_alert: 'Er is geen recente bulk import om ongedaan te maken.',
-        bulk_undo_confirm: 'Weet je zeker dat je de laatste bulk import ongedaan wilt maken? Dit verwijdert {count} woordenlijst{s}.',
+        bulk_undo_confirm: 'Weet je zeker dat je de laatste bulk import ongedaan wilt maken? Dit verwijdert {count} woordenlijst{en}.',
         // Auth modal buttons
         auth_modal_login_submit: 'Inloggen',
         auth_modal_signup_submit: 'Registreren',
@@ -386,7 +389,8 @@ const TRANSLATIONS = {
         // Export
         export_header: 'Titel:\t{title}\nTalen:\t{from} -> {to}\n\n',
         // Study mode strings
-        flash_flip_hint: 'Klik op de kaart om het antwoord te zien',
+        flash_flip_hint: 'Klik op de kaart of druk op spatie om het antwoord te zien',
+        flash_flip_hint_touch: 'Tik op de kaart om het antwoord te zien',
         next_btn: 'Volgende',
         next_question_btn: 'Volgende vraag',
         check_btn: 'Controleer',
@@ -421,6 +425,7 @@ const TRANSLATIONS = {
         stat_correct_summary: 'Goed: {correct} • Fout: {wrong}',
         // Cards mode
         cards_swipe_hint: 'Swipe links (fout) of rechts (goed) • Of tik om te flippen',
+        cards_key_hint: 'Klik of druk op spatie om te draaien • ← fout, → goed',
         cards_wrong_btn: 'Fout',
         cards_correct_btn: 'Goed',
         cards_review_title: 'Wil je de foute kaartjes herhalen?',
@@ -504,7 +509,7 @@ const TRANSLATIONS = {
         search_heading: 'Search',
         search_placeholder: 'Search word lists or exercises...',
         search_aria: 'Search word lists or exercises',
-        search_prompt: '... Type to search for word lists or exercises.',
+        search_prompt: 'Type to search for word lists or exercises.',
         search_no_results: 'No results found.',
         search_open_btn: 'Open',
         search_practice_btn: 'Practice',
@@ -665,6 +670,8 @@ const TRANSLATIONS = {
         auth_submit_login_btn: 'Log in',
         // Completion view
         complete_title: 'Congratulations!',
+        complete_title_mid: 'Well done!',
+        complete_title_low: 'Keep practicing!',
         complete_message: "You've learned all the words!",
         complete_stat_correct: 'Correct',
         complete_stat_wrong: 'Wrong',
@@ -687,6 +694,7 @@ const TRANSLATIONS = {
         alert_import_no_pairs: 'No word pairs found. Check if you pasted the correct text.',
         alert_delete_none: 'No word list selected to delete.',
         confirm_delete: 'Are you sure you want to delete this word list?',
+        confirm_discard_changes: 'Your changes have not been saved. Are you sure you want to leave?',
         alert_not_found: 'Word list not found or already deleted.',
         alert_merge_min: 'Select at least 2 word lists to merge.',
         export_copied: 'Word list copied to your clipboard.',
@@ -739,7 +747,8 @@ const TRANSLATIONS = {
         // Export
         export_header: 'Title:\t{title}\nLanguages:\t{from} -> {to}\n\n',
         // Study mode strings
-        flash_flip_hint: 'Click the card to reveal the answer',
+        flash_flip_hint: 'Click the card or press space to reveal the answer',
+        flash_flip_hint_touch: 'Tap the card to reveal the answer',
         next_btn: 'Next',
         next_question_btn: 'Next question',
         check_btn: 'Check',
@@ -774,6 +783,7 @@ const TRANSLATIONS = {
         stat_correct_summary: 'Correct: {correct} • Wrong: {wrong}',
         // Cards mode
         cards_swipe_hint: 'Swipe left (wrong) or right (correct) • Or tap to flip',
+        cards_key_hint: 'Click or press space to flip • ← wrong, → correct',
         cards_wrong_btn: 'Wrong',
         cards_correct_btn: 'Correct',
         cards_review_title: 'Want to review the wrong cards?',
@@ -955,6 +965,7 @@ let mergeMode = false;
 let selectedListsForMerge = [];
 let _progressSyncTimer = null; // debounce timer for progress sync
 let _hashNavigating = false;  // flag to prevent recursive hash updates
+let _lastRoutedHash = window.location.hash;  // last hash the app routed to (dedupes popstate/hashchange)
 
 // Home screen filters
 let visibleHomeSubjects = [];
@@ -1152,9 +1163,38 @@ function updateHash(viewId) {
             hash = '#stats';
             break;
     }
-    if (window.location.hash !== hash) {
-        window.history.replaceState(null, '', hash || window.location.pathname + window.location.search);
+    if (window.location.hash === hash) return;
+    // Use pushState when going "deeper" (home → list → study) so the Android
+    // back button / swipe returns to the previous view instead of closing the app.
+    const url = hash || window.location.pathname + window.location.search;
+    const level = hashLevel(hash);
+    const curState = window.history.state || {};
+    const curLevel = typeof curState.level === 'number' ? curState.level : hashLevel(window.location.hash);
+    _lastRoutedHash = hash;
+    if (level > curLevel) {
+        window.history.pushState({ level, below: window.location.hash }, '', url);
+    } else if (level < curLevel && curState.below === hash) {
+        // The entry right below is exactly where we're going: step back to it
+        // instead of stacking duplicates. The popstate is ignored via _lastRoutedHash.
+        window.history.back();
+    } else {
+        window.history.replaceState({ level, below: curState.below }, '', url);
     }
+}
+
+// Depth of a route: 0 = home, 1 = list/search/stats/create, 2 = study/complete
+function hashLevel(hash) {
+    if (!hash || hash === '#') return 0;
+    if (/^#list\/[^\/]+\/(study\/.+|complete)$/.test(hash)) return 2;
+    return 1;
+}
+
+// Called on back/forward (popstate) and manual hash edits (hashchange).
+// Both events can fire for one navigation; dedupe on the routed hash.
+function onHistoryNavigate() {
+    if (window.location.hash === _lastRoutedHash) return;
+    _lastRoutedHash = window.location.hash;
+    handleHashChange();
 }
 
 function parseHash() {
@@ -1209,7 +1249,13 @@ function handleHashChange() {
                 if (route.listId) {
                     const list = wordLists.find(l => l.id === route.listId);
                     if (list) {
-                        showListDetail(route.listId);
+                        // Back from a study mode: clean up like the in-app back button
+                        const inStudy = document.querySelector('.view.active[id^="study-"]');
+                        if (inStudy && currentListId === route.listId) {
+                            exitStudy();
+                        } else {
+                            showListDetail(route.listId);
+                        }
                     } else {
                         showHome();
                     }
@@ -1574,7 +1620,8 @@ function showCreateList() {
     document.getElementById('import-text').value = '';
     setImportSource('plain');
     const publicToggle = document.getElementById('list-public');
-    if (publicToggle) publicToggle.checked = isCloudEnabled();
+    // Standaard niet openbaar (privacy van leerlingen)
+    if (publicToggle) publicToggle.checked = false;
     
     document.querySelectorAll('.subject-btn').forEach(btn => btn.classList.remove('active'));
     
@@ -1583,6 +1630,7 @@ function showCreateList() {
     addWordEntry();
     addWordEntry();
     
+    createFormSnapshot = getCreateFormSnapshot();
     showView('create-view');
     document.querySelector('.nav-btn[data-view="create"]').classList.add('active');
     document.querySelector('.nav-btn[data-view="home"]').classList.remove('active');
@@ -1656,7 +1704,7 @@ function renderWordLists() {
         const isSelected = selectedListsForMerge.includes(list.id);
         const checkboxHtml = mergeMode ? `
             <div class="merge-checkbox" onclick="event.stopPropagation(); toggleListSelection('${list.id}')">
-                <i class="fas ${isSelected ? 'fa-check-square' : 'fa-square'}"></i>
+                ${isSelected ? '<span class="merge-check checked"><i class="fas fa-check"></i></span>' : '<span class="merge-check"></span>'}
             </div>
         ` : '';
 
@@ -1875,6 +1923,33 @@ function updateSelectAllButton() {
 }
 
 // ===== Word Entry Management =====
+// "Woord toevoegen"-knop: nieuwe rij toevoegen en meteen het woordveld focussen
+function addWordEntryAndFocus() {
+    addWordEntry();
+    const input = document.querySelector('#words-list .word-entry:last-child .word-term');
+    if (input) {
+        input.focus();
+        input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+}
+
+// Momentopname van het formulier om onopgeslagen wijzigingen te herkennen
+let createFormSnapshot = '';
+function getCreateFormSnapshot() {
+    const title = document.getElementById('list-title')?.value.trim() || '';
+    const words = Array.from(document.querySelectorAll('#words-list .word-entry')).map(e =>
+        (e.querySelector('.word-term')?.value.trim() || '') + '\t' + (e.querySelector('.word-definition')?.value.trim() || '')
+    ).filter(w => w !== '\t');
+    return JSON.stringify([title, words]);
+}
+
+async function cancelCreateList() {
+    if (getCreateFormSnapshot() !== createFormSnapshot) {
+        if (!(await showConfirm(t('confirm_discard_changes')))) return;
+    }
+    showHome();
+}
+
 function addWordEntry(term = '', definition = '', wordId = '') {
     const wordsList = document.getElementById('words-list');
     const entryNum = wordsList.children.length + 1;
@@ -2386,8 +2461,8 @@ async function executeBulkImport() {
     progressFill.style.width = '100%';
     const cloudMsg = (authUser && cloudClient && cloudFailed === 0)
         ? t('bulk_cloud_saved')
-        : (cloudFailed > 0 ? t('bulk_cloud_error', {count: cloudFailed, s: cloudFailed !== 1 ? 's' : ''}) : '');
-    statusText.textContent = t('bulk_done', {count: total, s: total !== 1 ? 's' : '', extra: cloudMsg});
+        : (cloudFailed > 0 ? t('bulk_cloud_error', {count: cloudFailed, s: cloudFailed !== 1 ? 's' : '', en: cloudFailed !== 1 ? 'en' : ''}) : '');
+    statusText.textContent = t('bulk_done', {count: total, s: total !== 1 ? 's' : '', en: total !== 1 ? 'en' : '', extra: cloudMsg});
 
     // Always save locally as well
     saveData();
@@ -2407,7 +2482,7 @@ function showBulkImportUndoBanner(count) {
     const banner = document.getElementById('bulk-import-undo-banner');
     const text = document.getElementById('bulk-import-undo-text');
     if (!banner || !text) return;
-    text.textContent = t('bulk_undo_banner', {count, s: count !== 1 ? 's' : ''});
+    text.textContent = t('bulk_undo_banner', {count, s: count !== 1 ? 's' : '', en: count !== 1 ? 'en' : ''});
     banner.classList.remove('hidden');
 }
 
@@ -2423,7 +2498,7 @@ async function undoLastBulkImport() {
         return;
     }
 
-    if (!confirm(t('bulk_undo_confirm', {count: ids.length, s: ids.length !== 1 ? 's' : ''}))) return;
+    if (!confirm(t('bulk_undo_confirm', {count: ids.length, s: ids.length !== 1 ? 's' : '', en: ids.length !== 1 ? 'en' : ''}))) return;
 
     for (const id of ids) {
         wordLists = wordLists.filter(l => l.id !== id);
@@ -2577,6 +2652,7 @@ function editCurrentList() {
     if (langFromSelect) filterLanguageSelect(fromSearch?.value || '', langFromSelect);
     if (langToSelect) filterLanguageSelect(toSearch?.value || '', langToSelect);
     
+    createFormSnapshot = getCreateFormSnapshot();
     triggerHaptic('medium');
     showView('create-view');
 }
@@ -2592,7 +2668,7 @@ async function deleteCurrentList() {
         return;
     }
 
-    if (!confirm('Weet je zeker dat je deze woordenlijst wilt verwijderen?')) return;
+    if (!(await showConfirm(t('confirm_delete')))) return;
 
     // show immediate UI feedback by disabling delete button
     const deleteBtn = document.querySelector('.btn-danger');
@@ -2632,10 +2708,11 @@ function toggleMergeMode() {
 
     if (mergeBtn) {
         if (mergeMode) {
-            mergeBtn.innerHTML = '<i class="fas fa-times"></i> Annuleren';
+            mergeBtn.innerHTML = `<i class="fas fa-times"></i> ${t('cancel_btn')}`;
             mergeBtn.classList.add('active');
         } else {
-            mergeBtn.innerHTML = '<i class="fas fa-layer-group"></i> Samenvoegen';
+            // Originele (icoon-only) opmaak terugzetten, incl. vertaalbare span
+            mergeBtn.innerHTML = `<i class="fas fa-layer-group"></i> <span data-i18n="merge_btn">${t('merge_btn')}</span>`;
             mergeBtn.classList.remove('active');
         }
     }
@@ -2664,7 +2741,7 @@ function updateMergeButton() {
 
     if (mergeMode && selectedListsForMerge.length >= 2) {
         mergeActionBtn.classList.remove('hidden');
-        mergeActionBtn.textContent = t('merge_count_btn', {count: selectedListsForMerge.length, s: selectedListsForMerge.length !== 1 ? 's' : ''});
+        mergeActionBtn.textContent = t('merge_count_btn', {count: selectedListsForMerge.length, s: selectedListsForMerge.length !== 1 ? 's' : '', en: selectedListsForMerge.length !== 1 ? 'en' : ''});
     } else {
         mergeActionBtn.classList.add('hidden');
     }
@@ -2752,10 +2829,10 @@ async function exportCurrentList() {
 
     try {
         await navigator.clipboard.writeText(text);
-        alert('Woordlijst gekopieerd naar je klembord.');
+        showToast(t('export_copied'), 'success');
     } catch (err) {
         console.error('Kopiëren mislukt', err);
-        alert('Kopiëren naar klembord is mislukt. Probeer het in een veilige (https) omgeving.');
+        showToast(t('export_copy_fail'), 'error');
     }
 }
 
@@ -2871,8 +2948,9 @@ function updateAuthUI() {
         }
         if (menuBtn) menuBtn.classList.add('logged-in');
         if (avatarInitial) {
-            const initial = authUser.email?.trim()?.[0] || '?';
-            avatarInitial.textContent = initial.toUpperCase();
+            const initial = authUser.email?.trim()?.[0];
+            if (initial) avatarInitial.textContent = initial.toUpperCase();
+            else avatarInitial.innerHTML = '<i class="fas fa-user"></i>';
         }
     } else {
         if (loginBtn) loginBtn.classList.remove('hidden');
@@ -2883,7 +2961,7 @@ function updateAuthUI() {
             userLabel.classList.add('hidden');
         }
         if (menuBtn) menuBtn.classList.remove('logged-in');
-        if (avatarInitial) avatarInitial.textContent = '?';
+        if (avatarInitial) avatarInitial.innerHTML = '<i class="fas fa-user"></i>';
     }
 }
 
@@ -2965,6 +3043,14 @@ function openAppSettings() {
     }
 
     if (modal) modal.classList.remove('hidden');
+    setNavActive('settings');
+}
+
+// Markeer de nav-knop (header + mobiele tabbalk) met deze data-view als actief
+function setNavActive(viewKey) {
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewKey);
+    });
 }
 
 function toggleVisibleSubject(checkbox) {
@@ -2983,6 +3069,9 @@ function toggleVisibleSubject(checkbox) {
 function closeAppSettings() {
     const modal = document.getElementById('app-settings-modal');
     if (modal) modal.classList.add('hidden');
+    // Nav terug naar het scherm dat achter de instellingen open staat
+    const activeView = document.querySelector('.view.active');
+    if (activeView) setNavActive(activeView.id.replace('-view', ''));
 }
 
 function saveAppSettings() {
@@ -3756,7 +3845,11 @@ function startStudyMode(mode, options = {}) {
         emergencyHint.classList.toggle('hidden', !studySession.emergencyMode);
     }
 
-    document.getElementById('settings-modal').classList.remove('hidden');
+    const settingsModal = document.getElementById('settings-modal');
+    settingsModal.classList.remove('hidden');
+    // Altijd bovenaan openen, niet op de vorige scrollpositie
+    settingsModal.scrollTop = 0;
+    settingsModal.querySelectorAll('.modal-content, .modal-body').forEach(el => { el.scrollTop = 0; });
 }
 
 function closeSettingsModal() {
@@ -4236,13 +4329,18 @@ function replaceCompletedSlots() {
 }
 
 function updateStepsProgress() {
-    const baseTotal = studySession.words.length;
-    const reviewTotal = new Set(studySession.stepsWrongWords || []).size;
-    const total = baseTotal + (reviewTotal > 0 ? reviewTotal : 0);
-
-    const learned = studySession.learnedWords.length;
-    const reviewDone = studySession.stepsReviewMode ? (studySession.stepsReviewCorrectIds || []).length : 0;
-    const done = Math.min(total, learned + reviewDone);
+    // Noemer = unieke woorden. Een fout beantwoord woord telt pas als "klaar"
+    // nadat het in de herhaalronde goed is gegaan (geen sprong van 0/8 naar 10/10).
+    const total = studySession.words.length;
+    const wrongSet = new Set((studySession.stepsWrongWords || []).map(String));
+    let done;
+    if (studySession.stepsReviewMode) {
+        const reviewDone = (studySession.stepsReviewCorrectIds || []).length;
+        done = total - wrongSet.size + reviewDone;
+    } else {
+        done = studySession.learnedWords.filter(id => !wrongSet.has(String(id))).length;
+    }
+    done = Math.max(0, Math.min(total, done));
     const percent = total > 0 ? (done / total) * 100 : 0;
 
     document.getElementById('steps-progress').style.width = `${percent}%`;
@@ -4360,11 +4458,16 @@ function reduceStepsCooldowns() {
     });
 }
 
+// Touchscherm zonder hover (telefoon/tablet) → tik/swipe-teksten, anders muis/toetsenbord
+function isTouchDevice() {
+    return window.matchMedia('(hover: none)').matches;
+}
+
 function showStepFlash(word, qa) {
     const content = document.getElementById('steps-content');
     content.innerHTML = `
         <div class="question-card">
-            <div class="flip-hint">${t('flash_flip_hint')}</div>
+            <div class="flip-hint">${t(isTouchDevice() ? 'flash_flip_hint_touch' : 'flash_flip_hint')}</div>
             <div class="flip-card" id="step-flash-card" onclick="flipStepFlash()">
                 <div class="flip-card-inner" id="step-flash-inner">
                     <div class="flip-card-front">
@@ -4984,13 +5087,18 @@ function initTypingMode() {
 }
 
 function updateTypingProgress() {
-    const baseTotal = studySession.words.length;
-    const reviewTotal = new Set(studySession.typingWrongWords || []).size;
-    const total = baseTotal + (reviewTotal > 0 ? reviewTotal : 0);
-
-    const completed = Object.values(studySession.typingProgress).filter(p => p.completed).length;
-    const reviewDone = studySession.typingReviewMode ? (studySession.typingReviewCorrectIds || []).length : 0;
-    const done = Math.min(total, completed + reviewDone);
+    // Noemer = unieke woorden (zie updateStepsProgress)
+    const total = studySession.words.length;
+    const wrongSet = new Set((studySession.typingWrongWords || []).map(String));
+    let done;
+    if (studySession.typingReviewMode) {
+        const reviewDone = (studySession.typingReviewCorrectIds || []).length;
+        done = total - wrongSet.size + reviewDone;
+    } else {
+        done = Object.entries(studySession.typingProgress)
+            .filter(([id, p]) => p.completed && !wrongSet.has(id)).length;
+    }
+    done = Math.max(0, Math.min(total, done));
     const percent = total > 0 ? (done / total) * 100 : 0;
 
     document.getElementById('typing-progress').style.width = `${percent}%`;
@@ -5607,6 +5715,20 @@ function pickConnectCard(cardId) {
     }
 }
 
+// Titel + icoon van het eindscherm afhankelijk van de score
+function setCompleteHeading(pct) {
+    const title = document.getElementById('complete-title');
+    const icon = document.querySelector('#complete-view .complete-icon i');
+    const key = pct >= 80 ? 'complete_title' : pct >= 55 ? 'complete_title_mid' : 'complete_title_low';
+    if (title) {
+        title.dataset.i18n = key;
+        title.textContent = t(key);
+    }
+    if (icon) {
+        icon.className = 'fas ' + (pct >= 80 ? 'fa-trophy' : pct >= 55 ? 'fa-thumbs-up' : 'fa-dumbbell');
+    }
+}
+
 function finishConnectMode(won) {
     if (connectState.timer) {
         clearInterval(connectState.timer);
@@ -5620,6 +5742,7 @@ function finishConnectMode(won) {
         ? t('connect_win')
         : t('connect_lose');
     document.getElementById('complete-message').innerHTML = msg;
+    setCompleteHeading(won ? 100 : 0);
     document.getElementById('complete-summary').innerHTML =
         `<p class="summary-empty">${t('connect_pairs', {matched: connectState.matchedPairIds.length, total: connectState.totalPairs})}</p>`;
 
@@ -5751,7 +5874,7 @@ function showCurrentCard() {
                 </div>
             </div>
         </div>
-        <p class="card-hint">${t('cards_swipe_hint')}</p>
+        <p class="card-hint">${t(isTouchDevice() ? 'cards_swipe_hint' : 'cards_key_hint')}</p>
         <div class="cards-actions" style="display: none;">
             <button class="card-action-btn card-action-wrong" onclick="markCard(false)">
                 <i class="fas fa-times"></i> ${t('cards_wrong_btn')}
@@ -5928,7 +6051,7 @@ function onCardPointerCancel(e) {
 function updateCardsProgress() {
     const total = cardsState.deck.length;
     const current = cardsState.currentIndex + 1;
-    const percent = total > 0 ? (cardsState.currentIndex / total) * 100 : 0;
+    const percent = total > 0 ? (Math.min(current, total) / total) * 100 : 0;
 
     const progressBar = document.getElementById('cards-progress');
     if (progressBar) {
@@ -6004,6 +6127,7 @@ function finalizeCardSession() {
         : '';
     document.getElementById('complete-message').innerHTML =
         t('complete_accuracy', {pct: accuracy, gradeClass, grade, hintPart});
+    setCompleteHeading(accuracy);
 
     triggerHaptic('complete');
     playCompleteSound();
@@ -6053,6 +6177,7 @@ function showComplete() {
         : '';
     document.getElementById('complete-message').innerHTML =
         t('complete_accuracy', {pct: accuracy, gradeClass, grade, hintPart});
+    setCompleteHeading(accuracy);
 
     playCompleteSound();
     createConfetti();
@@ -6114,6 +6239,13 @@ function restoreLastView() {
     // PRIORITY 1: URL hash takes precedence (supports multi-tab)
     const route = parseHash();
     if (route.view !== 'home') {
+        // Deep link opened fresh: put home underneath so "back" returns to home
+        if (!window.history.state) {
+            const deepHash = window.location.hash;
+            window.history.replaceState({ level: 0 }, '', window.location.pathname + window.location.search);
+            window.history.pushState({ level: hashLevel(deepHash), below: '' }, '', deepHash);
+            _lastRoutedHash = deepHash;
+        }
         _hashNavigating = true;
         try {
             handleHashChange();
@@ -6249,7 +6381,8 @@ document.addEventListener('DOMContentLoaded', () => {
     restoreLastView();
 
     // Listen for hash changes (back/forward navigation, multi-tab)
-    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', onHistoryNavigate);
+    window.addEventListener('hashchange', onHistoryNavigate);
 });
 
 function applyImportFromUrl() {

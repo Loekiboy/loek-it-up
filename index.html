@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Loek it Up">
@@ -96,7 +96,7 @@
             </nav>
             <div class="auth-controls cloud-only">
                 <button id="auth-menu-btn" class="auth-avatar-btn" onclick="toggleAuthMenu(event)" aria-label="Account">
-                    <span id="auth-avatar-initial" class="auth-avatar-initial">?</span>
+                    <span id="auth-avatar-initial" class="auth-avatar-initial"><i class="fas fa-user"></i></span>
                 </button>
                 <div id="auth-menu" class="auth-menu hidden">
                     <div id="auth-user" class="auth-user hidden"></div>
@@ -384,7 +384,7 @@
 
                     <div class="form-group cloud-only">
                         <label class="toggle-label">
-                            <input type="checkbox" id="list-public" checked>
+                            <input type="checkbox" id="list-public">
                             <span class="toggle-switch">
                                 <span class="toggle-slider"></span>
                             </span>
@@ -455,13 +455,13 @@
                         <div id="words-list" class="words-list">
                             <!-- Word entries will be added here -->
                         </div>
-                        <button class="btn btn-add-word" onclick="addWordEntry()">
+                        <button class="btn btn-add-word" onclick="addWordEntryAndFocus()">
                             <i class="fas fa-plus"></i> <span data-i18n="add_word_btn">Woord toevoegen</span>
                         </button>
                     </div>
 
                     <div class="form-actions">
-                        <button class="btn btn-secondary" onclick="showHome()" data-i18n="cancel_btn">Annuleren</button>
+                        <button class="btn btn-secondary" onclick="cancelCreateList()" data-i18n="cancel_btn">Annuleren</button>
                         <button class="btn btn-primary" onclick="saveList()">
                             <i class="fas fa-save"></i> <span data-i18n="save_btn">Opslaan</span>
                         </button>
@@ -883,7 +883,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-secondary" onclick="closeBulkImportModal()" data-i18n="bulk_cancel_btn">Annuleren</button>
+                        <button class="btn btn-secondary" onclick="closeBulkImportModal()" data-i18n="bulk_cancel">Annuleren</button>
                         <button id="bulk-import-submit-btn" class="btn btn-primary" onclick="executeBulkImport()">
                             <i class="fas fa-check"></i> <span data-i18n="bulk_import_submit_btn">Importeren</span>
                         </button>
@@ -929,7 +929,7 @@
                     <div class="modal-body">
                         <div class="form-group">
                             <label for="auth-email" data-i18n="auth_email_label">E-mail</label>
-                            <input type="text" id="auth-email" placeholder="jij@mail.com" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                            <input type="email" id="auth-email" placeholder="jij@mail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false">
                         </div>
                         <div class="form-group">
                             <label for="auth-password" data-i18n="auth_password_label">Wachtwoord</label>
@@ -940,7 +940,7 @@
                     <div class="modal-footer">
                         <button class="btn btn-secondary" onclick="closeAuthModal()" data-i18n="auth_cancel_btn">Annuleren</button>
                         <button id="auth-submit-btn" class="btn btn-primary" onclick="submitAuth()">
-                            <i class="fas fa-check"></i> <span data-i18n="auth_submit_go_btn">Ga door</span>
+                            <i class="fas fa-check"></i> <span data-i18n="auth_submit_go">Ga door</span>
                         </button>
                     </div>
                 </div>
@@ -1098,7 +1098,7 @@
                     <div class="complete-icon">
                         <i class="fas fa-trophy"></i>
                     </div>
-                    <h2 data-i18n="complete_title">Gefeliciteerd!</h2>
+                    <h2 id="complete-title" data-i18n="complete_title">Gefeliciteerd!</h2>
                     <p id="complete-message" data-i18n="complete_message">Je hebt alle woordjes geleerd!</p>
                     <div class="complete-stats">
                         <div class="stat">

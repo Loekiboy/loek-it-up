@@ -22,6 +22,8 @@ html body.dark {
   --m-accent-text: var(--primary-yellow, #ffd93d); --m-shadow: none; --m-shadow-hover: 0 14px 34px rgba(0,0,0,.45);
   --m-blue: #6d96ff; --m-blue-bg: #1f2a45; --m-red: #ff7a6b; --m-red-bg: #3d1d1a; --m-green: #5ad27f; --m-green-bg: #16321f;
   --m-purple: #b48cff; --m-purple-bg: #2a2040; --m-gold: #d9b36b; --m-gold-bg: #33291a; --m-hero-glow: #3a3016;
+  /* alias-tokens opnieuw: anders wint body.dark uit styles.css en lekt het oude navy-palet door */
+  --bg-cream: var(--m-bg); --bg-light: var(--m-card2); --white: var(--m-card); --text-dark: var(--m-ink); --text-medium: var(--m-ink2); --text-light: var(--m-muted);
 }
 
 body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif; background: var(--m-bg); color: var(--m-ink); line-height: 1.45; }
@@ -109,6 +111,10 @@ body.dark .m-kpi i.m-c-orange { background: #3a2614; }
 .word-list-card[data-subject="latijn"] .card-icon, .word-list-card[data-subject="grieks"] .card-icon { color: var(--m-gold) !important; background: var(--m-gold-bg) !important; }
 .word-list-card[data-subject="biologie"] .card-icon, .word-list-card[data-subject="scheikunde"] .card-icon, .word-list-card[data-subject="natuurkunde"] .card-icon { color: var(--m-green) !important; background: var(--m-green-bg) !important; }
 .word-list-card.selected { border-color: var(--m-accent) !important; }
+/* Samenvoegmodus: vakje neemt de plek van de voortgangsring in (geen overlap) */
+.word-list-card .merge-checkbox { position: static; grid-column: 2; grid-row: 1; justify-self: center; }
+.word-list-card:has(.merge-checkbox) .m-ring.m-only { display: none !important; }
+.lists-header { flex-wrap: wrap; gap: 8px 16px; }
 
 .empty-state { background: var(--m-card) !important; border: 1px solid var(--m-line) !important; border-radius: 24px !important; box-shadow: var(--m-shadow) !important; }
 .empty-state i { color: var(--m-accent-text) !important; }
@@ -170,8 +176,15 @@ body.dark .m-kpi i.m-c-orange { background: #3a2614; }
 body.dark .typing-input { border-color: var(--m-accent) !important; background: transparent !important; }
 .trema-btn { border-radius: 12px !important; border: 0 !important; background: var(--m-card2) !important; color: var(--m-ink) !important; font-weight: 700; box-shadow: 0 1px 0 var(--m-line) !important; }
 .study-content .btn-primary, .question-card .btn-primary { border-radius: 16px !important; min-height: 54px; font-weight: 800 !important; font-size: 17px !important; justify-content: center; }
+.feedback-actions .btn-intended { min-height: 54px; border-radius: 16px !important; font-weight: 800 !important; font-size: 17px !important; background: var(--m-card2) !important; color: var(--m-ink) !important; border: 0 !important; box-shadow: none !important; }
+.feedback-actions .btn-intended:hover { background: var(--m-line) !important; }
 .btn-primary { background: var(--m-accent) !important; color: var(--m-accent-ink) !important; border: 0 !important; box-shadow: none !important; }
 .choice-btn { background: var(--m-card) !important; border: 1px solid var(--m-line) !important; border-radius: 16px !important; font-weight: 700 !important; box-shadow: var(--m-shadow) !important; }
+.choice-btn.correct { background: var(--m-green-bg) !important; border-color: var(--m-green) !important; color: var(--m-green) !important; }
+.choice-btn.wrong, .choice-btn.incorrect { background: var(--m-red-bg) !important; border-color: var(--m-red) !important; color: var(--m-red) !important; }
+.flip-card-front { background: var(--m-card) !important; border: 1px solid var(--m-line) !important; color: var(--m-ink) !important; }
+.flip-card-back { background: var(--m-accent) !important; border: 1px solid var(--m-accent) !important; color: var(--m-accent-ink) !important; }
+.flip-card-back p, .flip-card-back * { color: var(--m-accent-ink) !important; }
 
 /* ---------- Stats ---------- */
 .stats-header-bar .btn-back { background: var(--m-card) !important; border: 1px solid var(--m-line) !important; border-radius: 50% !important; }

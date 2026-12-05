@@ -183,7 +183,7 @@ body.study-active .main-content { padding: calc(8px + var(--m-safe-top)) 20px ca
 .m-c-purple { color: var(--m-purple); }
 
 .lists-section { margin-top: 26px; }
-.lists-header { display: flex; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+.lists-header { display: flex; flex-wrap: wrap !important; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 6px 10px; }
 .lists-header h2 { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; font-weight: 800; margin: 0; color: var(--m-ink); letter-spacing: -.01em; }
 .lists-header h2 i { display: none; }
 .lists-actions .btn {
@@ -193,7 +193,7 @@ body.study-active .main-content { padding: calc(8px + var(--m-safe-top)) 20px ca
 .lists-actions .btn-primary { color: var(--m-accent-text) !important; }
 #merge-mode-btn span { display: none; }
 #merge-mode-btn i { font-size: 17px; }
-.lists-actions { margin: 0 !important; flex: 0 0 auto !important; width: auto !important; }
+.lists-actions { margin: 0 0 0 auto !important; flex: 0 0 auto !important; width: auto !important; } /* past de titel er niet naast (samenvoegmodus), dan schuiven de knoppen eronder */
 
 /* Vak-filters als horizontale chips */
 .subject-filters-bar {
@@ -292,6 +292,7 @@ body.study-active .main-content { padding: calc(8px + var(--m-safe-top)) 20px ca
     box-shadow: 0 6px 18px var(--primary-glow, rgba(255, 204, 26, .3));
 }
 .mobile-nav-btn.mobile-nav-add::after { display: none; }
+.mobile-nav-btn.mobile-nav-add.active { box-shadow: 0 0 0 3px var(--m-bg), 0 0 0 5px var(--m-accent) !important; }
 .mobile-nav-btn.mobile-nav-add i { font-size: 20px; }
 
 /* ---------- Lijst-detail ---------- */

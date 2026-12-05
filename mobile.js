@@ -61,12 +61,18 @@
             const l = wordLists.find(x => x.id === session.listId);
             if (l) return { list: l, resume: true };
         }
+        // Laatst geoefende lijst gaat voor; pas als er nooit geoefend is de nieuwste lijst
+        const studied = wordLists.filter(l => l.lastStudied);
+        if (studied.length) {
+            const last = studied.reduce((a, b) => (Number(b.lastStudied) > Number(a.lastStudied) ? b : a));
+            return { list: last, resume: false, fresh: false };
+        }
         const sorted = [...wordLists].sort((a, b) => {
-            const ta = a.lastStudied || (a.createdAt ? new Date(a.createdAt).getTime() : 0);
-            const tb = b.lastStudied || (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+            const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
             return tb - ta;
         });
-        return { list: sorted[0], resume: false };
+        return { list: sorted[0], resume: false, fresh: true };
     }
 
     function ensureHomeBlock() {
@@ -96,12 +102,12 @@
         const logoHtml = logo ? logo.outerHTML : '';
         let hero;
         if (pick) {
-            const { list, resume } = pick;
+            const { list, resume, fresh } = pick;
             const total = (list.words || []).length;
             const mastered = countMastered(list);
             hero = `
             <div class="m-hero">
-                <small>${resume ? L('VERDER WAAR JE GEBLEVEN WAS', 'PICK UP WHERE YOU LEFT OFF') : L('LAATST GEOEFEND', 'LAST STUDIED')}</small>
+                <small>${resume ? L('VERDER WAAR JE GEBLEVEN WAS', 'PICK UP WHERE YOU LEFT OFF') : fresh ? L('BEGIN MET', 'START WITH') : L('LAATST GEOEFEND', 'LAST STUDIED')}</small>
                 <h2>${escapeHtml(list.title)}</h2>
                 <p>${L(`${mastered} van ${total} woorden geleerd`, `${mastered} of ${total} words learned`)}</p>
                 <button type="button" class="m-hero-btn" data-list="${list.id}" data-resume="${resume ? 1 : 0}">
@@ -209,12 +215,18 @@
         if (btn && isMobile()) window.scrollTo({ top: 0, behavior: 'smooth' });
     }, true);
 
-    // Altijd bovenaan beginnen bij wisselen van scherm
+    // Altijd bovenaan beginnen bij wisselen van scherm (ook op desktop)
     const baseShowView = showView;
     showView = function (viewId) {
         const prev = document.querySelector('.view.active');
         const r = baseShowView.apply(this, arguments);
-        if (isMobile() && prev && prev.id !== viewId) window.scrollTo(0, 0);
+        if (prev && prev.id !== viewId) {
+            window.scrollTo(0, 0);
+            const main = document.getElementById('main-content');
+            if (main) main.scrollTop = 0;
+            const view = document.getElementById(viewId);
+            if (view) view.scrollTop = 0;
+        }
         return r;
     };
 
