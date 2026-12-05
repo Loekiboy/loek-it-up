@@ -83,7 +83,7 @@ struct ListsEditorView: View {
                 .frame(maxWidth: .infinity)
                 Button {
                     Feedback.tap()
-                    withAnimation(.smooth) { swap(&draft.langFrom, &draft.langTo) }
+                    withAnimation(.smooth) { (draft.langFrom, draft.langTo) = (draft.langTo, draft.langFrom) }
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
                         .frame(width: 28, height: 28)
