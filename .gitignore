@@ -10,3 +10,9 @@ images/loek-expressies/video/frames/
 
 # Gerenderde promo-video's en tussenbestanden
 tools/promo/out/
+
+# iOS / Xcode
+ios/build/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+DerivedData/
