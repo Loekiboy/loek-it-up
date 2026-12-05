@@ -2,13 +2,8 @@ import Foundation
 import UniformTypeIdentifiers
 @preconcurrency import WebKit
 
-/// Serveert de ingebouwde website onder `loekitup://app/…` en stuurt
-/// alle verzoeken naar `loekitup://app/api/…` door naar de echte server.
-///
-/// Zo werkt de app offline (de site zit in de bundle), terwijl inloggen,
-/// cloud-sync en deellinks gewoon via de eigen PHP-API blijven lopen.
-/// De inlogcookie wordt native bewaard (HTTPCookieStorage) en is dus nooit
-/// zichtbaar voor JavaScript.
+/// Serveert de ingebouwde oefen-subsites onder `loekitup://app/…` (offline)
+/// en stuurt eventuele verzoeken naar `loekitup://app/api/…` door naar de server.
 @MainActor
 final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "loekitup"

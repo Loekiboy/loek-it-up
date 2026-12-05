@@ -1,45 +1,61 @@
 # Loek it Up — iOS-app
 
-Een SwiftUI-app die de website uit deze repository ingebouwd meeneemt.
+Een echte, native iOS-app in SwiftUI met het Liquid Glass-ontwerp van iOS 26.
+Werkt volledig offline; met een account synchroniseren je lijsten met de website.
 
-## Hoe het werkt
+## Wat zit erin
 
-- **Site in de app**: bij elke build kopieert `copy-web.sh` de site (index.html, app.js, css,
-  fonts, de oefen-subsites du/fa/la/en/aoristus …) in de app. Wijzig je de site, dan neemt
-  de volgende build die wijziging vanzelf mee. De app werkt daardoor ook offline.
-- **Eigen adres `loekitup://app/`**: de site wordt door `LocalSchemeHandler.swift` geserveerd.
-  Verzoeken naar `api/…` gaan door naar `https://loek.oerlemans.tv/loek-it-up/api/`, dus
-  inloggen, cloud-sync, openbare lijsten en deellinks werken zoals op de site. De inlogcookie
-  blijft native bewaard.
-- **Native koppelingen** (`bridge.js` + `NativeBridge.swift`):
-  - trillen (`triggerHaptic` / `navigator.vibrate`) → echte iPhone-haptics
-  - `alert()`, `confirm()`, `prompt()` → iOS-meldingen
-  - kopiëren naar klembord → `UIPasteboard`
-  - `navigator.share` → iOS-deelmenu
-  - deellinks wijzen naar de echte website, niet naar `loekitup://`
-  - externe links openen in Safari (in de app); links naar loek.oerlemans.tv/loek-it-up blijven in de app
-  - terugswipen vanaf de linkerrand (handig in de oefen-subsites)
-- **Deep links**: `loekitup://share/<id>` opent een gedeelde lijst in de app.
-- In de site is `html.ios-app` beschikbaar als je iets alleen in de app anders wilt stylen.
+| Tabblad | Inhoud |
+|---|---|
+| **Vandaag** | Dagdoel, reeks (streak), XP, verder waar je was, herhalen |
+| **Lijsten** | Je woordenlijsten per vak, maken/bewerken/plakken uit tekst, delen |
+| **Ontdek** | Grammatica-oefeningen (offline ingebouwd) en openbare lijsten |
+| **Ik** | Statistieken, badges, account, instellingen, feedback |
+| **Zoeken** | Zoeken in je lijsten, woorden en openbare lijsten |
+
+Oefenmodi zoals op de site: **Leren**, **Typen**, **Woordkaartjes**, **Toets**, **Koppelrace** en **Noodstop**,
+met dezelfde antwoordregels (/-alternatieven, haakjes, leestekens, accenten, kleine typfouten).
+
+## Offline en synchroniseren
+
+- Alles staat op het toestel (`Application Support/LoekItUp/`). Oefenen, lijsten maken en
+  de grammatica-oefeningen werken zonder internet.
+- Ingelogd? Wijzigingen gaan naar `https://loek.oerlemans.tv/loek-it-up/api/` zodra er weer
+  internet is. Niet-verstuurde lokale wijzigingen winnen; verder is de server leidend.
+- Delen en openbare lijsten zoeken hebben internet nodig.
+
+## Projectindeling
+
+```
+ios/
+├── LoekItUp.xcodeproj
+├── copy-web.sh                 # kopieert de grammatica-subsites in de app (build-stap)
+└── LoekItUp/
+    ├── AppIcon.icon            # app-icoon voor Icon Composer (lagen: boekje, hoofd, gezicht)
+    ├── Assets.xcassets         # opstartlogo, kleuren, Loek-logo (vector)
+    ├── App/                    # app-start, opstartscherm, tabbladen, deep links
+    ├── Core/                   # model, opslag + sync, API, antwoordcontrole, XP/badges
+    ├── Screens/                # Lists, Practice, Discover, Profile
+    ├── ExerciseWebView.swift   # toont de ingebouwde grammatica-oefeningen
+    └── Resources/              # geluidjes
+```
+
+## App-icoon (Icon Composer)
+
+`LoekItUp/AppIcon.icon` is een Icon Composer-bestand met drie lagen (SVG) zodat iOS 26 het
+icoon in licht, donker, getint en "clear" kan tonen. Openen en aanpassen: dubbelklik het in
+Finder (opent in Icon Composer, onderdeel van Xcode 26). Xcode gebruikt het automatisch als
+app-icoon. Het opstartscherm toont hetzelfde icoon.
 
 ## Bouwen
 
-1. Installeer **Xcode** (App Store) en kies het als ontwikkelmap:
+1. Installeer **Xcode 26.1 of nieuwer** (App Store) en zet het als ontwikkelmap:
    `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
-2. Open `ios/LoekItUp.xcodeproj`.
-3. Kies bij *Signing & Capabilities* je eigen team (gratis Apple-ID werkt voor je eigen iPhone).
-4. Kies een simulator of je iPhone en druk op ▶︎.
+2. Open `ios/LoekItUp.xcodeproj`, kies bij *Signing & Capabilities* je team.
+3. Kies een iPhone (simulator of echt toestel met iOS 26.1+) en druk op ▶︎.
 
-## Naar de App Store
+## Deep links
 
-Nodig: een betaald Apple Developer-account (€ 99/jaar). Daarna *Product → Archive* en uploaden
-naar App Store Connect. Let op: Apple weigert apps die "alleen een website" zijn (richtlijn 4.2).
-Offline werken, haptics en het deelmenu helpen; meer native onderdelen (meldingen/herinneringen
-om te oefenen, een widget) maken de kans op goedkeuring groter.
-
-## Bekende beperkingen
-
-- Gegevens die alleen lokaal in Safari staan (zonder cloud-account) komen niet vanzelf mee naar
-  de app; met inloggen + cloud-sync wel.
-- Deellinks (`https://loek.oerlemans.tv/loek-it-up/?share=…`) openen nog in Safari, niet in de
-  app. Daarvoor zijn *universal links* nodig (betaald account + bestand op de server).
+- `loekitup://share/<id>` opent een gedeelde lijst.
+- Deellinks `https://loek.oerlemans.tv/loek-it-up/?share=…` openen nog in Safari. Om ze in de app
+  te openen zijn *universal links* nodig (betaald Apple-account + `apple-app-site-association` op de server).

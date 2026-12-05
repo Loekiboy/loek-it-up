@@ -1,6 +1,7 @@
 #!/bin/sh
-# Kopieert de website (de map boven ios/) in de app-bundle, zodat de app
-# altijd de nieuwste versie van de site meeneemt en offline werkt.
+# Kopieert de oefen-subsites (Duits, Frans, Latijn, Engels, Grieks) van de
+# website in de app-bundle, zodat ze offline werken in het tabblad Oefeningen.
+# De rest van de app is native SwiftUI.
 # Wordt door Xcode aangeroepen als build-stap ("Kopieer website").
 set -eu
 
@@ -14,8 +15,7 @@ rsync -a --delete \
   --exclude '.DS_Store' \
   --exclude 'loek-expressies' \
   --exclude 'fav_old.png' \
-  index.html app.js mobile.js confetti.js styles.css mobile.css manifest.json \
-  fonts sounds images \
+  styles.css fonts images \
   aoristus du en fa la \
   "$DEST/"
 
