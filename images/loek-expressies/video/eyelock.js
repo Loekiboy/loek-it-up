@@ -35,6 +35,7 @@ const SEGMENTS = [
   ['oranje', 'hoog', 0, 0, 'lach'],
 ];
 const FINAL = beat(SEGMENTS.length); // ~9.33 s: uitzoomen naar de gele Loek
+const PALETTE = Object.keys(COLORS); // de tien Loek-kleuren voor de afsluitende kleurenrij
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -89,13 +90,26 @@ function frame(t) {
     const z = ramp(t, FINAL, FINAL + 0.6);
     scale = lerp(12, 4.6, z);
     cx = lerp(FOCUS.x, 247, z);
-    const happy = t >= beat(SEGMENTS.length + 2);
+    const happyAt = beat(SEGMENTS.length + 2);
+    const happy = t >= happyAt;
+    // Kleine opleving op het moment dat Loek gaat lachen, daarna staat hij rustig stil.
+    if (happy) scale *= 1 + 0.012 * Math.sin(ramp(t, happyAt, happyAt + 0.38, easeOut) * Math.PI);
     opts = { fx: lerp(-10, 0, ramp(t, FINAL, FINAL + 0.4)), brows: happy ? 'hoog' : 'normaal', mouth: happy ? 'lach' : 'smile', happy };
-    const a = ramp(t, beat(SEGMENTS.length + 1), beat(SEGMENTS.length + 1) + 0.3, easeOut);
+
+    // Titel komt iets eerder en ploft zacht in beeld. Daaronder verschijnt een rij van alle
+    // Loek-kleuren, zodat de vraag "welke kleur ben jij?" visueel wordt verteld.
+    const a = ramp(t, FINAL + 0.42, FINAL + 0.78, easeOut);
     if (a > 0) {
-      text = `<g opacity="${a.toFixed(3)}" font-family="'Segoe UI Black','Arial Black','Segoe UI',sans-serif" text-anchor="middle" fill="#2b2418">` +
-        `<text x="540" y="1520" font-size="132" font-weight="900">Loek-it-up</text>` +
-        `<text x="540" y="1600" font-size="50" font-weight="600" fill="#5a4a2a">welke kleur ben jij?</text></g>`;
+      const pop = lerp(0.94, 1, a), titleY = lerp(20, 0, a);
+      const dots = PALETTE.map((name, i) => {
+        const start = FINAL + 0.6 + i * 0.025;
+        const da = ramp(t, start, start + 0.2, easeOut);
+        return `<circle cx="${540 + (i - 4.5) * 58}" cy="${1606 + 8 * (1 - da)}" r="${lerp(9, 15, da)}" fill="${COLORS[name].cover}" opacity="${da.toFixed(3)}"/>`;
+      }).join('');
+      text = `<g opacity="${a.toFixed(3)}" transform="translate(540 ${1520 + titleY}) scale(${pop.toFixed(3)}) translate(-540 -1520)" ` +
+        `font-family="Montserrat,'Arial Black','Segoe UI',sans-serif" text-anchor="middle" fill="#2b2418">` +
+        `<text x="540" y="1520" font-size="136" font-weight="900" letter-spacing="-2">Loek-it-up</text>` +
+        dots + `</g>`;
     }
   }
 
