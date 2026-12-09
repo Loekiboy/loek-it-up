@@ -384,7 +384,7 @@ const TRANSLATIONS = {
         feedback_no_client: 'Kan geen verbinding maken met de server. Probeer het later opnieuw.',
         feedback_submitting_btn: 'Versturen...',
         feedback_err_send: 'Versturen mislukt. Probeer het later opnieuw.',
-        feedback_success_msg: 'Bedankt voor je feedback! We lezen het zo snel mogelijk.',
+        feedback_success_msg: 'Bedankt voor je feedback! Ik lees het zo snel mogelijk.',
         feedback_generic_err: 'Er ging iets mis. Probeer het later opnieuw.',
         // Export
         export_header: 'Titel:\t{title}\nTalen:\t{from} -> {to}\n\n',
@@ -742,7 +742,7 @@ const TRANSLATIONS = {
         feedback_no_client: 'Cannot connect to the server. Please try again later.',
         feedback_submitting_btn: 'Sending...',
         feedback_err_send: 'Sending failed. Please try again later.',
-        feedback_success_msg: "Thank you for your feedback! We'll read it as soon as possible.",
+        feedback_success_msg: "Thank you for your feedback! I'll read it as soon as possible.",
         feedback_generic_err: 'Something went wrong. Please try again later.',
         // Export
         export_header: 'Title:\t{title}\nLanguages:\t{from} -> {to}\n\n',
