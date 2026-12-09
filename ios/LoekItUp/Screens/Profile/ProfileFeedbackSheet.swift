@@ -46,6 +46,7 @@ struct ProfileFeedbackSheet: View {
                 }
             }
         }
+        .presentationSizing(.form)
         .interactiveDismissDisabled(isSending)
     }
 

@@ -122,6 +122,7 @@ struct ProfileAccountSheet: View {
             .onChange(of: mode) { _, _ in error = nil }
         }
         .presentationDetents([.large])
+        .presentationSizing(.form)
         .interactiveDismissDisabled(isBusy)
     }
 

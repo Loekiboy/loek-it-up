@@ -82,6 +82,7 @@ struct ListsView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .readableListMargins()
             .loekBackground()
             .animation(.smooth, value: visibleLists.map(\.id))
             .overlay {

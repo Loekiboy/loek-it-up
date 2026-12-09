@@ -8,6 +8,8 @@ struct ListsDetailView: View {
     @Environment(LoekStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ListsLastMode.storageKey) private var lastModeRaw = "{}"
+    /// Fouten van de laatste sessie per lijst (zodat de knop vanzelf bijwerkt).
+    @AppStorage(PracticeMistakeSets.storageKey) private var mistakesRaw = Data()
 
     @State private var practice: ListsPracticeRequest?
     @State private var isSelecting = false
@@ -19,6 +21,8 @@ struct ListsDetailView: View {
     @State private var isCreatingLink = false
     @State private var shareItem: ListsShareItem?
     @State private var copied = false
+    /// Woorden sorteren op moeilijkheid (meest fout eerst).
+    @State private var hardestFirst = false
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
@@ -40,6 +44,9 @@ struct ListsDetailView: View {
                 ListsDetailHeader(list: list)
 
                 if !isSelecting {
+                    if let retry = mistakeRetry(list) {
+                        mistakesCard(list, set: retry.mistakeSet, words: retry.words)
+                    }
                     modeGrid(list)
                 }
 
@@ -47,6 +54,7 @@ struct ListsDetailView: View {
             }
             .padding(.horizontal)
             .padding(.bottom, isSelecting ? 90 : 24)
+            .readableWidth()
             .animation(.smooth, value: isSelecting)
         }
         .loekBackground()
@@ -57,7 +65,8 @@ struct ListsDetailView: View {
         }
         .toolbar { toolbar(list) }
         .sheet(item: $practice) { request in
-            PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode)
+            PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode,
+                               presetSettings: request.settings)
         }
         .sheet(isPresented: $showEditor) {
             ListsEditorView(listID: list.id)
@@ -117,10 +126,64 @@ struct ListsDetailView: View {
         }
     }
 
-    private func start(_ list: WordList, mode: StudyMode, wordIDs: [String] = []) {
+    private func start(_ list: WordList, mode: StudyMode, wordIDs: [String] = [], settings: StudySettings? = nil) {
         Feedback.medium()
         lastModeRaw = ListsLastMode.updating(lastModeRaw, listID: list.id, mode: mode)
-        practice = ListsPracticeRequest(listID: list.id, wordIDs: wordIDs, mode: mode)
+        practice = ListsPracticeRequest(listID: list.id, wordIDs: wordIDs, mode: mode, settings: settings)
+    }
+
+    // MARK: Fouten opnieuw oefenen
+
+    /// De fouten van de laatste sessie die nog in de lijst staan (nil = geen knop).
+    private func mistakeRetry(_ list: WordList) -> (mistakeSet: PracticeMistakeSet, words: [Word])? {
+        guard let set = PracticeMistakeSets.decode(mistakesRaw)[list.id] else { return nil }
+        let words = set.words(in: list)
+        return words.isEmpty ? nil : (set, words)
+    }
+
+    private func mistakesCard(_ list: WordList, set: PracticeMistakeSet, words: [Word]) -> some View {
+        Button {
+            start(list, mode: set.mode, wordIDs: words.map(\.id), settings: set.settings)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.red)
+                    .frame(width: 44, height: 44)
+                    .glassEffect(.regular.tint(Color.red.opacity(0.2)), in: .circle)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(ListsStyle.retryMistakesTitle(words.count))
+                        .font(.system(.headline, design: .rounded))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                    Text(mistakesSubtitle(set))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "play.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.red)
+            }
+            .glassCard(tint: Color.red.opacity(0.08), interactive: true)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Vergeet deze fouten", systemImage: "xmark.circle") {
+                Feedback.tap()
+                PracticeMistakeSets.clear(listID: list.id)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    /// "Zelfde oefening als de vorige keer · Typen · Woord → vertaling".
+    private func mistakesSubtitle(_ set: PracticeMistakeSet) -> String {
+        var parts = [String(localized: "Zelfde oefening als de vorige keer"), set.mode.title]
+        if set.mode != .connect { parts.append(set.settings.direction.title) }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: Woorden
@@ -134,6 +197,21 @@ struct ListsDetailView: View {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
+                if list.words.contains(where: { $0.stats.total > 0 }) {
+                    Menu {
+                        Picker("Volgorde", selection: $hardestFirst) {
+                            Label("Lijstvolgorde", systemImage: "list.number").tag(false)
+                            Label("Moeilijkste eerst", systemImage: "flame").tag(true)
+                        }
+                    } label: {
+                        Image(systemName: hardestFirst ? "flame.fill" : "arrow.up.arrow.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(hardestFirst ? AnyShapeStyle(Color.red) : AnyShapeStyle(.primary))
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("Volgorde")
+                }
                 if !list.words.isEmpty {
                     Button(isSelecting ? "Klaar" : "Selecteer woorden") {
                         Feedback.tap()
@@ -173,7 +251,7 @@ struct ListsDetailView: View {
                     .font(.subheadline)
                 }
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(list.words.enumerated()), id: \.element.id) { index, word in
+                    ForEach(Array(displayedWords(list).enumerated()), id: \.element.id) { index, word in
                         if index > 0 { Divider().padding(.leading, isSelecting ? 52 : 28) }
                         wordRow(word, list: list)
                     }
@@ -181,8 +259,24 @@ struct ListsDetailView: View {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 14)
                 .glassEffect(.regular, in: .rect(cornerRadius: Theme.cardRadius))
+                .animation(.smooth, value: hardestFirst)
             }
         }
+        .onChange(of: hardestFirst) { Feedback.select() }
+    }
+
+    /// De woorden in de gekozen volgorde. Moeilijkste eerst: zelfde formule als "Noodstop",
+    /// nooit geoefende woorden achteraan, verder de volgorde van de lijst.
+    private func displayedWords(_ list: WordList) -> [Word] {
+        guard hardestFirst else { return list.words }
+        func score(_ word: Word) -> Int { word.stats.wrong * 2 - word.stats.correct }
+        return list.words.enumerated().sorted { a, b in
+            let practicedA = a.element.stats.total > 0, practicedB = b.element.stats.total > 0
+            if practicedA != practicedB { return practicedA }
+            let scoreA = score(a.element), scoreB = score(b.element)
+            return scoreA != scoreB ? scoreA > scoreB : a.offset < b.offset
+        }
+        .map(\.element)
     }
 
     private func wordRow(_ word: Word, list: WordList) -> some View {
@@ -211,6 +305,13 @@ struct ListsDetailView: View {
                     Text(word.definition).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if word.stats.total > 0 {
+                let difficult = ListsStyle.isDifficult(word)
+                ListsWordStatsLabel(stats: word.stats)
+                    .padding(.horizontal, difficult ? 7 : 0)
+                    .padding(.vertical, difficult ? 3 : 0)
+                    .background(difficult ? Color.red.opacity(0.12) : Color.clear, in: .capsule)
             }
             if !isSelecting {
                 Button {
@@ -263,6 +364,7 @@ struct ListsDetailView: View {
         .disabled(selection.isEmpty)
         .padding(.horizontal)
         .padding(.bottom, 8)
+        .readableWidth()
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -421,6 +523,8 @@ private struct ListsModeTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassEffect(.regular.tint(tint.opacity(0.12)).interactive(), in: .rect(cornerRadius: Theme.cardRadius))
         .contentShape(.rect(cornerRadius: Theme.cardRadius))
+        .contentShape(.hoverEffect, .rect(cornerRadius: Theme.cardRadius))
+        .hoverEffect(.highlight)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -480,5 +584,6 @@ private struct ListsShareSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationSizing(.form)
     }
 }

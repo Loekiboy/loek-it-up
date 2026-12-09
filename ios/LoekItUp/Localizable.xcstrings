@@ -80,6 +80,16 @@
         }
       }
     },
+    "%lld keer goed, %lld keer fout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld times right, %lld times wrong"
+          }
+        }
+      }
+    },
     "%lld paren · %lld seconden": {
       "localizations": {
         "en": {
@@ -438,6 +448,16 @@
         }
       }
     },
+    "Alle goede antwoorden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All correct answers: %@"
+          }
+        }
+      }
+    },
     "Alleen jij ziet deze lijst.": {
       "localizations": {
         "en": {
@@ -654,6 +674,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Syncing…"
+          }
+        }
+      }
+    },
+    "Bijna goed, let op de spelling": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost right, watch the spelling"
           }
         }
       }
@@ -1478,6 +1508,16 @@
         }
       }
     },
+    "Je fouten klaarzetten…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting your mistakes ready…"
+          }
+        }
+      }
+    },
     "Je laatste keuzes worden onthouden.": {
       "localizations": {
         "en": {
@@ -1514,6 +1554,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your progress for %@ will be lost."
+          }
+        }
+      }
+    },
+    "Jij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
           }
         }
       }
@@ -1840,6 +1890,16 @@
         }
       }
     },
+    "Lijstvolgorde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List order"
+          }
+        }
+      }
+    },
     "Loek": {
       "localizations": {
         "en": {
@@ -1936,6 +1996,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "With an account, your lists are also on loek.oerlemans.tv and your other devices."
+          }
+        }
+      }
+    },
+    "Moeilijkste eerst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardest first"
           }
         }
       }
@@ -2126,6 +2196,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Practice the mistakes again"
+          }
+        }
+      }
+    },
+    "Oefen je %lld fouten opnieuw": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practise your %lld mistakes again"
+          }
+        }
+      }
+    },
+    "Oefen je fout opnieuw": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practise your mistake again"
           }
         }
       }
@@ -2930,6 +3020,16 @@
         }
       }
     },
+    "Vergeet deze fouten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget these mistakes"
+          }
+        }
+      }
+    },
     "Versturen": {
       "localizations": {
         "en": {
@@ -3036,6 +3136,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next"
+          }
+        }
+      }
+    },
+    "Volgorde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Order"
           }
         }
       }
@@ -3246,6 +3356,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type the answer yourself"
+          }
+        }
+      }
+    },
+    "Zelfde oefening als de vorige keer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same exercise as last time"
           }
         }
       }

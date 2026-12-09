@@ -50,7 +50,7 @@ extension PracticeQuestionModeView {
 }
 
 private enum PracticeOutcome: Equatable {
-    case none, correct, wrong(given: String), overridden
+    case none, correct, wrong(given: String), almost(given: String), overridden
 
     var isAnswered: Bool { self != .none }
 }
@@ -68,23 +68,40 @@ private struct PracticeQuestionCard: View {
 
     private var question: Question { prompt.question }
 
+    /// Op iPad niet over de hele breedte uitrekken.
+    private static let maxContentWidth: CGFloat = 700
+
     private var cardTint: Color? {
         guard engine.showsFeedback else { return nil }
         switch outcome {
         case .correct, .overridden: return .green.opacity(0.35)
+        case .almost: return .orange.opacity(0.3)
         case .wrong: return .red.opacity(0.3)
         case .none: return nil
         }
     }
 
+    /// Letter-voor-letter verschil bij een fout of bijna-goed getypt antwoord (alleen met feedback).
+    private var typingDiff: (diff: AnswerDiff, almost: Bool)? {
+        guard prompt.isTyped, engine.showsFeedback else { return nil }
+        switch outcome {
+        case .wrong(let given):
+            return (AnswerDiff.compare(given: given, expected: question.answer, settings: engine.settings), false)
+        case .almost(let given):
+            return (AnswerDiff.compare(given: given, expected: question.answer, settings: engine.settings), true)
+        default:
+            return nil
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 14) {
                 Label(prompt.label, systemImage: prompt.symbol)
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 6)
                     .glassEffect(.regular, in: .capsule)
 
                 promptCard
@@ -97,9 +114,11 @@ private struct PracticeQuestionCard: View {
                     feedbackPanel
                 }
             }
+            .frame(maxWidth: PracticeQuestionCard.maxContentWidth)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, 4)
+            .padding(.bottom, 12)
         }
         .scrollDismissesKeyboard(.never)
         .safeAreaInset(edge: .bottom) { bottomBar }
@@ -113,7 +132,7 @@ private struct PracticeQuestionCard: View {
     // MARK: Vraagkaart
 
     private var promptCard: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 10) {
             HStack(alignment: .top) {
                 Text(Languages.displayName(question.promptLanguage))
                     .font(.system(.caption, design: .rounded).weight(.semibold))
@@ -124,7 +143,7 @@ private struct PracticeQuestionCard: View {
             }
 
             PracticeBigWord(text: question.prompt)
-                .padding(.vertical, 8)
+                .padding(.vertical, 2)
 
             if prompt.kind == .flash || prompt.kind == .copy {
                 Divider()
@@ -144,7 +163,8 @@ private struct PracticeQuestionCard: View {
                 }
             }
 
-            if case .wrong(let given) = outcome, engine.showsFeedback {
+            // Meerkeuze: goede antwoord in de kaart. Bij typen staat het verschil bij het invoerveld.
+            if case .wrong(let given) = outcome, engine.showsFeedback, !prompt.isTyped {
                 VStack(spacing: 6) {
                     if !given.trimmingCharacters(in: .whitespaces).isEmpty {
                         Text(given)
@@ -164,7 +184,8 @@ private struct PracticeQuestionCard: View {
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
         }
-        .padding(22)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
         .glassEffect(.regular.tint(cardTint).interactive(), in: .rect(cornerRadius: 26))
         .scaleEffect(outcome == .correct && engine.showsFeedback ? 1.02 : 1)
@@ -175,7 +196,7 @@ private struct PracticeQuestionCard: View {
     private func choiceButtons(_ options: [String]) -> some View {
         GlassEffectContainer(spacing: 12) {
             VStack(spacing: 12) {
-                ForEach(options, id: \.self) { option in
+                ForEach(Array(options.enumerated()), id: \.element) { index, option in
                     Button {
                         choose(option)
                     } label: {
@@ -199,6 +220,10 @@ private struct PracticeQuestionCard: View {
                     }
                     .buttonStyle(.plain)
                     .glassEffect(.regular.tint(choiceTint(option)).interactive(), in: .rect(cornerRadius: 20))
+                    .contentShape(.hoverEffect, .rect(cornerRadius: 20))
+                    .hoverEffect(.highlight)
+                    // Hardwaretoetsenbord (iPad): 1, 2, 3, 4 kiest het antwoord.
+                    .keyboardShortcut(KeyEquivalent(Character(String((index + 1) % 10))), modifiers: [])
                     .disabled(chosen != nil)
                 }
             }
@@ -234,12 +259,12 @@ private struct PracticeQuestionCard: View {
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .foregroundStyle(.green)
                 .transition(.scale.combined(with: .opacity))
-        case .wrong:
-            Label(prompt.isTyped ? "Helaas, niet goed" : "Dat was niet goed", systemImage: "xmark.circle.fill")
+        case .wrong where !prompt.isTyped:
+            Label("Dat was niet goed", systemImage: "xmark.circle.fill")
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .foregroundStyle(.red)
                 .transition(.scale.combined(with: .opacity))
-        case .none:
+        case .wrong, .almost, .none:
             EmptyView()
         }
     }
@@ -262,13 +287,16 @@ private struct PracticeQuestionCard: View {
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.glassProminent)
+                .keyboardShortcut(.defaultAction)
                 .haptic(.impact(weight: .light), trigger: acknowledged)
             } else if prompt.isTyped {
                 typingBar
             } else if case .wrong = outcome {
-                nextButton
+                nextButton(wide: false)
             }
         }
+        .frame(maxWidth: PracticeQuestionCard.maxContentWidth)
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 20)
         .padding(.bottom, 10)
     }
@@ -281,18 +309,28 @@ private struct PracticeQuestionCard: View {
 
     @ViewBuilder
     private var typingBar: some View {
-        if case .wrong = outcome, engine.showsFeedback {
-            GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 10) {
-                    Button {
-                        overrideAnswer()
-                    } label: {
-                        actionLabel("Dat bedoelde ik", systemImage: "checkmark")
-                            .frame(maxWidth: .infinity)
+        let feedback = typingDiff
+
+        if let feedback {
+            // Verschil direct boven het invoerveld: jouw antwoord en het goede antwoord onder elkaar.
+            TypingFeedbackPanel(diff: feedback.diff, almost: feedback.almost)
+                .transition(.scale(scale: 0.95).combined(with: .opacity))
+
+            if feedback.almost {
+                nextButton(wide: true)
+            } else {
+                GlassEffectContainer(spacing: 10) {
+                    HStack(spacing: 10) {
+                        Button {
+                            overrideAnswer()
+                        } label: {
+                            actionLabel("Dat bedoelde ik", systemImage: "checkmark")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                        nextButton(wide: false)
                     }
-                    .buttonStyle(.glass)
-                    .controlSize(.large)
-                    nextButton
                 }
             }
         }
@@ -310,8 +348,15 @@ private struct PracticeQuestionCard: View {
                 .focused($focused)
                 .onSubmit(handleReturn)
                 .padding(.horizontal, 18)
-                .padding(.vertical, 14)
+                .padding(.vertical, 12)
                 .glassEffect(.regular.tint(cardTint).interactive(), in: .capsule)
+                // Bij een verschil staat jouw antwoord al in het paneel: veld inklappen,
+                // maar in beeld houden zodat het toetsenbord open blijft (Return = volgende).
+                .opacity(feedback == nil ? 1 : 0)
+                .frame(height: feedback == nil ? nil : 1)
+                .clipped()
+                .allowsHitTesting(feedback == nil)
+                .accessibilityHidden(feedback != nil)
 
             if !outcome.isAnswered {
                 Button(action: submit) {
@@ -327,15 +372,21 @@ private struct PracticeQuestionCard: View {
         }
     }
 
-    private var nextButton: some View {
+    @ViewBuilder
+    private func nextButton(wide: Bool) -> some View {
         Button {
             engine.advance(from: prompt.id)
         } label: {
-            // Alleen een pijl: zo past "Dat bedoelde ik" er altijd voluit naast.
-            Image(systemName: "arrow.right")
-                .font(.system(.title3, design: .rounded).weight(.bold))
-                .frame(width: 50, height: 50)
-                .contentShape(.rect)
+            if wide {
+                actionLabel("Volgende", systemImage: "arrow.right")
+                    .frame(maxWidth: .infinity)
+            } else {
+                // Alleen een pijl: zo past "Dat bedoelde ik" er altijd voluit naast.
+                Image(systemName: "arrow.right")
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .frame(width: 50, height: 50)
+                    .contentShape(.rect)
+            }
         }
         .accessibilityLabel("Volgende")
         .buttonStyle(.glassProminent)
@@ -385,9 +436,16 @@ private struct PracticeQuestionCard: View {
         }
 
         if correct {
-            outcome = .correct
-            Feedback.correct()
-            advanceSoon(after: .milliseconds(850))
+            if prompt.isTyped,
+               !AnswerChecker(settings: engine.settings).isExactlyCorrect(answer, expected: question.answer) {
+                // Kleine typfout geaccepteerd: toon het verschil en wacht tot je zelf doorgaat.
+                outcome = .almost(given: answer)
+                Feedback.correct()
+            } else {
+                outcome = .correct
+                Feedback.correct()
+                advanceSoon(after: .milliseconds(850))
+            }
         } else {
             outcome = .wrong(given: answer)
             Feedback.wrong()
@@ -423,5 +481,80 @@ private struct PracticeQuestionCard: View {
                 engine.advance(from: id)
             }
         }
+    }
+}
+
+/// Compact paneel onder de vraag en boven het invoerveld: jouw antwoord en het goede antwoord
+/// onder elkaar, met alleen de verschillende letters gemarkeerd.
+private struct TypingFeedbackPanel: View {
+    let diff: AnswerDiff
+    let almost: Bool
+
+    private var tint: Color { almost ? .orange : .red }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if almost {
+                Label("Bijna goed, let op de spelling", systemImage: "exclamationmark.circle.fill")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(.orange)
+            } else {
+                Label("Helaas, niet goed", systemImage: "xmark.circle.fill")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(.red)
+            }
+
+            row("Jij", text: attributed(diff.given, isGiven: true))
+            row("Goed", text: attributed(diff.expected, isGiven: false))
+
+            if diff.usesAlternative {
+                Text("Alle goede antwoorden: \(diff.expectedFull)")
+                    .font(.system(.caption, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassEffect(.regular.tint(tint.opacity(0.25)), in: .rect(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ title: LocalizedStringKey, text: AttributedString) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(title)
+                .font(.system(.caption, design: .rounded).weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 44, alignment: .leading)
+                .fixedSize()
+            Text(text)
+                .font(.system(.title3, design: .rounded).weight(.medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+        }
+    }
+
+    /// Jouw antwoord: foute/extra letters rood en doorgestreept.
+    /// Goede antwoord: ontbrekende/andere letters groen, vet en onderstreept.
+    private func attributed(_ segments: [AnswerDiffSegment], isGiven: Bool) -> AttributedString {
+        var result = AttributedString()
+        for segment in segments {
+            var part = AttributedString(segment.text)
+            if segment.isDifferent {
+                if isGiven {
+                    part.swiftUI.foregroundColor = .red
+                    part.swiftUI.strikethroughStyle = .single
+                } else {
+                    part.swiftUI.foregroundColor = .green
+                    part.swiftUI.backgroundColor = Color.green.opacity(0.2)
+                    part.swiftUI.underlineStyle = .single
+                    part.swiftUI.font = .system(.title3, design: .rounded).weight(.heavy)
+                }
+            }
+            result.append(part)
+        }
+        return result
     }
 }

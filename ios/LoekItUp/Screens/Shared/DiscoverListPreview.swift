@@ -71,6 +71,7 @@ struct DiscoverListPreview: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .presentationSizing(.form)
     }
 
     private var header: some View {

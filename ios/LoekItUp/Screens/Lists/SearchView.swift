@@ -55,6 +55,7 @@ struct SearchView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .readableListMargins()
             .loekBackground()
             .overlay {
                 if !trimmedQuery.isEmpty && listHits.isEmpty && wordHits.isEmpty
@@ -110,6 +111,7 @@ struct SearchView: View {
         .glassEffect(.regular.interactive(), in: .capsule)
         .padding(.horizontal)
         .padding(.vertical, 8)
+        .readableWidth()
     }
 
     // MARK: Eigen resultaten

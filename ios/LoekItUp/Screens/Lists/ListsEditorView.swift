@@ -9,7 +9,7 @@ struct ListsEditorView: View {
     @Environment(LoekStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
-    @State private var draft = WordList(title: "", isPublic: false)
+    @State private var draft = WordList(title: "", isPublic: true)
     @State private var rows: [ListsEditorRow] = []
     @State private var loaded = false
     @State private var hasChanges = false
@@ -64,6 +64,8 @@ struct ListsEditorView: View {
             .onChange(of: draft) { if loaded { hasChanges = true } }
             .onChange(of: rows) { if loaded { hasChanges = true } }
         }
+        // iPad: groot vel, genoeg ruimte voor woord en vertaling naast elkaar.
+        .presentationSizing(.page)
     }
 
     // MARK: Secties
@@ -375,5 +377,6 @@ private struct ListsPasteImportSheet: View {
             }
             .onAppear { focused = true }
         }
+        .presentationSizing(.form)
     }
 }

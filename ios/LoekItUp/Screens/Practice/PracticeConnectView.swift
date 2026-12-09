@@ -20,6 +20,8 @@ struct PracticeConnectView: View {
                             tileButton(tile)
                         }
                     }
+                    // iPad: meer kolommen, maar niet over de volle breedte van een 13"-scherm.
+                    .readableWidth(Theme.wideContentWidth)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 20)
                 }
@@ -74,6 +76,7 @@ struct PracticeConnectView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 26))
+        .readableWidth(Theme.wideContentWidth)
         .padding(.horizontal, 20)
         .accessibilityElement(children: .combine)
     }
@@ -99,6 +102,8 @@ struct PracticeConnectView: View {
         .glassEffect(.regular.tint(tint(for: state, tile: tile)).interactive(), in: .rect(cornerRadius: 22))
         .glassEffectID(tile.id, in: glassSpace)
         .glassEffectTransition(.matchedGeometry)
+        .contentShape(.hoverEffect, .rect(cornerRadius: 22))
+        .hoverEffect(.highlight)
         .scaleEffect(state == .selected ? 1.05 : state == .matched ? 0.92 : 1)
         .offset(x: state == .wrong ? -4 : 0)
         .animation(state == .wrong ? .spring(response: 0.08, dampingFraction: 0.2) : .spring(response: 0.3, dampingFraction: 0.7),

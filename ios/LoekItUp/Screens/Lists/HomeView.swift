@@ -6,6 +6,8 @@ struct HomeView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(AppRouter.self) private var router
     @AppStorage(ListsLastMode.storageKey) private var lastModeRaw = "{}"
+    /// Fouten van de laatste sessie per lijst (zodat de knop vanzelf bijwerkt).
+    @AppStorage(PracticeMistakeSets.storageKey) private var mistakesRaw = Data()
 
     @State private var path: [ListsRoute] = []
     @State private var practice: ListsPracticeRequest?
@@ -56,6 +58,7 @@ struct HomeView: View {
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 24)
+                .readableWidth()
                 .animation(.smooth, value: store.lists.count)
             }
             .loekBackground()
@@ -65,7 +68,8 @@ struct HomeView: View {
                 ListsDetailView(listID: route.listID)
             }
             .sheet(item: $practice) { request in
-                PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode, resume: request.resume)
+                PracticeSetupSheet(listID: request.listID, wordIDs: request.wordIDs, mode: request.mode,
+                                   resume: request.resume, presetSettings: request.settings)
             }
             .sheet(isPresented: $showEditor) {
                 ListsEditorView(listID: nil)
@@ -78,6 +82,8 @@ struct HomeView: View {
     private func continueCard(_ list: WordList) -> some View {
         let saved = PracticeSavedSessions.session(for: list.id)
         let mode = saved?.mode ?? ListsLastMode.decode(lastModeRaw)[list.id] ?? .steps
+        let mistakeSet = PracticeMistakeSets.decode(mistakesRaw)[list.id]
+        let mistakeWords = mistakeSet?.words(in: list) ?? []
         return VStack(alignment: .leading, spacing: 14) {
             Label("Verder waar je was", systemImage: "arrow.uturn.forward.circle.fill")
                 .font(.subheadline.weight(.semibold))
@@ -115,6 +121,21 @@ struct HomeView: View {
             }
             .buttonStyle(.glassProminent)
             .controlSize(.large)
+
+            if let mistakeSet, !mistakeWords.isEmpty {
+                Button {
+                    Feedback.medium()
+                    practice = ListsPracticeRequest(listID: list.id, wordIDs: mistakeWords.map(\.id),
+                                                    mode: mistakeSet.mode, settings: mistakeSet.settings)
+                } label: {
+                    Label(ListsStyle.retryMistakesTitle(mistakeWords.count), systemImage: "arrow.counterclockwise")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .tint(.red)
+                .controlSize(.large)
+            }
         }
         .glassCard(tint: list.subjectInfo.color.opacity(0.08))
     }
@@ -199,7 +220,8 @@ struct HomeView: View {
                 .scrollClipDisabled()
             }
 
-            LazyVStack(spacing: 12) {
+            // iPhone: één kolom (zoals altijd). iPad: twee kolommen naast elkaar.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 12, alignment: .top)], spacing: 12) {
                 ForEach(recentlyPracticed) { list in
                     Button { Feedback.tap(); path.append(ListsRoute(listID: list.id)) } label: {
                         ListsRowCard(list: list)

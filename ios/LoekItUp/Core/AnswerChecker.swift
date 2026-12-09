@@ -29,6 +29,13 @@ struct AnswerChecker {
         return false
     }
 
+    /// Goed zonder de kleine-typfouten-regel (om "bijna goed" van "helemaal goed" te onderscheiden).
+    func isExactlyCorrect(_ userAnswer: String, expected: String) -> Bool {
+        var strict = settings
+        strict.allowMinorTypos = false
+        return AnswerChecker(settings: strict).isCorrect(userAnswer, expected: expected)
+    }
+
     func normalize(_ answer: String) -> String {
         var s = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         s = s.replacingOccurrences(of: "œ", with: "oe").replacingOccurrences(of: "Œ", with: "OE")

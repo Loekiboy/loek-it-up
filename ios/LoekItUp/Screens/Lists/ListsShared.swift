@@ -13,6 +13,8 @@ struct ListsPracticeRequest: Identifiable {
     let mode: StudyMode
     /// Verder gaan met de opgeslagen sessie (dezelfde woorden waar je gebleven was).
     var resume: Bool = false
+    /// Meteen starten met deze instellingen, zonder instellingenscherm (bijv. "Oefen je fouten opnieuw").
+    var settings: StudySettings? = nil
 }
 
 /// Laatst gekozen oefenmodus per lijst, bewaard als JSON in `@AppStorage`.
@@ -73,6 +75,16 @@ enum ListsStyle {
 
     static func wordCount(_ count: Int) -> String {
         count == 1 ? String(localized: "1 woord") : String(localized: "\(count) woorden")
+    }
+
+    /// "Oefen je 3 fouten opnieuw".
+    static func retryMistakesTitle(_ count: Int) -> String {
+        count == 1 ? String(localized: "Oefen je fout opnieuw") : String(localized: "Oefen je \(count) fouten opnieuw")
+    }
+
+    /// Moeilijk woord: minstens twee keer fout en minstens zo vaak fout als goed.
+    static func isDifficult(_ word: Word) -> Bool {
+        word.stats.wrong >= 2 && word.stats.wrong >= word.stats.correct
     }
 
     static func languages(_ list: WordList) -> String {
@@ -144,6 +156,37 @@ struct ListsRowCard: View {
             }
         }
         .glassCard(tint: list.subjectInfo.color.opacity(0.06), interactive: true)
+        // iPad met trackpad/muis: kaart licht op onder de aanwijzer.
+        .contentShape(.hoverEffect, .rect(cornerRadius: Theme.cardRadius))
+        .hoverEffect(.highlight)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Klein "✓ 5  ✗ 2" naast een woord: hoe vaak het goed en fout ging. Niets als het nooit geoefend is.
+struct ListsWordStatsLabel: View {
+    let stats: WordStats
+
+    var body: some View {
+        if stats.total > 0 {
+            HStack(spacing: 6) {
+                HStack(spacing: 2) {
+                    Image(systemName: "checkmark")
+                    Text("\(stats.correct)")
+                }
+                .foregroundStyle(.green)
+                HStack(spacing: 2) {
+                    Image(systemName: "xmark")
+                    Text("\(stats.wrong)")
+                }
+                .foregroundStyle(stats.wrong > 0 ? Color.red : Color.secondary)
+            }
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .imageScale(.small)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(stats.correct) keer goed, \(stats.wrong) keer fout"))
+        }
     }
 }

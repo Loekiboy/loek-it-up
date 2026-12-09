@@ -5,6 +5,8 @@ struct PracticeResultsView: View {
     let listID: String
     let summary: PracticeOutcomeSummary
     let onRepeat: () -> Void
+    /// Opnieuw met alleen de woorden die fout gingen (nil = niet aanbieden).
+    var onRepeatMistakes: (() -> Void)? = nil
     let onDone: () -> Void
 
     @Environment(LoekStore.self) private var store
@@ -12,6 +14,9 @@ struct PracticeResultsView: View {
     @State private var shownXP = 0
 
     private var result: SessionResult { summary.result }
+
+    /// Aantal woorden dat minstens één keer fout ging.
+    private var mistakeCount: Int { result.items.filter { $0.wrong > 0 }.count }
 
     private var gradeColor: Color {
         if result.grade < 5.5 { return .red }
@@ -36,6 +41,7 @@ struct PracticeResultsView: View {
                 if !summary.mistakes.isEmpty && result.mode == .exam { mistakesSection }
                 if !result.items.isEmpty { wordsSection }
             }
+            .readableWidth(Theme.practiceWidth)
             .padding(.horizontal, 20)
             .padding(.top, 24)
             .padding(.bottom, 24)
@@ -252,22 +258,36 @@ struct PracticeResultsView: View {
 
     private var buttons: some View {
         GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 12) {
-                Button { Feedback.medium(); onRepeat() } label: {
-                    Label("Nog een keer", systemImage: "arrow.clockwise")
-                        .font(.system(.headline, design: .rounded))
-                        .frame(maxWidth: .infinity, minHeight: 34)
+            VStack(spacing: 12) {
+                if let onRepeatMistakes, mistakeCount > 0 {
+                    Button { Feedback.medium(); onRepeatMistakes() } label: {
+                        Label(ListsStyle.retryMistakesTitle(mistakeCount), systemImage: "arrow.counterclockwise")
+                            .font(.system(.headline, design: .rounded))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.glass)
+                    .tint(.red)
                 }
-                .buttonStyle(.glass)
+                HStack(spacing: 12) {
+                    Button { Feedback.medium(); onRepeat() } label: {
+                        Label("Nog een keer", systemImage: "arrow.clockwise")
+                            .font(.system(.headline, design: .rounded))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.glass)
 
-                Button { Feedback.tap(); onDone() } label: {
-                    Label("Klaar", systemImage: "checkmark")
-                        .font(.system(.headline, design: .rounded))
-                        .frame(maxWidth: .infinity, minHeight: 34)
+                    Button { Feedback.tap(); onDone() } label: {
+                        Label("Klaar", systemImage: "checkmark")
+                            .font(.system(.headline, design: .rounded))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.glassProminent)
+                    // Hardwaretoetsenbord (iPad): Return = Klaar.
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.glassProminent)
             }
         }
+        .readableWidth(Theme.practiceWidth)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }

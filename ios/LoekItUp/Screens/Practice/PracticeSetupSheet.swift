@@ -8,6 +8,8 @@ struct PracticeSetupSheet: View {
     var mode: StudyMode
     /// true = verder gaan met de bewaarde sessie van deze lijst (zonder instellingenscherm).
     var resume: Bool = false
+    /// Meteen starten met deze instellingen, zonder instellingenscherm ("Oefen je fouten opnieuw").
+    var presetSettings: StudySettings? = nil
 
     @Environment(LoekStore.self) private var store
     @Environment(ProgressStore.self) private var progress
@@ -44,19 +46,33 @@ struct PracticeSetupSheet: View {
 
     private var canStart: Bool { !words.isEmpty && (mode != .steps || hasStage) }
 
+    /// Direct starten met vaste instellingen (alleen als er iets te oefenen is).
+    private var startsDirectly: Bool { !resume && presetSettings != nil && !words.isEmpty }
+
     var body: some View {
         Group {
             if resume && (!resumeChecked || resumeSession != nil) {
                 resumePlaceholder
+            } else if startsDirectly {
+                directPlaceholder
             } else {
                 settingsForm
             }
         }
+        // iPad: compact formuliervel in het midden in plaats van een half lege pagina.
+        .presentationSizing(.form)
         .onAppear(perform: loadSettings)
         .onAppear(perform: prepareResume)
         .task(id: resumeSession?.savedAt) {
             guard resumeSession != nil, !showSession else { return }
             // Even wachten tot het vel er staat, anders wordt het volledige scherm niet getoond.
+            try? await Task.sleep(for: .milliseconds(450))
+            if !Task.isCancelled { showSession = true }
+        }
+        .task {
+            guard startsDirectly, !showSession else { return }
+            // Nieuwe sessie: een eerder gestopte sessie van deze lijst vervalt (zoals bij Start).
+            PracticeSavedSessions.clear(listID: listID)
             try? await Task.sleep(for: .milliseconds(450))
             if !Task.isCancelled { showSession = true }
         }
@@ -75,7 +91,8 @@ struct PracticeSetupSheet: View {
                         showSession = false
                     }
                 } else {
-                    PracticeSessionView(listID: listID, words: words, mode: mode, settings: settings) {
+                    PracticeSessionView(listID: listID, words: words, mode: mode,
+                                        settings: startsDirectly ? (presetSettings ?? settings) : settings) {
                         closeAfterSession = true
                         showSession = false
                     }
@@ -91,6 +108,17 @@ struct PracticeSetupSheet: View {
         VStack(spacing: 14) {
             ProgressView()
             Text("Verder gaan…")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .loekBackground()
+    }
+
+    private var directPlaceholder: some View {
+        VStack(spacing: 14) {
+            ProgressView()
+            Text("Je fouten klaarzetten…")
                 .font(.system(.headline, design: .rounded))
                 .foregroundStyle(.secondary)
         }

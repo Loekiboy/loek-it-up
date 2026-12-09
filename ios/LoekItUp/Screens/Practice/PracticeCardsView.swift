@@ -10,8 +10,13 @@ struct PracticeCardsView: View {
     @State private var flyOut: CGFloat = 0
     /// -1 = voorbij de "ken ik niet"-drempel, 1 = voorbij "ken ik", 0 = ertussen (voor het tikje bij de drempel).
     @State private var dragZone = 0
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private let swipeThreshold: CGFloat = 110
+
+    /// iPad (volledig scherm): iets groter kaartje; iPhone en smalle vensters: zoals altijd.
+    private var isLargeCanvas: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -28,6 +33,7 @@ struct PracticeCardsView: View {
                 answerButtons
             }
         }
+        .readableWidth(Theme.practiceWidth)
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: engine.isRoundFinished)
@@ -59,8 +65,16 @@ struct PracticeCardsView: View {
                 }
             }
         }
-        .frame(maxWidth: 520)
-        .frame(maxHeight: 460)
+        .frame(maxWidth: isLargeCanvas ? 620 : 520)
+        .frame(maxHeight: isLargeCanvas ? 540 : 460)
+        .background {
+            // Hardwaretoetsenbord (iPad): spatie = omdraaien.
+            Button(action: flip) { Color.clear.frame(width: 1, height: 1) }
+                .keyboardShortcut(.space, modifiers: [])
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     private struct DeckCard {
@@ -124,6 +138,7 @@ struct PracticeCardsView: View {
                 }
                 .buttonStyle(.glass)
                 .tint(.red)
+                .keyboardShortcut(.leftArrow, modifiers: [])
 
                 Button {
                     answer(knows: true)
@@ -134,6 +149,7 @@ struct PracticeCardsView: View {
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.green)
+                .keyboardShortcut(.rightArrow, modifiers: [])
             }
         }
     }

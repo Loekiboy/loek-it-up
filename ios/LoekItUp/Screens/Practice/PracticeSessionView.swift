@@ -67,11 +67,17 @@ struct PracticeSessionView: View {
     @State private var earlierResults: [PracticeSavedSession.WordResult] = []
     @State private var usedResume = false
     @State private var stopped = false
+    /// Andere woorden dan `words` (bijv. alleen de fouten, gekozen op het resultatenscherm).
+    @State private var wordsOverride: [Word]?
+
+    /// De woorden van de huidige ronde.
+    private var activeWords: [Word] { wordsOverride ?? words }
 
     var body: some View {
         ZStack {
             if let summary {
-                PracticeResultsView(listID: listID, summary: summary, onRepeat: restart, onDone: onClose)
+                PracticeResultsView(listID: listID, summary: summary, onRepeat: restart,
+                                    onRepeatMistakes: repeatMistakes, onDone: onClose)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let engine {
                 practiceScreen(engine)
@@ -129,13 +135,21 @@ struct PracticeSessionView: View {
                                         correct: e.log.correct, wrong: e.log.wrong)
             }
         }
+        // iPad: even breed als de oefeninhoud (Koppelrace: breder raster).
+        .readableWidth(isConnect(engine) ? Theme.wideContentWidth : Theme.practiceWidth)
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    private func isConnect(_ engine: PracticeActiveEngine) -> Bool {
+        if case .connect = engine { return true }
+        return false
     }
 
     // MARK: Starten en afronden
 
     private func start() {
+        let words = activeWords
         guard let list = store.list(withID: listID), !words.isEmpty else {
             engine = nil
             return
@@ -166,6 +180,17 @@ struct PracticeSessionView: View {
         start()
     }
 
+    /// Opnieuw, met alleen de woorden die in deze ronde fout gingen.
+    private func repeatMistakes() {
+        guard let summary, let list = store.list(withID: listID) else { return }
+        let wrongIDs = summary.result.items.filter { $0.wrong > 0 }.map(\.word.id)
+        let byID = Dictionary(list.words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let mistakes = wrongIDs.compactMap { byID[$0] }
+        guard !mistakes.isEmpty else { return }
+        wordsOverride = mistakes
+        restart()
+    }
+
     /// Kruisje: meteen stoppen. Wat al geoefend is telt mee; de rest wordt bewaard voor "Ga verder".
     private func stop() {
         Feedback.medium()
@@ -174,7 +199,7 @@ struct PracticeSessionView: View {
         let log = engine.log
         let result = log.result(mode: mode)
         let remaining = engine.remainingWordIDs
-        let hasActivity = !result.items.isEmpty || (remaining.map { $0.count < words.count } ?? false)
+        let hasActivity = !result.items.isEmpty || (remaining.map { $0.count < activeWords.count } ?? false)
 
         if !result.items.isEmpty {
             store.record(result, in: listID)
@@ -216,6 +241,8 @@ struct PracticeSessionView: View {
             store.record(result, in: listID)
             xp = progress.finish(result)
         }
+        // Fouten onthouden voor "Oefen je fouten opnieuw" (alles goed = wissen).
+        PracticeMistakeSets.update(listID: listID, mode: mode, settings: settings, result: result)
         result.xpEarned = xp
         let badges = progress.newlyUnlocked
         progress.clearNewlyUnlocked()

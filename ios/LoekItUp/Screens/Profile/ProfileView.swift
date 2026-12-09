@@ -41,6 +41,7 @@ struct ProfileView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
+                .readableWidth()
             }
             .loekBackground()
             .navigationTitle("Ik")

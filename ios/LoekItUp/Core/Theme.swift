@@ -18,6 +18,14 @@ enum Theme {
 
     static let cardRadius: CGFloat = 26
     static let smallRadius: CGFloat = 18
+
+    /// iPad: maximale breedte van lees- en lijstinhoud (Vandaag, Lijsten, Zoeken, Ik, detailpagina).
+    /// Op iPhone is het scherm smaller, dus daar verandert er niets.
+    static let readableWidth: CGFloat = 760
+    /// iPad: maximale breedte van de oefenschermen (vraag, kaartjes, resultaat).
+    static let practiceWidth: CGFloat = 700
+    /// iPad: maximale breedte voor rasters met veel tegels (Koppelrace).
+    static let wideContentWidth: CGFloat = 960
 }
 
 extension Color {
@@ -51,6 +59,20 @@ extension View {
             .glassEffect(.regular.tint(tint).interactive(interactive), in: .rect(cornerRadius: cornerRadius))
     }
 
+    /// Centreert de inhoud met een maximale breedte, zodat die op een groot iPad-scherm niet
+    /// van rand tot rand loopt. Op iPhone (smaller dan `maxWidth`) verandert er niets.
+    func readableWidth(_ maxWidth: CGFloat = Theme.readableWidth) -> some View {
+        frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// Voor een `List`: houdt de rijen in een gecentreerde kolom van maximaal `maxWidth` breed,
+    /// terwijl de lijst zelf (scrollen, achtergrond) de hele breedte houdt. Voegt alleen extra
+    /// veilige ruimte opzij toe als het venster breder is, dus op iPhone verandert er niets.
+    func readableListMargins(_ maxWidth: CGFloat = Theme.readableWidth) -> some View {
+        modifier(ReadableListMargins(maxWidth: maxWidth))
+    }
+
     /// Standaard schermachtergrond (crème met een zachte gele gloed bovenin).
     func loekBackground() -> some View {
         background {
@@ -61,6 +83,21 @@ extension View {
             }
             .ignoresSafeArea()
         }
+    }
+}
+
+private struct ReadableListMargins: ViewModifier {
+    let maxWidth: CGFloat
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.horizontal, max(0, (width - maxWidth) / 2))
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { newWidth in
+                width = newWidth
+            }
     }
 }
 

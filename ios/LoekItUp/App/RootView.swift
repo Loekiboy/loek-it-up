@@ -22,6 +22,8 @@ struct RootView: View {
                 SearchView()
             }
         }
+        // iPhone: gewone tabbalk (ongewijzigd). iPad: tabbalk bovenin die je kunt omzetten in een zijbalk.
+        .tabViewStyle(.sidebarAdaptable)
         .tabBarMinimizeBehavior(.onScrollDown)
         .haptic(.selection, trigger: router.selectedTab)
         .tabViewBottomAccessory(isEnabled: !store.isOnline || store.isSyncing) {

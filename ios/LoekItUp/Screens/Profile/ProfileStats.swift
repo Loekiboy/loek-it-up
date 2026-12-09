@@ -4,6 +4,7 @@ import SwiftUI
 /// Statistiekkaarten: reeks, XP, sessies, nauwkeurigheid, weekgrafiek en dagdoel.
 struct ProfileStatsSection: View {
     @Environment(ProgressStore.self) private var progress
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var accuracyText: String {
         let total = progress.data.totalCorrect + progress.data.totalWrong
@@ -12,7 +13,10 @@ struct ProfileStatsSection: View {
         return "\(pct)%"
     }
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    /// iPhone: 2×2 tegels. iPad (brede weergave): alle vier naast elkaar.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .regular ? 4 : 2)
+    }
 
     var body: some View {
         VStack(spacing: 12) {
