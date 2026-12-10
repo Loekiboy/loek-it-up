@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F4F0">
+<title>Loek it Up voor Pebble</title>
+<link rel="icon" href="../../images/fav.png">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --text: #1C1B19;
+  --muted: #6B6862;
+  --faint: #9A968F;
+  --line: #E4E1DA;
+  --field: #FFFFFF;
+  --accent: #F2C200;
+  --accent-ink: #1C1B19;
+  --primary: #1C1B19;
+  --on-primary: #FFFFFF;
+  --ok: #2F7D3B;
+  --err: #B3261E;
+  --err-bg: #FBEDEC;
+  --off: #D9D6CF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface: #1C1C1E;
+    --text: #F2F1EE;
+    --muted: #A8A6A1;
+    --faint: #75736F;
+    --line: #2E2E30;
+    --field: #232325;
+    --primary: #F2F1EE;
+    --on-primary: #121212;
+    --ok: #7CC48A;
+    --err: #F2B8B5;
+    --err-bg: #3A1F1E;
+    --off: #48484A;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* kop */
+.top {
+  max-width: 600px; margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+.top img { width: 28px; height: 28px; border-radius: 7px; }
+.top h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.top h1 span { color: var(--muted); font-weight: 400; }
+
+/* tabs */
+.tabs {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.tabs-in { max-width: 600px; margin: 0 auto; padding: 0 12px; display: flex; }
+.tabs button {
+  flex: 1; border: 0; background: none; padding: 14px 4px 12px;
+  font-size: 15px; font-weight: 500; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs button[aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+main { max-width: 600px; margin: 0 auto; padding: 20px 16px 0; }
+.panel > * + * { margin-top: 24px; }
+
+h2 { margin: 0 0 8px 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.intro { margin: 0 4px 16px; color: var(--muted); font-size: 15px; }
+.note { margin: 8px 4px 0; color: var(--faint); font-size: 13px; }
+
+/* gegroepeerde rijen */
+.group {
+  margin: 0; padding: 0; list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 10px 14px;
+}
+.row + .row, .group > li + li { border-top: 1px solid var(--line); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { font-size: 16px; overflow-wrap: anywhere; }
+.row .m { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.row.dim .t { color: var(--muted); }
+.row select, .row input[type=time] {
+  border: 0; background: none; color: var(--muted); font-size: 16px; text-align: right;
+  padding: 6px 0; max-width: 60%;
+}
+.row select:focus-visible, .row input[type=time]:focus-visible { outline: 2px solid var(--text); }
+
+.progress { height: 3px; border-radius: 2px; background: var(--line); margin-top: 8px; overflow: hidden; max-width: 160px; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+
+/* schakelaar */
+.sw { position: relative; flex: none; width: 50px; height: 30px; }
+.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.sw i { position: absolute; inset: 0; border-radius: 15px; background: var(--off); transition: background .15s; }
+.sw i::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s;
+}
+.sw input:checked + i { background: var(--accent); }
+.sw input:checked + i::after { transform: translateX(20px); }
+.sw input:focus-visible + i { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* volgorde-knoppen */
+.mv { display: flex; gap: 6px; }
+.ib {
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--field);
+}
+.ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib[disabled] { opacity: .3; cursor: default; }
+
+/* formulieren */
+.form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+label.fl { display: block; font-size: 14px; font-weight: 500; margin: 14px 0 6px; }
+label.fl:first-child { margin-top: 0; }
+input[type=text], input[type=email], input[type=password], input[type=search], textarea {
+  width: 100%; min-height: 46px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--field); font-size: 16px;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--text); }
+textarea { min-height: 160px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.help { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.help code { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border-radius: 10px;
+  border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary);
+  font-size: 16px; font-weight: 600;
+}
+.btn.full { width: 100%; margin-top: 16px; }
+.btn.sec { background: var(--field); color: var(--text); border-color: var(--line); font-weight: 500; }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.link { border: 0; background: none; padding: 6px 4px; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sp .7s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+.seg { display: flex; background: var(--line); border-radius: 9px; padding: 2px; margin-bottom: 16px; }
+.seg button { flex: 1; border: 0; background: none; border-radius: 7px; padding: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.seg button[aria-selected=true] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+.msg { margin-top: 12px; font-size: 14px; }
+.msg.err { color: var(--err); background: var(--err-bg); border-radius: 8px; padding: 10px 12px; }
+.msg.ok { color: var(--ok); }
+.msg.info { color: var(--muted); }
+
+.tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.tools input { flex: 1; }
+.meta-row { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px; font-size: 13px; color: var(--muted); }
+
+.more { width: 100%; border: 0; border-top: 1px solid var(--line); background: var(--surface); padding: 14px; font-size: 15px; font-weight: 500; color: var(--text); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
+.del { border: 0; background: none; color: var(--err); font-size: 14px; padding: 6px 4px; }
+.empty { padding: 28px 20px; text-align: center; color: var(--muted); font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.empty b { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+.loading { padding: 28px; text-align: center; color: var(--muted); font-size: 14px; display: flex; gap: 10px; justify-content: center; align-items: center; }
+
+.result .acts { display: flex; gap: 8px; margin-top: 10px; }
+.words { margin-top: 10px; border-top: 1px solid var(--line); font-size: 14px; max-height: 240px; overflow: auto; }
+.words div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.words div:last-child { border-bottom: 0; }
+.words span:last-child { color: var(--muted); text-align: right; }
+
+.preview { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.preview table { width: 100%; border-collapse: collapse; margin-top: 6px; color: var(--text); }
+.preview td { padding: 6px 0; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.preview td + td { padding-left: 12px; color: var(--muted); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; }
+.swatches label { position: relative; width: 34px; height: 34px; }
+.swatches input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatches span { display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.swatches input:checked + span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatches input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 5px; }
+
+footer { text-align: center; color: var(--faint); font-size: 12px; padding: 28px 0 8px; }
+
+.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--bg); border-top: 1px solid var(--line);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.bottom-in { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.bottom .btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img src="../../images/fav.png" alt="" width="28" height="28">
+  <h1>Loek it Up <span>voor Pebble</span></h1>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-in" role="tablist" aria-label="Onderdelen">
+    <button type="button" role="tab" id="t-lists" aria-controls="p-lists" data-tab="lists">Mijn lijsten</button>
+    <button type="button" role="tab" id="t-add" aria-controls="p-add" data-tab="add">Toevoegen</button>
+    <button type="button" role="tab" id="t-settings" aria-controls="p-settings" data-tab="settings">Instellingen</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- Mijn lijsten -->
+  <section id="p-lists" class="panel" role="tabpanel" aria-labelledby="t-lists">
+    <div id="gate" hidden>
+      <div class="group" id="gateRow">
+        <div class="row">
+          <div class="main"><div class="t">Niet ingelogd</div><div class="m">Lijsten blijven op deze telefoon. Log in om ze te bewaren in je account en je voortgang te synchroniseren.</div></div>
+          <button class="btn sm" type="button" id="gateBtn">Inloggen</button>
+        </div>
+      </div>
+      <div id="account" hidden></div>
+    </div>
+    <div id="mylists"></div>
+  </section>
+
+  <!-- Toevoegen -->
+  <section id="p-add" class="panel" role="tabpanel" aria-labelledby="t-add" hidden>
+    <div>
+      <div class="seg" role="tablist" aria-label="Manier van toevoegen">
+        <button type="button" role="tab" id="m-search" aria-selected="true">Zoeken</button>
+        <button type="button" role="tab" id="m-new" aria-selected="false">Zelf maken</button>
+      </div>
+
+      <div id="addSearch">
+        <form id="searchForm" class="tools" role="search">
+          <input type="search" id="q" aria-label="Zoek in openbare lijsten" placeholder="Zoek op vak, taal of onderwerp" autocomplete="off" enterkeyhint="search">
+          <button class="btn" type="submit" id="searchBtn">Zoek</button>
+        </form>
+        <p class="note" id="searchNote">Openbare lijsten van andere gebruikers. Toevoegen maakt een eigen kopie voor jou.</p>
+        <div id="results" aria-live="polite"></div>
+      </div>
+
+      <form id="newForm" class="form" novalidate hidden>
+        <label class="fl" for="nTitle">Naam van de lijst</label>
+        <input type="text" id="nTitle" maxlength="255" placeholder="Frans hoofdstuk 3" autocomplete="off">
+        <div class="two">
+          <div>
+            <label class="fl" for="nFrom">Taal</label>
+            <input type="text" id="nFrom" maxlength="64" placeholder="Frans" autocomplete="off">
+          </div>
+          <div>
+            <label class="fl" for="nTo">Vertaling</label>
+            <input type="text" id="nTo" maxlength="64" placeholder="Nederlands" autocomplete="off">
+          </div>
+        </div>
+        <label class="fl" for="nWords">Woorden</label>
+        <textarea id="nWords" spellcheck="false" placeholder="chat = kat&#10;chien = hond&#10;maison = huis"></textarea>
+        <div class="help">Eén woord per regel. Scheid woord en vertaling met <code>=</code>, <code>-</code>, <code>;</code> of een tab.</div>
+        <div class="preview" id="preview" aria-live="polite"></div>
+        <div id="newMsg" aria-live="polite"></div>
+        <button class="btn full" type="submit" id="newBtn">Lijst opslaan</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Instellingen -->
+  <section id="p-settings" class="panel" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <div>
+      <h2>Woordkaartjes</h2>
+      <div class="group">
+        <div class="row">
+          <div class="main"><label class="t" for="sDir">Vraag naar</label></div>
+          <select id="sDir">
+            <option value="0">Vertaling</option>
+            <option value="1">Woord</option>
+            <option value="2">Door elkaar</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="main"><div class="t" id="lShuf">Schudden</div><div class="m">Kaartjes in willekeurige volgorde</div></div>
+          <label class="sw"><input type="checkbox" id="sShuf" aria-labelledby="lShuf"><i></i></label>
+        </div>
+        <div class="row">
+          <div class="main"><div class="t" id="lVib">Trillen</div><div class="m">Bij een fout en aan het eind</div></div>
+          <label class="sw"><input type="checkbox" id="sVib" aria-labelledby="lVib"><i></i></label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Herinnering</h2>
+      <div class="group">
+        <div class="row">
+          <div class="main"><div class="t" id="lRem">Elke dag</div><div class="m">Je horloge trilt als het tijd is om te oefenen</div></div>
+          <label class="sw"><input type="checkbox" id="sRem" aria-labelledby="lRem"><i></i></label>
+        </div>
+        <div class="row" id="remTimeRow" hidden>
+          <div class="main"><label class="t" for="sTime">Tijd</label></div>
+          <input type="time" id="sTime" value="18:00">
+        </div>
+      </div>
+    </div>
+
+    <div id="accentBlock">
+      <h2 id="lAcc">Kleur</h2>
+      <div class="group">
+        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="lAcc"></div>
+      </div>
+    </div>
+
+    <div>
+      <h2>Account</h2>
+      <div class="group" id="accountRow"></div>
+    </div>
+
+    <footer id="ver"></footer>
+  </section>
+
+</main>
+
+<div class="bottom">
+  <div class="bottom-in">
+    <button class="btn sec" type="button" id="cancelLink">Annuleren</button>
+    <button class="btn" type="button" id="saveBtn">Opslaan</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = '../../api/?action=';
+  var ACCENTS = ['#FFD93D', '#FF6B6B', '#4ECDC4', '#95E1D3', '#A8E6CF', '#FFB6B9', '#9DABE1', '#FFA07A'];
+  var ACCENT_NAMES = ['Geel', 'Rood', 'Turquoise', 'Mint', 'Lichtgroen', 'Roze', 'Blauw', 'Zalm'];
+  var BW = { aplite: 1, diorite: 1, flint: 1 };
+  var DEFAULTS = { Direction: 0, Shuffle: 1, Vibrate: 1, ReminderHour: -1, ReminderMinute: 0, Accent: 0xFFD93D };
+
+  // ---------- state ----------
+  var state = { token: '', email: '', settings: {}, shown: [], order: [], local: [], platform: '', version: '' };
+  try {
+    var raw = location.hash.replace(/^#/, '');
+    if (raw) {
+      var parsed = JSON.parse(decodeURIComponent(raw));
+      if (parsed && typeof parsed === 'object') {
+        for (var k in parsed) if (Object.prototype.hasOwnProperty.call(parsed, k)) state[k] = parsed[k];
+      }
+    }
+  } catch (e) { /* geen of ongeldige state: standaarden */ }
+  if (typeof state.token !== 'string') state.token = '';
+  if (typeof state.email !== 'string') state.email = '';
+  if (!Array.isArray(state.shown)) state.shown = [];
+  if (!Array.isArray(state.local)) state.local = [];
+  if (!Array.isArray(state.order)) state.order = [];
+  var st = state.settings && typeof state.settings === 'object' ? state.settings : {};
+
+  var changed = false;
+  var myLists = null;      // null = niet geladen
+  var listsError = '';
+  var loadingLists = false;
+  var filterText = '';
+  var reorder = false;
+  var showAll = false;
+  var LIMIT = 10;
+  var addLocal = [];       // nieuwe lijsten op deze telefoon (met woorden)
+  var removeLocal = [];    // verwijderde lokale lijsten
+  var loginOpen = false;
+  var addedFrom = {};      // bronlijst-id -> true
+  var authMode = 'login';
+  var sessionExpired = false;
+  var tab = 'lists';
+
+  var params = new URLSearchParams(location.search);
+  var returnTo = params.get('return_to');
+  var closeBase = returnTo !== null && returnTo !== '' ? returnTo : 'pebblejs://close#';
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var a in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, a)) continue;
+      var v = attrs[a];
+      if (v === null || v === undefined || v === false) continue;
+      if (a === 'text') n.textContent = v;
+      else if (a === 'class') n.className = v;
+      else if (a.indexOf('on') === 0) n.addEventListener(a.slice(2), v);
+      else n.setAttribute(a, v === true ? '' : v);
+    }
+    if (kids) kids.forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function msg(kind, text) { return el('div', { class: 'msg ' + kind, role: kind === 'err' ? 'alert' : 'status', text: text }); }
+  function empty(title, text) { return el('div', { class: 'empty' }, [el('b', { text: title }), text ? el('div', { text: text }) : null]); }
+  function loading(text) { return el('div', { class: 'loading' }, [el('span', { class: 'spin', 'aria-hidden': 'true' }), text]); }
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    tab = name;
+    ['lists', 'add', 'settings'].forEach(function (t) {
+      $('t-' + t).setAttribute('aria-selected', t === name ? 'true' : 'false');
+    });
+    $('gate').hidden = !!state.token;
+    $('gateRow').hidden = loginOpen;
+    $('account').hidden = !loginOpen;
+    $('p-lists').hidden = name !== 'lists';
+    $('p-add').hidden = name !== 'add';
+    $('p-settings').hidden = name !== 'settings';
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+
+  function openLogin() {
+    loginOpen = true;
+    showTab('lists');
+    var e = $('aEmail'); if (e) e.focus();
+  }
+  $('gateBtn').addEventListener('click', openLogin);
+
+  function setAddMode(mode) {
+    $('m-search').setAttribute('aria-selected', mode === 'search' ? 'true' : 'false');
+    $('m-new').setAttribute('aria-selected', mode === 'new' ? 'true' : 'false');
+    $('addSearch').hidden = mode !== 'search';
+    $('newForm').hidden = mode !== 'new';
+  }
+  $('m-search').addEventListener('click', function () { setAddMode('search'); });
+  $('m-new').addEventListener('click', function () { setAddMode('new'); });
+
+  // ---------- API ----------
+  function api(method, action, body, extra) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open(method, API + action + (extra || ''), true);
+      xhr.timeout = 15000;
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      if (state.token) xhr.setRequestHeader('X-Loek-Token', state.token);
+      xhr.onload = function () {
+        var data = null;
+        try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+        if (xhr.status >= 200 && xhr.status < 300 && data) { resolve(data); return; }
+        var m = data && data.error ? data.error : 'Er ging iets mis (code ' + xhr.status + ').';
+        var err = new Error(m); err.status = xhr.status; reject(err);
+      };
+      xhr.onerror = function () { var e = new Error('Geen verbinding. Controleer je internet en probeer het opnieuw.'); e.status = 0; reject(e); };
+      xhr.ontimeout = function () { var e = new Error('De server reageert niet. Probeer het zo nog eens.'); e.status = 0; reject(e); };
+      xhr.send(method === 'POST' ? JSON.stringify(body || {}) : null);
+    });
+  }
+
+  function sessionLost() {
+    state.token = '';
+    myLists = null;
+    changed = true;
+    sessionExpired = true;
+    renderAll();
+  }
+
+  function renderAll() {
+    renderAccount(); renderAccountRow(); renderMyLists(); updateAddButtons(); showTab(tab);
+  }
+
+  // ---------- helpers ----------
+  function stats(w) {
+    var s = (w && w.stats) || {};
+    return { c: Number(s.correct) || 0, w: Number(s.wrong) || 0 };
+  }
+  function progress(list) {
+    var words = list.words || [];
+    if (!words.length) return 0;
+    var mastered = 0;
+    words.forEach(function (w) {
+      var s = stats(w), t = s.c + s.w;
+      if (t > 0 && s.c >= 5 && s.c / t >= 0.8) mastered++;
+    });
+    return Math.round(mastered / words.length * 100);
+  }
+  function tsOf(s) { var t = s ? Date.parse(s) : 0; return isNaN(t) ? 0 : t; }
+  function defaultSort(a, b) {
+    var d = tsOf(b.last_studied) - tsOf(a.last_studied);
+    return d !== 0 ? d : tsOf(b.created_at) - tsOf(a.created_at);
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function metaFor(l, withPct) {
+    var n = (l.words || []).length;
+    var parts = [plural(n, 'woord', 'woorden')];
+    if (l.lang_from && l.lang_to) parts.push(l.lang_from + ' – ' + l.lang_to);
+    else if (l.lang_from || l.lang_to) parts.push(l.lang_from || l.lang_to);
+    if (withPct) parts.push(progress(l) + '% gekend');
+    return parts.join(' · ');
+  }
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  function setBusy(btn, busy, label) {
+    btn.disabled = busy;
+    clear(btn);
+    if (busy) btn.appendChild(el('span', { class: 'spin', 'aria-hidden': 'true' }));
+    btn.appendChild(document.createTextNode(label));
+  }
+
+  // ---------- account ----------
+  function renderAccount() {
+    var box = $('account');
+    clear(box);
+    if (state.token) return;
+    if (sessionExpired) box.appendChild(msg('info', 'Je bent uitgelogd. Log opnieuw in.'));
+    var seg = el('div', { class: 'seg', role: 'tablist', 'aria-label': 'Inloggen of account maken' }, [
+      el('button', { type: 'button', role: 'tab', 'aria-selected': authMode === 'login' ? 'true' : 'false', text: 'Inloggen', onclick: function () { authMode = 'login'; renderAccount(); } }),
+      el('button', { type: 'button', role: 'tab', 'aria-selected': authMode === 'signup' ? 'true' : 'false', text: 'Nieuw account', onclick: function () { authMode = 'signup'; renderAccount(); } })
+    ]);
+    var em = el('input', { type: 'email', id: 'aEmail', autocomplete: 'email', autocapitalize: 'none', inputmode: 'email', required: true, value: state.email || '' });
+    var pw = el('input', { type: 'password', id: 'aPass', autocomplete: authMode === 'login' ? 'current-password' : 'new-password', required: true, minlength: authMode === 'signup' ? '6' : null });
+    var err = el('div', { 'aria-live': 'polite' });
+    var label = authMode === 'login' ? 'Inloggen' : 'Account maken';
+    var btn = el('button', { class: 'btn full', type: 'submit', text: label });
+    var form = el('form', { class: 'form', novalidate: true }, [
+      el('label', { class: 'fl', for: 'aEmail', text: 'E-mailadres' }), em,
+      el('label', { class: 'fl', for: 'aPass', text: 'Wachtwoord' }), pw,
+      authMode === 'signup' ? el('div', { class: 'help', text: 'Minimaal 6 tekens.' }) : null,
+      allLocal().length ? el('div', { class: 'help', text: 'Je lijsten op deze telefoon worden na het opslaan in je account gezet.' }) : null,
+      err, btn,
+      el('button', { class: 'link', type: 'button', style: 'display:block;margin:10px auto 0', text: 'Annuleren', onclick: function () { loginOpen = false; showTab(tab); } })
+    ]);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = em.value.trim(), password = pw.value;
+      clear(err);
+      if (!email || email.indexOf('@') < 1) { err.appendChild(msg('err', 'Vul een geldig e-mailadres in.')); em.focus(); return; }
+      if (!password) { err.appendChild(msg('err', 'Vul je wachtwoord in.')); pw.focus(); return; }
+      if (authMode === 'signup' && password.length < 6) { err.appendChild(msg('err', 'Het wachtwoord moet minimaal 6 tekens zijn.')); pw.focus(); return; }
+      setBusy(btn, true, label);
+      api('POST', authMode === 'login' ? 'login' : 'signup', { email: email, password: password, token: true })
+        .then(function (d) {
+          if (!d.token) throw new Error('Inloggen is mislukt. Probeer het opnieuw.');
+          state.token = d.token;
+          state.email = (d.user && d.user.email) || email;
+          sessionExpired = false;
+          changed = true;
+          loginOpen = false;
+          renderAll(); loadLists();
+        })
+        .catch(function (e) {
+          setBusy(btn, false, label);
+          err.appendChild(msg('err', e.message));
+        });
+    });
+    box.appendChild(seg);
+    box.appendChild(form);
+  }
+
+  function renderAccountRow() {
+    var box = $('accountRow');
+    clear(box);
+    if (state.token) {
+      box.appendChild(el('div', { class: 'row' }, [
+        el('div', { class: 'main' }, [el('div', { class: 't', text: state.email || 'Ingelogd' }), el('div', { class: 'm', text: 'Ingelogd' })]),
+        el('button', { class: 'btn sec sm', type: 'button', id: 'logoutBtn', text: 'Uitloggen', onclick: logout })
+      ]));
+    } else {
+      box.appendChild(el('div', { class: 'row' }, [
+        el('div', { class: 'main' }, [el('div', { class: 't', text: 'Niet ingelogd' })]),
+        el('button', { class: 'btn sm', type: 'button', text: 'Inloggen', onclick: openLogin })
+      ]));
+    }
+  }
+
+  function logout() {
+    var b = $('logoutBtn');
+    if (b) setBusy(b, true, 'Uitloggen');
+    api('POST', 'logout', {}).catch(function () { /* lokaal toch uitloggen */ }).then(function () {
+      state.token = ''; state.email = '';
+      myLists = null; listsError = ''; sessionExpired = false; changed = true;
+      renderAll();
+    });
+  }
+
+  // ---------- mijn lijsten ----------
+  // Alle lijsten als samenvatting: van de server (ingelogd) en van deze telefoon.
+  function allLocal() {
+    var out = [];
+    state.local.forEach(function (l) { if (removeLocal.indexOf(l.id) === -1) out.push({ id: l.id, title: l.title, lang_from: l.lang_from, lang_to: l.lang_to, count: Number(l.count) || 0, pct: Number(l.pct) || 0, local: true }); });
+    addLocal.forEach(function (l) { out.push({ id: l.id, title: l.title, lang_from: l.lang_from, lang_to: l.lang_to, count: l.words.length, pct: 0, local: true, created_at: l.created_at }); });
+    return out;
+  }
+  function allLists() {
+    var out = [];
+    if (state.token && myLists) myLists.forEach(function (l) {
+      out.push({ id: l.id, title: l.title, lang_from: l.lang_from, lang_to: l.lang_to, count: (l.words || []).length, pct: progress(l), last_studied: l.last_studied, created_at: l.created_at, local: false });
+    });
+    return out.concat(allLocal());
+  }
+  function displayOrder() {
+    var lists = allLists();
+    var byId = {}; lists.forEach(function (l) { byId[l.id] = l; });
+    var out = [], used = {};
+    state.order.forEach(function (id) { if (byId[id] && !used[id]) { out.push(byId[id]); used[id] = true; } });
+    lists.slice().sort(defaultSort).forEach(function (l) { if (!used[l.id]) out.push(l); });
+    return out;
+  }
+  function isShown(id) { return state.shown.indexOf(id) !== -1; }
+  function setShown(id, on) {
+    var i = state.shown.indexOf(id);
+    if (on && i === -1) state.shown.push(id);
+    if (!on && i !== -1) state.shown.splice(i, 1);
+  }
+  function listMeta(l) {
+    var parts = [plural(l.count, 'woord', 'woorden')];
+    if (l.lang_from && l.lang_to) parts.push(l.lang_from + ' – ' + l.lang_to);
+    else if (l.lang_from || l.lang_to) parts.push(l.lang_from || l.lang_to);
+    if (l.pct) parts.push(l.pct + '% gekend');
+    return parts.join(' · ');
+  }
+
+  function loadLists() {
+    if (!state.token) { renderMyLists(); return; }
+    loadingLists = true; listsError = '';
+    renderMyLists();
+    api('GET', 'lists').then(function (d) {
+      myLists = d.lists || [];
+      loadingLists = false;
+      renderMyLists();
+    }).catch(function (e) {
+      loadingLists = false;
+      if (e.status === 401) { sessionLost(); return; }
+      listsError = e.message;
+      renderMyLists();
+    });
+  }
+
+  function renderMyLists(focusSel) {
+    var box = $('mylists');
+    clear(box);
+    if (state.token && loadingLists) { box.appendChild(loading('Lijsten laden')); return; }
+    if (state.token && listsError) {
+      box.appendChild(msg('err', listsError));
+      box.appendChild(el('button', { class: 'btn sec sm', type: 'button', style: 'margin-top:12px', text: 'Opnieuw proberen', onclick: loadLists }));
+      return;
+    }
+    if (!allLists().length) {
+      box.appendChild(empty('Nog geen lijsten', 'Zoek een lijst of maak er zelf een onder Toevoegen.'));
+      return;
+    }
+    var searchBox = el('input', { type: 'search', id: 'fText', 'aria-label': 'Zoek in je lijsten', placeholder: 'Zoek in je lijsten', value: filterText, autocomplete: 'off' });
+    searchBox.addEventListener('input', function () { filterText = searchBox.value; renderMyListItems(); });
+    box.appendChild(el('div', { class: 'tools' }, [searchBox]));
+    box.appendChild(el('div', { class: 'meta-row' }, [
+      el('span', { id: 'listHint' }),
+      el('span', null, [
+        el('button', { class: 'link', type: 'button', id: 'reorderBtn', text: reorder ? 'Klaar' : 'Bewerken', onclick: function () { reorder = !reorder; renderMyLists(); } }),
+        state.token ? el('button', { class: 'link', type: 'button', text: 'Vernieuwen', onclick: loadLists }) : null
+      ])
+    ]));
+    box.appendChild(el('div', { class: 'group' }, [el('ul', { class: 'group', id: 'listItems', style: 'border:0;border-radius:0' }), el('div', { id: 'moreHost' })]));
+    box.appendChild(el('p', { class: 'note', text: 'Zet de lijsten aan die je op je horloge wilt oefenen.' }));
+    renderMyListItems(focusSel);
+  }
+
+  function updateHint(ordered) {
+    var on = ordered.filter(function (x) { return isShown(x.id); }).length;
+    $('listHint').textContent = on + ' van ' + ordered.length + ' op je horloge';
+  }
+
+  function renderMyListItems(focusSel) {
+    var host = $('listItems');
+    if (!host) return;
+    clear(host);
+    var more = $('moreHost'); clear(more);
+    var ordered = displayOrder();
+    var f = filterText.trim().toLowerCase();
+    var shown = ordered.filter(function (l) {
+      return !f || (l.title || '').toLowerCase().indexOf(f) !== -1 || (l.lang_from || '').toLowerCase().indexOf(f) !== -1 || (l.lang_to || '').toLowerCase().indexOf(f) !== -1;
+    });
+    updateHint(ordered);
+    $('reorderBtn').disabled = !!f;
+
+    if (!shown.length) {
+      host.appendChild(el('li', { class: 'row' }, [el('div', { class: 'main' }, [el('div', { class: 'm', text: 'Geen lijsten gevonden.' })])]));
+      return;
+    }
+    var visible = (showAll || f || reorder) ? shown : shown.slice(0, LIMIT);
+    visible.forEach(function (l) {
+      var idx = ordered.indexOf(l);
+      var isOn = isShown(l.id);
+      var name = l.title || 'Naamloos';
+      var li = el('li', { class: 'row' + (isOn ? '' : ' dim'), 'data-id': l.id });
+      li.appendChild(el('div', { class: 'main' }, [
+        el('div', { class: 't' }, [name, l.local && state.token ? el('span', { class: 'tag', text: 'Telefoon' }) : null]),
+        el('div', { class: 'm', text: listMeta(l) }),
+        l.pct ? el('div', { class: 'progress', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + l.pct + '%' })]) : null
+      ]));
+      if (reorder && !f) {
+        li.appendChild(el('div', { class: 'mv' }, [
+          l.local ? el('button', { class: 'del', type: 'button', text: 'Verwijder', onclick: function () { deleteLocal(l.id); } }) : null,
+          el('button', { class: 'ib', type: 'button', 'aria-label': 'Omhoog: ' + name, disabled: idx === 0, 'data-mv': 'up', onclick: function () { move(l.id, -1); } }, [svgArrow(true)]),
+          el('button', { class: 'ib', type: 'button', 'aria-label': 'Omlaag: ' + name, disabled: idx === ordered.length - 1, 'data-mv': 'down', onclick: function () { move(l.id, 1); } }, [svgArrow(false)])
+        ]));
+      } else {
+        var sw = el('input', { type: 'checkbox', 'aria-label': 'Op horloge: ' + name });
+        sw.checked = isOn;
+        sw.addEventListener('change', function () {
+          setShown(l.id, sw.checked);
+          li.className = 'row' + (sw.checked ? '' : ' dim');
+          updateHint(ordered);
+        });
+        li.appendChild(el('label', { class: 'sw' }, [sw, el('i')]));
+      }
+      host.appendChild(li);
+    });
+    if (visible.length < shown.length) {
+      more.appendChild(el('button', { class: 'more', type: 'button', text: 'Alle ' + shown.length + ' lijsten tonen', onclick: function () { showAll = true; renderMyListItems(); } }));
+    } else if (showAll && !f && !reorder && shown.length > LIMIT) {
+      more.appendChild(el('button', { class: 'more', type: 'button', text: 'Minder tonen', onclick: function () { showAll = false; renderMyListItems(); window.scrollTo(0, 0); } }));
+    }
+    if (focusSel) {
+      var t = host.querySelector(focusSel);
+      if (t && !t.disabled) t.focus();
+      else {
+        var alt = host.querySelector(focusSel.replace(/\[data-mv=[a-z]+\]/, '[data-mv]:not([disabled])'));
+        if (alt) alt.focus();
+      }
+    }
+  }
+
+  function deleteLocal(id) {
+    var i;
+    for (i = addLocal.length - 1; i >= 0; i--) if (addLocal[i].id === id) addLocal.splice(i, 1);
+    if (state.local.some(function (l) { return l.id === id; }) && removeLocal.indexOf(id) === -1) removeLocal.push(id);
+    setShown(id, false);
+    changed = true;
+    renderMyLists();
+  }
+
+  function svgArrow(upDir) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', upDir ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6');
+    s.appendChild(p);
+    return s;
+  }
+
+  function move(id, dir) {
+    var ordered = displayOrder().map(function (l) { return l.id; });
+    var i = ordered.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= ordered.length) return;
+    var t = ordered[i]; ordered[i] = ordered[j]; ordered[j] = t;
+    state.order = ordered;
+    renderMyListItems('[data-id="' + id + '"] [data-mv=' + (dir < 0 ? 'up' : 'down') + ']');
+  }
+
+  // ---------- zoeken ----------
+  var lastQuery = '';
+  $('searchForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var q = $('q').value.trim();
+    var box = $('results');
+    clear(box);
+    if (!q) { $('q').focus(); return; }
+    lastQuery = q;
+    $('searchNote').hidden = true;
+    var btn = $('searchBtn');
+    setBusy(btn, true, 'Zoek');
+    box.appendChild(loading('Zoeken'));
+    api('GET', 'public_search', null, '&q=' + encodeURIComponent(q)).then(function (d) {
+      if (q !== lastQuery) return;
+      renderResults(d.lists || [], q);
+    }).catch(function (e) {
+      clear(box); box.appendChild(msg('err', e.message));
+    }).then(function () {
+      setBusy(btn, false, 'Zoek');
+    });
+  });
+
+  function renderResults(res, q) {
+    var box = $('results');
+    clear(box);
+    if (!res.length) {
+      box.appendChild(empty('Niets gevonden voor "' + q + '"', 'Probeer een ander zoekwoord, of maak de lijst zelf.'));
+      return;
+    }
+    box.appendChild(el('div', { class: 'meta-row' }, [el('span', { text: plural(res.length, 'resultaat', 'resultaten') })]));
+    var ul = el('ul', { class: 'group' });
+    res.forEach(function (l) {
+      var words = l.words || [];
+      var wbox = el('div', { class: 'words', hidden: true });
+      var toggle = el('button', { class: 'btn sec sm', type: 'button', 'aria-expanded': 'false', text: 'Bekijk woorden' });
+      toggle.addEventListener('click', function () {
+        var open = wbox.hidden;
+        if (open && !wbox.firstChild) {
+          words.slice(0, 100).forEach(function (w) { wbox.appendChild(el('div', null, [el('span', { text: w.term }), el('span', { text: w.definition })])); });
+          if (words.length > 100) wbox.appendChild(el('div', null, [el('span', { text: 'en nog ' + (words.length - 100) })]));
+        }
+        wbox.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.textContent = open ? 'Verberg woorden' : 'Bekijk woorden';
+      });
+      var add = el('button', { class: 'btn sm', type: 'button', 'data-src': l.id });
+      add.addEventListener('click', function () { addPublic(l, add); });
+      ul.appendChild(el('li', { class: 'row result' }, [
+        el('div', { class: 'main' }, [
+          el('div', { class: 't', text: l.title || 'Naamloos' }),
+          el('div', { class: 'm', text: metaFor(l, false) }),
+          el('div', { class: 'acts' }, [add, toggle]),
+          wbox
+        ])
+      ]));
+    });
+    box.appendChild(ul);
+    updateAddButtons();
+  }
+
+  function updateAddButtons() {
+    var btns = document.querySelectorAll('#results [data-src]');
+    Array.prototype.forEach.call(btns, function (b) {
+      if (addedFrom[b.getAttribute('data-src')]) { b.className = 'btn sec sm'; b.disabled = true; b.textContent = 'Toegevoegd'; return; }
+      if (b.getAttribute('data-busy')) return;
+      b.className = 'btn sm';
+      b.disabled = false;
+      b.textContent = 'Toevoegen';
+    });
+  }
+
+  function newListPayload(base, words) {
+    return {
+      title: base.title || 'Naamloos',
+      lang_from: base.lang_from || '',
+      lang_to: base.lang_to || '',
+      subject: base.subject || 'overig',
+      icon: base.icon || 'fa-book',
+      words: words,
+      is_public: false,
+      search_text: words.map(function (w) { return w.term + ' ' + w.definition; }).join(' ').slice(0, 2000),
+      status: 'not_started',
+      progress_pct: 0,
+      total_correct: 0,
+      total_wrong: 0,
+      last_studied: null
+    };
+  }
+
+  function addToMine(list) {
+    if (!myLists) myLists = [];
+    myLists.push(list);
+    if (state.order.length) state.order.unshift(list.id);
+    setShown(list.id, true);
+    changed = true;
+    renderMyLists();
+  }
+
+  // Zonder account: lijst bewaren op deze telefoon (gaat mee bij Opslaan).
+  function saveLocal(base, words) {
+    var l = {
+      id: 'local-' + uid(),
+      title: base.title || 'Naamloos',
+      lang_from: base.lang_from || '',
+      lang_to: base.lang_to || '',
+      subject: base.subject || 'overig',
+      icon: base.icon || 'fa-book',
+      words: words,
+      last_studied: null,
+      created_at: new Date().toISOString()
+    };
+    addLocal.push(l);
+    if (state.order.length) state.order.unshift(l.id);
+    setShown(l.id, true);
+    changed = true;
+    renderMyLists();
+    return l;
+  }
+
+  function addPublic(l, btn) {
+    var words = (l.words || []).map(function (w) {
+      return { id: w.id || uid(), term: String(w.term || ''), definition: String(w.definition || ''), stats: { correct: 0, wrong: 0 } };
+    });
+    if (!state.token) {
+      saveLocal(l, words);
+      addedFrom[l.id] = true;
+      updateAddButtons();
+      return;
+    }
+    btn.setAttribute('data-busy', '1');
+    setBusy(btn, true, 'Toevoegen');
+    api('POST', 'list_save', newListPayload(l, words)).then(function (d) {
+      addedFrom[l.id] = true;
+      btn.removeAttribute('data-busy');
+      if (d.list) addToMine(d.list);
+      updateAddButtons();
+    }).catch(function (e) {
+      btn.removeAttribute('data-busy');
+      if (e.status === 401) { sessionLost(); return; }
+      btn.disabled = false;
+      btn.textContent = 'Toevoegen';
+      var host = btn.parentNode.parentNode;
+      var old = host.querySelector('.msg'); if (old) old.remove();
+      host.appendChild(msg('err', e.message));
+    });
+  }
+
+  // ---------- zelf maken ----------
+  function parseWords(text) {
+    var pairs = [], skipped = 0;
+    text.split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var a = null, b = null, m;
+      if (line.indexOf('\t') !== -1) { var p = line.split('\t'); a = p[0]; b = p.slice(1).join(' '); }
+      else if (line.indexOf(';') !== -1) { var q = line.split(';'); a = q[0]; b = q.slice(1).join(';'); }
+      else if ((m = /^(.*?)\s=\s?(.*)$/.exec(line)) || (m = /^(.*?)=(.*)$/.exec(line))) { a = m[1]; b = m[2]; }
+      else if ((m = /^(.*?)\s[-–—]\s(.*)$/.exec(line))) { a = m[1]; b = m[2]; }
+      a = a === null ? '' : a.trim(); b = b === null ? '' : b.trim();
+      if (a && b) pairs.push({ term: a, definition: b }); else skipped++;
+    });
+    return { pairs: pairs, skipped: skipped };
+  }
+
+  function updatePreview() {
+    var box = $('preview');
+    clear(box);
+    if (!$('nWords').value.trim()) return;
+    var r = parseWords($('nWords').value);
+    box.appendChild(el('div', { text: plural(r.pairs.length, 'woord', 'woorden') + (r.skipped ? ' (' + plural(r.skipped, 'regel', 'regels') + ' zonder scheidingsteken overgeslagen)' : '') }));
+    if (r.pairs.length) {
+      var tb = el('tbody');
+      r.pairs.slice(0, 5).forEach(function (p) { tb.appendChild(el('tr', null, [el('td', { text: p.term }), el('td', { text: p.definition })])); });
+      box.appendChild(el('table', null, [tb]));
+      if (r.pairs.length > 5) box.appendChild(el('div', { class: 'help', text: 'en nog ' + (r.pairs.length - 5) }));
+    }
+  }
+  $('nWords').addEventListener('input', updatePreview);
+
+  $('newForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var box = $('newMsg'); clear(box);
+    var title = $('nTitle').value.trim();
+    var r = parseWords($('nWords').value);
+    if (!title) { box.appendChild(msg('err', 'Geef de lijst een naam.')); $('nTitle').focus(); return; }
+    if (!r.pairs.length) { box.appendChild(msg('err', 'Voeg minstens één woord toe, bijvoorbeeld: chat = kat')); $('nWords').focus(); return; }
+    var btn = $('newBtn');
+    var words = r.pairs.map(function (p) { return { id: uid(), term: p.term, definition: p.definition, stats: { correct: 0, wrong: 0 } }; });
+    if (!state.token) {
+      saveLocal({ title: title, lang_from: $('nFrom').value.trim(), lang_to: $('nTo').value.trim() }, words);
+      box.appendChild(msg('ok', '"' + title + '" is opgeslagen en staat bij Mijn lijsten.'));
+      $('nTitle').value = ''; $('nWords').value = ''; updatePreview();
+      return;
+    }
+    setBusy(btn, true, 'Lijst opslaan');
+    api('POST', 'list_save', newListPayload({ title: title, lang_from: $('nFrom').value.trim(), lang_to: $('nTo').value.trim() }, words)).then(function (d) {
+      setBusy(btn, false, 'Lijst opslaan');
+      if (d.list) addToMine(d.list);
+      box.appendChild(msg('ok', '"' + title + '" is opgeslagen en staat bij Mijn lijsten.'));
+      $('nTitle').value = ''; $('nWords').value = ''; updatePreview();
+    }).catch(function (e) {
+      setBusy(btn, false, 'Lijst opslaan');
+      if (e.status === 401) { sessionLost(); return; }
+      box.appendChild(msg('err', e.message));
+    });
+  });
+
+  // ---------- instellingen ----------
+  var accent = (function () {
+    var a = st.Accent, hex = '#FFD93D';
+    if (typeof a === 'number') hex = '#' + ('000000' + (a & 0xFFFFFF).toString(16)).slice(-6);
+    else if (typeof a === 'string' && /^#?[0-9a-fA-F]{6}$/.test(a)) hex = '#' + a.replace('#', '');
+    return hex.toUpperCase();
+  })();
+
+  function intOr(v, def) { var n = parseInt(v, 10); return isNaN(n) ? def : n; }
+  var dir = intOr(st.Direction, DEFAULTS.Direction); if (dir < 0 || dir > 2) dir = 0;
+  $('sDir').value = String(dir);
+  $('sShuf').checked = st.Shuffle === undefined ? !!DEFAULTS.Shuffle : !!st.Shuffle;
+  $('sVib').checked = st.Vibrate === undefined ? !!DEFAULTS.Vibrate : !!st.Vibrate;
+  var rh = intOr(st.ReminderHour, -1), rm = intOr(st.ReminderMinute, 0);
+  if (rh < -1 || rh > 23) rh = -1;
+  if (rm < 0 || rm > 59) rm = 0;
+  $('sRem').checked = rh >= 0;
+  $('sTime').value = ('0' + (rh >= 0 ? rh : 18)).slice(-2) + ':' + ('0' + rm).slice(-2);
+  function syncRem() { $('remTimeRow').hidden = !$('sRem').checked; }
+  $('sRem').addEventListener('change', syncRem); syncRem();
+
+  (function buildSwatches() {
+    var host = $('swatches');
+    if (BW[String(state.platform).toLowerCase()]) { $('accentBlock').hidden = true; return; }
+    var found = ACCENTS.indexOf(accent) !== -1;
+    ACCENTS.forEach(function (c, i) {
+      var inp = el('input', { type: 'radio', name: 'accent', value: c, 'aria-label': ACCENT_NAMES[i] });
+      if (c === accent || (!found && i === 0)) inp.checked = true;
+      var sp = el('span'); sp.style.background = c;
+      host.appendChild(el('label', null, [inp, sp]));
+    });
+  })();
+
+  function collectSettings() {
+    var time = ($('sTime').value || '18:00').split(':');
+    var on = $('sRem').checked;
+    var chosen = document.querySelector('input[name=accent]:checked');
+    var accentHex = chosen ? chosen.value : accent;
+    return {
+      Direction: parseInt($('sDir').value, 10) || 0,
+      Shuffle: $('sShuf').checked ? 1 : 0,
+      Vibrate: $('sVib').checked ? 1 : 0,
+      ReminderHour: on ? Math.min(23, Math.max(0, parseInt(time[0], 10) || 0)) : -1,
+      ReminderMinute: on ? Math.min(59, Math.max(0, parseInt(time[1], 10) || 0)) : 0,
+      Accent: parseInt(accentHex.replace('#', ''), 16)
+    };
+  }
+
+  // ---------- opslaan / annuleren ----------
+  $('saveBtn').addEventListener('click', function () {
+    var order = displayOrder().map(function (l) { return l.id; });
+    if (state.token && !myLists) order = state.order;
+    var result = {
+      token: state.token || '',
+      email: state.token ? state.email : '',
+      settings: collectSettings(),
+      shown: state.shown,
+      order: order,
+      changed: changed,
+      addLocal: addLocal,
+      removeLocal: removeLocal
+    };
+    location.href = closeBase + encodeURIComponent(JSON.stringify(result));
+  });
+  $('cancelLink').addEventListener('click', function () {
+    location.href = closeBase;
+  });
+
+  $('ver').textContent = 'Loek it Up voor Pebble' + (state.version ? ' ' + state.version : '');
+
+  // ---------- start ----------
+  renderAll();
+  if (state.token) loadLists();
+})();
+</script>
+</body>
+</html>

@@ -29,6 +29,7 @@ const EXCLUDE = [
     /^flutter\//, /^supabase\//, /^supabase-.*\.sql$/, /^tools\//,
     /^extension\//, /^examples\//, /^fix_.*\.(js|py)$/, /^inject_helper\.js$/,
     /^deploy\.mjs$/, /^package(-lock)?\.json$/, /(^|\/)README\.md$/i,
+    /^pebble\/(?!config\/)/, // alleen de instellingenpagina van de Pebble-app gaat online
     /^api\/config\.sample\.php$/, /^api\/supabase-export\.json$/, /^CLAUDE\.md$/,
 ];
 

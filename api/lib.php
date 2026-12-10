@@ -154,14 +154,24 @@ function set_auth_cookie($value, $expires)
     }
 }
 
-function create_session($userId)
+// Token uit de X-Loek-Token-header (Pebble-app en andere apps zonder cookies), anders ''.
+function header_token()
+{
+    $t = isset($_SERVER['HTTP_X_LOEK_TOKEN']) ? trim((string)$_SERVER['HTTP_X_LOEK_TOKEN']) : '';
+    return preg_match('/^[0-9a-f]{64}$/', $t) ? $t : '';
+}
+
+// $asToken: geef het token terug in plaats van een cookie te zetten (blijft 1 jaar geldig).
+function create_session($userId, $asToken = false)
 {
     $token = bin2hex(random_bytes(32));
-    $days = (int)(config()['session_days'] ?? 60);
+    $days = $asToken ? 365 : (int)(config()['session_days'] ?? 60);
     $expires = time() + $days * 86400;
     db()->prepare('INSERT INTO auth_tokens (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
         ->execute([hash('sha256', $token), $userId, gmdate('Y-m-d H:i:s', $expires), now_utc()]);
+    if ($asToken) return $token;
     set_auth_cookie($token, $expires);
+    return null;
 }
 
 function current_user()
@@ -169,7 +179,8 @@ function current_user()
     static $user = false;
     if ($user !== false) return $user;
     $user = null;
-    $token = isset($_COOKIE[AUTH_COOKIE]) ? $_COOKIE[AUTH_COOKIE] : '';
+    $token = header_token();
+    if ($token === '') $token = isset($_COOKIE[AUTH_COOKIE]) ? $_COOKIE[AUTH_COOKIE] : '';
     if (!preg_match('/^[0-9a-f]{64}$/', $token)) return null;
     $st = db()->prepare(
         'SELECT u.id, u.email FROM auth_tokens t JOIN users u ON u.id = t.user_id
@@ -190,11 +201,12 @@ function require_user()
 
 function destroy_session()
 {
-    $token = isset($_COOKIE[AUTH_COOKIE]) ? $_COOKIE[AUTH_COOKIE] : '';
+    $headerToken = header_token();
+    $token = $headerToken !== '' ? $headerToken : (isset($_COOKIE[AUTH_COOKIE]) ? $_COOKIE[AUTH_COOKIE] : '');
     if (preg_match('/^[0-9a-f]{64}$/', $token)) {
         db()->prepare('DELETE FROM auth_tokens WHERE token_hash = ?')->execute([hash('sha256', $token)]);
     }
-    set_auth_cookie('', time() - 3600);
+    if ($headerToken === '') set_auth_cookie('', time() - 3600);
 }
 
 // ---------- Woordenlijsten ----------

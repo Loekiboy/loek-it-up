@@ -11,8 +11,21 @@ header('X-Content-Type-Options: nosniff');
 
 $action = isset($_GET['action']) ? $_GET['action'] : '';
 
-// Alleen same-origin: weiger POST's vanaf andere sites (CSRF-bescherming)
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// Apps zonder cookies (Pebble) sturen hun token in de X-Loek-Token-header. Die verzoeken
+// zijn niet CSRF-gevoelig (een andere site kent het token niet), dus CORS mag open.
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-Loek-Token');
+    header('Access-Control-Max-Age: 86400');
+    http_response_code(204);
+    exit;
+}
+$usesHeaderToken = header_token() !== '';
+if ($usesHeaderToken) header('Access-Control-Allow-Origin: *');
+
+// Alleen same-origin: weiger cookie-POST's vanaf andere sites (CSRF-bescherming)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$usesHeaderToken) {
     $origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
     if ($origin !== '') {
         $host = parse_url($origin, PHP_URL_HOST);
@@ -54,8 +67,8 @@ switch ($action) {
         $id = uuid4();
         db()->prepare('INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)')
             ->execute([$id, $email, password_hash($password, PASSWORD_BCRYPT), now_utc()]);
-        create_session($id);
-        json_out(['user' => ['id' => $id, 'email' => $email]]);
+        $tok = create_session($id, !empty($b['token']));
+        json_out(['user' => ['id' => $id, 'email' => $email]] + ($tok ? ['token' => $tok] : []));
 
     case 'login':
         require_post();
@@ -75,8 +88,8 @@ switch ($action) {
                 ->execute([password_hash($password, PASSWORD_BCRYPT), $u['id']]);
         }
         db()->exec('DELETE FROM auth_tokens WHERE expires_at < UTC_TIMESTAMP()');
-        create_session($u['id']);
-        json_out(['user' => ['id' => $u['id'], 'email' => $u['email']]]);
+        $tok = create_session($u['id'], !empty($b['token']));
+        json_out(['user' => ['id' => $u['id'], 'email' => $u['email']]] + ($tok ? ['token' => $tok] : []));
 
     case 'logout':
         require_post();

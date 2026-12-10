@@ -1,0 +1,38 @@
+{
+  "name": "loek-it-up",
+  "author": "Loek",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Loek it Up",
+    "uuid": "4165e672-93e6-40ef-a037-57672e7cb4db",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["basalt", "chalk", "diorite", "emery", "flint", "gabbro"],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "Type", "Index", "Count", "ListId", "Text", "Status", "Known",
+      "Direction", "Shuffle", "Vibrate", "ReminderHour", "ReminderMinute", "Accent", "Total"
+    ],
+    "capabilities": ["configurable"],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_LOGO",
+          "file": "images/logo.png"
+        }
+      ]
+    }
+  }
+}
