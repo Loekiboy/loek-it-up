@@ -198,8 +198,11 @@ const E = {
 
 const recolor = (s, c) => s.replace('#fcf1d1', c.page).replace('#fdc204', c.cover).replace('#e89d05', c.nose);
 
-function build(key, c) {
+// anim (optioneel, voor de live-foto-loops): { body: transform, blink: 0-1, brow: dy, mouthDy, over: transform }
+function build(key, c, anim = {}) {
   const e = E[key];
+  const blinkLids = anim.blink > 0.01 ? [L, R].map(x => { const y = x.y - 17.2 + anim.blink * 34.4; return `<g clip-path="url(#clip${x.id})"><rect x="${x.x - 20}" y="${x.y - 20}" width="40" height="${y - x.y + 20}" fill="${c.cover}"/>` + (anim.blink < 0.99 ? `<path d="M${x.x - 20},${y} L${x.x + 20},${y}" stroke="#000" stroke-width="5.5"/>` : `<path d="M${x.x - 11},${x.y + 2} Q${x.x},${x.y + 8} ${x.x + 11},${x.y + 2}" fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round"/>`) + '</g>'; }).join('') : '';
+  const tg = (t, inner) => t ? `<g transform="${t}">${inner}</g>` : inner;
   const body = recolor(base.page, c) + recolor(base.cover, c);
   const parts = [
     body,
@@ -208,21 +211,23 @@ function build(key, c) {
     e.noBridge ? '' : base.bridge,
     e.lensOff ? '' : lenses(),
     base.templeR,
-    e.eyes(c),
-    MOUTH[e.mouth],
+    // ogen kunnen binnen de glazen rondkijken (anim.eye = [dx, dy]); geknipt op de glazen
+    anim.eye && !e.lensOff ? `<g clip-path="url(#clipBoth)"><g transform="translate(${anim.eye[0]},${anim.eye[1]})">${e.eyes(c)}</g></g>` : e.eyes(c),
+    blinkLids,
+    tg(anim.mouth ? `translate(240,247) scale(${anim.mouth[0]},${anim.mouth[1]}) translate(-240,-247)` : '', MOUTH[e.mouth]),
     e.underEyes ? e.underEyes(c) : '',
-    BROWS[e.brows],
+    tg(anim.brow || anim.browTilt ? `translate(0,${anim.brow || 0}) rotate(${anim.browTilt || 0} 240 155)` : '', BROWS[e.brows]),
     base.hair,
     e.top ? e.top(c) : '',
-    e.over ? e.over(c) : '',
   ];
-  const defs = `<defs>${[L, R].map(x => `<clipPath id="clip${x.id}"><circle cx="${x.x}" cy="${x.y}" r="17.2"/></clipPath>`).join('')}</defs>`;
+  const over = e.over ? tg(anim.over, e.over(c)) : '';
+  const defs = `<defs>${[L, R].map(x => `<clipPath id="clip${x.id}"><circle cx="${x.x}" cy="${x.y}" r="17.2"/></clipPath>`).join('')}<clipPath id="clipBoth">${[L, R].map(x => `<circle cx="${x.x}" cy="${x.y}" r="17.2"/>`).join('')}</clipPath></defs>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="115 10 270 270">` +
     `<title>Loek – ${e.label}</title>${defs}` +
-    `<g fill-rule="nonzero" stroke-miterlimit="10">${parts.join('')}</g></svg>\n`;
+    `<g fill-rule="nonzero" stroke-miterlimit="10">${tg(anim.body, parts.join(''))}${over}</g></svg>\n`;
 }
 
-module.exports = { P, base, COLORS, MOUTH, BROWS, recolor, L, R, D };
+module.exports = { P, base, COLORS, MOUTH, BROWS, recolor, L, R, D, E, build };
 if (require.main === module) {
 const out = path.join(ROOT, 'svg');
 let n = 0;
