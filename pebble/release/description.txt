@@ -1,0 +1,5 @@
+Practice words on your pebble!
+This is a port of the site Loek-it-up.
+In the app settings you can add the word lists and log in with your Loek-it-up account.
+You can practice the words with flash cards.
+The word lists sync with your account if you are logged in.
